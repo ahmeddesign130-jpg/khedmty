@@ -92,6 +92,13 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     { href: "/login", label: "تسجيل الدخول", icon: "users" as const },
     { href: "/register", label: "إنشاء حساب", icon: "badge-check" as const },
   ];
+  const englishLabels: Record<string, string> = {
+    "طلباتي": "My orders", "الإشعارات": "Notifications", "الإعدادات": "Settings",
+    "الرئيسية": "Home", "طلبات الوساطة": "Transfer requests", "لوحة الإدارة": "Admin panel",
+    "الوسطاء": "Providers", "مراجعة العمليات": "Review transactions", "المدفوعات": "Payments",
+    "إدارة المسؤولين": "Manage administrators", "تسجيل الدخول": "Log in", "إنشاء حساب": "Create account",
+  };
+  const visibleLinks = locale === "en" ? links.map((item) => ({ ...item, label: englishLabels[item.label] || item.label })) : links;
 
   return (
     <>
@@ -106,13 +113,13 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
         className="khedmty-side-drawer fixed top-0 z-[90] flex h-[100dvh] w-[min(88vw,360px)] flex-col overflow-y-auto border-slate-100/80 bg-white p-5 shadow-2xl">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
           <div className="min-w-0">
-            <p className="whitespace-nowrap text-2xl font-black leading-tight tracking-normal text-[#14213d]">خِدمتي</p>
+            <p className="whitespace-nowrap text-2xl font-black leading-tight tracking-normal text-[#14213d]">{locale === "en" ? "Khedmty" : "خِدمتي"}</p>
           </div>
           <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={locale === "en" ? "Close menu" : "إغلاق القائمة"} className="ios-icon-glass relative z-[100] h-10 w-10 shrink-0 cursor-pointer touch-manipulation text-slate-600 hover:bg-orange-50" style={{ pointerEvents: "auto" }}><UiIcon name="x" size={22} /></button>
         </div>
 
         <nav aria-label={locale === "en" ? "Page navigation" : "التنقل بين الصفحات"} className="flex flex-col gap-2">
-          {links.map((item) => (
+          {visibleLinks.map((item) => (
             <a key={item.href} href={item.href} onClick={() => setOpen(false)}
               aria-current={pathname === item.href ? "page" : undefined}
               className={`glassy-nav-tab flex min-h-14 w-full min-w-0 items-center gap-3 rounded-2xl px-3 py-3 text-start font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${pathname === item.href ? "is-active" : ""}`}>
@@ -124,7 +131,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
         </nav>
 
         <section className="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-          <div className="mb-3 flex items-center gap-2 font-black text-[#14213d]"><UiIcon name="settings" size={19} /> لغة الموقع</div>
+          <div className="mb-3 flex items-center gap-2 font-black text-[#14213d]"><UiIcon name="settings" size={19} /> {locale === "en" ? "Site language" : "لغة الموقع"}</div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" aria-pressed={locale === "ar"} onClick={() => savePreferences("ar")} className={`menu-preference-button ${locale === "ar" ? "is-active" : ""}`}><UiIcon name="languages" size={17}/> العربية</button>
             <button type="button" aria-pressed={locale === "en"} onClick={() => savePreferences("en")} className={`menu-preference-button ${locale === "en" ? "is-active" : ""}`}><UiIcon name="globe" size={17}/> English</button>
@@ -133,7 +140,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
 
         {role && <form action="/api/auth/logout" method="POST" className="mt-auto border-t border-slate-100 pt-4">
           <button type="submit" className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-start font-bold text-red-600 transition hover:bg-red-50">
-            <span className="ios-icon-glass h-10 w-10 shrink-0 text-red-500"><UiIcon name="log-out" size={20} /></span><span className="min-w-0 flex-1">تسجيل الخروج</span>
+            <span className="ios-icon-glass h-10 w-10 shrink-0 text-red-500"><UiIcon name="log-out" size={20} /></span><span className="min-w-0 flex-1">{locale === "en" ? "Log out" : "تسجيل الخروج"}</span>
           </button>
         </form>}
       </aside>
