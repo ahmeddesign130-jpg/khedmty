@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decryptProviderApplication } from "@/lib/provider-application";
+import { createStorageDownload } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,11 @@ async function reviewProvider(formData: FormData) {
   if (!application || !application.fullName || !application.dateOfBirth || !application.idFrontPath || !application.idBackPath) {
     redirect("/admin/providers?review=incomplete");
   }
+  const [frontAvailable, backAvailable] = await Promise.all([
+    createStorageDownload("provider-verification", application.idFrontPath, 120),
+    createStorageDownload("provider-verification", application.idBackPath, 120),
+  ]);
+  if (!frontAvailable || !backAvailable) redirect("/admin/providers?review=incomplete");
 
   await prisma.$transaction(async tx => {
     if (action === "APPROVE") {
