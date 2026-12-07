@@ -36,7 +36,7 @@ export default async function VerifyPhonePage({ searchParams }: {
       </section>
     </main>;
   }
-  const masked = user.profile.phone.replace(/^(01\\d)\\d{5}(\\d{3})$/, "$1•••••$2");
+  const masked = user.profile.phone.replace(/^(01\d)\d{5}(\d{3})$/, "$1•••••$2");
   return (
     <main dir="rtl" className="auth-v7-page flex min-h-screen items-center justify-center px-5 py-10">
       <section className="auth-v7-card auth-readable glass-surface w-full max-w-md rounded-[26px] p-7 md:p-9">
