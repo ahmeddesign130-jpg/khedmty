@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { decryptProviderApplication } from "@/lib/provider-application";
+import { createStorageDownload } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -35,9 +36,14 @@ async function reviewProvider(formData: FormData) {
     redirect("/admin/providers?review=not_found");
   }
   const application = latestRequest.details ? decryptProviderApplication(latestRequest.details) : null;
-  if (!application || !application.fullName || !application.profession || !application.bio) {
+  if (!application || !application.fullName || !application.dateOfBirth || !application.idFrontPath || !application.idBackPath) {
     redirect("/admin/providers?review=incomplete");
   }
+  const [frontAvailable, backAvailable] = await Promise.all([
+    createStorageDownload("provider-verification", application.idFrontPath, 120),
+    createStorageDownload("provider-verification", application.idBackPath, 120),
+  ]);
+  if (!frontAvailable || !backAvailable) redirect("/admin/providers?review=incomplete");
 
   await prisma.$transaction(async tx => {
     if (action === "APPROVE") {
@@ -52,7 +58,7 @@ async function reviewProvider(formData: FormData) {
         actorId: admin.id,
         targetId: id,
         action: action === "APPROVE" ? "PROVIDER_APPLICATION_APPROVED" : "PROVIDER_APPLICATION_REJECTED",
-        details: action === "APPROVE" ? "تمت الموافقة بعد مراجعة بيانات مقدم الخدمة ونماذج أعماله." : reason,
+        details: action === "APPROVE" ? "تمت الموافقة بعد مراجعة بيانات مقدم الخدمة وصور هويته." : reason,
       },
     });
   });
@@ -126,12 +132,12 @@ export default async function AdminProvidersPage({ searchParams }: { searchParam
     <section className="mx-auto max-w-5xl">
       <header className="mb-5"><Link href="/admin" className="font-bold text-orange-600">← لوحة الإدارة</Link></header>
       <h1 className="mt-5 text-3xl font-black text-[#14213d]">مراجعة مقدمي الخدمات</h1>
-      <p className="mt-2 leading-7 text-slate-600">كل طلب يحتاج مراجعة البيانات ونماذج الأعمال. لا يتم تفعيل أي مقدم خدمة قبل موافقة الإدارة، ويظهر تاريخ الميلاد المستخرج من الرقم القومي، ولا يتم الاحتفاظ بالرقم القومي الكامل.</p>
+      <p className="mt-2 leading-7 text-slate-600">تراجع الإدارة بيانات الحساب وصور البطاقة السرية فقط. لا يتم تفعيل مقدم الخدمة قبل الموافقة، ولا يتم الاحتفاظ بالرقم القومي الكامل.</p>
       {params.review === "approved" && <p role="status" className="mt-4 rounded-xl bg-green-50 p-4 font-bold text-green-800">تمت الموافقة وتفعيل حساب مقدم الخدمة بنجاح.</p>}
       {params.review === "rejected" && <p role="status" className="mt-4 rounded-xl bg-amber-50 p-4 font-bold text-amber-900">تم رفض الطلب وحفظ سبب الرفض. الحساب لم يتم تفعيله.</p>}
       {params.review === "invalid" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 font-bold text-red-800">اكتب سبب رفض لا يقل عن 5 أحرف، أو راجع الإجراء.</p>}
       {params.review === "not_found" && <p role="alert" className="mt-4 rounded-xl bg-amber-50 p-4 font-bold text-amber-900">الطلب غير موجود أو تمت مراجعته بالفعل.</p>}
-      {params.review === "incomplete" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 font-bold text-red-800">بيانات الطلب أو نماذج الأعمال غير مكتملة؛ لم يتم تغيير الحساب.</p>}
+      {params.review === "incomplete" && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 font-bold text-red-800">بيانات الطلب أو صور البطاقة غير مكتملة؛ لم يتم تغيير الحساب.</p>}
 
       <h2 className="mt-8 text-xl font-black text-[#14213d]">طلبات جاهزة للمراجعة ({applicants.length})</h2>
       {applicants.length === 0 ? <div className="mt-4 rounded-2xl bg-white p-7 text-slate-600">لا توجد طلبات مكتملة قيد المراجعة حاليًا.</div> :
@@ -146,13 +152,10 @@ export default async function AdminProvidersPage({ searchParams }: { searchParam
             <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
               <p><b>رقم الهاتف:</b> <span dir="ltr">{data.phone}</span></p>
               <p><b>تاريخ الميلاد:</b> {data.dateOfBirth || "غير متاح"}</p>
-              <p><b>مجال العمل:</b> {data.profession}</p>
-              <p><b>الخبرة:</b> {data.experience || "لم يذكر"}</p>
-              <p><b>نماذج الأعمال:</b> {data.portfolioPaths?.length || 0} ملفات</p>
-              <p className="sm:col-span-2"><b>النبذة:</b> {data.bio}</p>
+              <p className="sm:col-span-2"><b>مستندات الهوية:</b> الوجه الأمامي والخلفي مرفوعان للمراجعة السرية.</p>
               <p className="text-xs text-slate-500 sm:col-span-2">تاريخ التقديم: {item.createdAt.toLocaleDateString("en-GB")}</p>
             </div>
-            <Link href={`/admin/providers/${item.targetId}/verification`} className="mt-4 inline-flex rounded-xl border border-orange-200 px-5 py-3 font-bold text-orange-700">فتح الملف ومشاهدة نماذج الأعمال</Link>
+            <Link href={`/admin/providers/${item.targetId}/verification`} className="mt-4 inline-flex rounded-xl border border-orange-200 px-5 py-3 font-bold text-orange-700">فتح الملف ومراجعة صور البطاقة</Link>
             <form action={reviewProvider} className="mt-4 space-y-3">
               <input type="hidden" name="id" value={item.targetId}/>
               <label className="block text-sm font-bold text-slate-700">سبب الرفض (مطلوب عند الرفض)
@@ -171,7 +174,7 @@ export default async function AdminProvidersPage({ searchParams }: { searchParam
       {incomplete.length === 0 ? <div className="mt-4 rounded-2xl bg-white p-6 text-slate-600">لا توجد حسابات تنتظر استكمال البيانات.</div> :
         <div className="mt-4 space-y-3">{incomplete.map(user => <article key={user.id} className="rounded-xl bg-white p-5">
           <p className="font-black">{user.displayName}</p><p className="mt-1 text-sm text-slate-600">{user.email}</p>
-          <p className="mt-2 text-sm text-amber-800">لم يرسل بيانات المراجعة ونماذج الأعمال بعد؛ لا يمكن قبول الحساب قبل اكتمال الطلب.</p>
+          <p className="mt-2 text-sm text-amber-800">لم يرسل بيانات المراجعة وصور البطاقة بعد؛ لا يمكن قبول الحساب قبل اكتمال الطلب.</p>
         </article>)}</div>}
     </section>
   </main>;
