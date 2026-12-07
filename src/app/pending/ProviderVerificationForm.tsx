@@ -46,7 +46,7 @@ export default function ProviderVerificationForm() {
       setDateOfBirth(`${year}-${String(month).padStart(2,"0")}-${String(day).padStart(2,"0")}`);
   }
 
-  async function saveDraft(){
+  async function saveDraft(overrides?:{front?:string;back?:string}){
     const form=document.getElementById("provider-verification-form") as HTMLFormElement|null;
     if(!form)return;
     const fd=new FormData(form);
@@ -54,7 +54,7 @@ export default function ProviderVerificationForm() {
     if(!fullName&&!phone&&!frontPath&&!backPath)return;
     try{
       const r=await fetch("/api/provider/verification",{method:"PUT",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({fullName,phone,dateOfBirth,idFrontPath:frontPath,idBackPath:backPath})});
+        body:JSON.stringify({fullName,phone,dateOfBirth,idFrontPath:overrides?.front??frontPath,idBackPath:overrides?.back??backPath})});
       if(!r.ok)throw new Error();
       setNotice("تم حفظ بياناتك تلقائيًا بأمان.");
     }catch{setNotice("تعذر حفظ المسودة مؤقتًا؛ يمكنك المحاولة مرة أخرى.");}
@@ -78,7 +78,7 @@ export default function ProviderVerificationForm() {
   async function handleFile(event:ChangeEvent<HTMLInputElement>,side:"front"|"back"){
     const file=event.target.files?.[0];if(!file)return;
     setError("");setUploading(side);
-    try{await uploadFile(file,side);setTimeout(()=>void saveDraft(),0);}
+    try{const path=await uploadFile(file,side);setTimeout(()=>void saveDraft(side==="front"?{front:path}:{back:path}),0);}
     catch(e){setError(e instanceof Error?e.message:"تعذر رفع الصورة.");}
     finally{setUploading(null);event.target.value="";}
   }
