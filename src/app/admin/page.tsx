@@ -4,18 +4,17 @@ import { getCurrentUser } from "@/lib/auth";
 import { UiIcon } from "@/components/ui-icon";
 
 const management = [
-  { title: "مقدمو الخدمات", description: "راجع طلبات الانضمام واعتمد الحسابات أو ارفضها.", href: "/admin/providers", icon: "users" as const, action: "إدارة مقدمي الخدمات", tag: "الحسابات" },
-  { title: "العملاء والحظر", description: "اعرض حسابات العملاء ومقدمي الخدمات وتحكم في الحظر وإعادة التفعيل.", href: "/admin/users", icon: "shield" as const, action: "إدارة الحسابات", tag: "الحسابات" },
-  { title: "الخدمات", description: "افحص تفاصيل الخدمات والصور والأسعار قبل نشرها.", href: "/admin/services", icon: "badge-check" as const, action: "مراجعة الخدمات", tag: "المحتوى" },
-  { title: "الطلبات", description: "تابع حالة الطلبات ومراحل تنفيذها بين الطرفين.", href: "/admin/orders", icon: "clipboard-list" as const, action: "فتح الطلبات", tag: "التشغيل" },
-  { title: "المدفوعات", description: "راجع إثباتات التحويل وتأكد من المبالغ قبل الاعتماد.", href: "/admin/payments", icon: "wallet" as const, action: "مراجعة المدفوعات", tag: "المعاملات" },
-  { title: "إعدادات المنصة", description: "تحكم في العمولة والخيارات الأساسية لخِدمتي.", href: "/admin/settings", icon: "settings" as const, action: "فتح الإعدادات", tag: "التحكم" },
-  { title: "الإشعارات", description: "تابع إشعارات الدفع ومراجعة التسليم وتحديثات الطلبات.", href: "/notifications", icon: "bell" as const, action: "عرض الإشعارات", tag: "التواصل" },
+  { title: "الوسطاء", description: "راجع حسابات الوسطاء وطلبات اعتمادهم.", href: "/admin/providers", icon: "users" as const, action: "إدارة الوسطاء", tag: "الحسابات" },
+  { title: "المستخدمون والحظر", description: "راجع حسابات المستخدمين وتحكم في الحظر وإعادة التفعيل.", href: "/admin/users", icon: "shield" as const, action: "إدارة الحسابات", tag: "الحسابات" },
+  { title: "طلبات الوساطة", description: "تابع طلبات التحويل ومراحلها بين الأطراف.", href: "/admin/orders", icon: "clipboard-list" as const, action: "مراجعة الطلبات", tag: "التشغيل" },
+  { title: "التحويلات والإيصالات", description: "راجع الإيصالات يدويًا ولا تعتمد أي عملية دون تحقق فعلي.", href: "/admin/payments", icon: "wallet" as const, action: "مراجعة التحويلات", tag: "المعاملات" },
+  { title: "إعدادات المنصة", description: "راجع إعدادات التشغيل والرسوم.", href: "/admin/settings", icon: "settings" as const, action: "فتح الإعدادات", tag: "التحكم" },
+  { title: "الإشعارات", description: "تابع التنبيهات والتحديثات.", href: "/notifications", icon: "bell" as const, action: "عرض الإشعارات", tag: "التواصل" },
 ];
 
 const shortcuts = [
   { label: "مراجعة الحسابات", href: "/admin/providers", icon: "users" as const },
-  { label: "فحص الخدمات", href: "/admin/services", icon: "search" as const },
+  { label: "مراجعة العمليات", href: "/admin/services", icon: "search" as const },
   { label: "تأكيد التحويلات", href: "/admin/payments", icon: "badge-check" as const },
   { label: "الإشعارات", href: "/notifications", icon: "bell" as const },
 ];
@@ -44,7 +43,7 @@ export default async function AdminPage() {
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-orange-300/30 bg-orange-400/10 px-3 py-1.5 text-xs font-bold text-orange-200"><UiIcon name="grid" size={15}/> مساحة الإدارة</span>
               <h1 className="mt-5 text-3xl font-black leading-tight sm:text-4xl">مركز إدارة خِدمتي</h1>
-              <p className="mt-3 max-w-xl text-sm leading-8 text-slate-200 sm:text-base">كل أدوات تشغيل المنصة في مكان واحد. راجع الحسابات والخدمات، وتابع الطلبات والمدفوعات، وتحكم في إعدادات السوق.</p>
+              <p className="mt-3 max-w-xl text-sm leading-8 text-slate-200 sm:text-base">كل أدوات تشغيل المنصة في مكان واحد. راجع الحسابات والعمليات، وتابع الطلبات والمدفوعات، وتحكم في إعدادات السوق.</p>
             </div>
             <div className="flex shrink-0 items-center gap-3 rounded-2xl border border-white/30 bg-[#ffffff]/15 p-4 shadow-lg backdrop-blur-md">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-400 text-[#14213d]"><UiIcon name="shield" size={23}/></span>
