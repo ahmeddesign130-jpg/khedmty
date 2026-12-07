@@ -61,6 +61,7 @@ model User {
 
   profile          Profile?
   emailOtp         EmailOtp?
+  passkeys         PasskeyCredential[]
   notifications    Notification[]
   services         Service[] @relation("ProviderServices")
   customerOrders   Order[]   @relation("CustomerOrders")
@@ -205,4 +206,33 @@ model Notification {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@index([userId, createdAt])
+}
+
+
+model PasskeyCredential {
+  id           String   @id @default(cuid())
+  userId       String
+  credentialId String   @unique
+  publicKey    String   @db.Text
+  counter      Int      @default(0)
+  transports   String[] @default([])
+  deviceType   String?
+  backedUp     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  lastUsedAt   DateTime?
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model PasskeyChallenge {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  challenge String
+  userId    String?
+  purpose   String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
 }
