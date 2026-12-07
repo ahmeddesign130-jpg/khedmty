@@ -37,7 +37,7 @@ export default function ProviderVerificationForm() {
   },[]);
 
   function extractBirthDate(value:string){
-    const digits=value.replace(/\\D/g,"").slice(0,14);setNationalId(digits);setDateOfBirth("");
+    const digits=value.replace(/\D/g,"").slice(0,14);setNationalId(digits);setDateOfBirth("");
     if(digits.length!==14||!["2","3"].includes(digits[0]))return;
     const year=(digits[0]==="2"?1900:2000)+Number(digits.slice(1,3));
     const month=Number(digits.slice(3,5)),day=Number(digits.slice(5,7));
