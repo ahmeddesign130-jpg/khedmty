@@ -289,3 +289,37 @@ html[data-theme="dark"] .auth-readable :where(h1,h2,h3,p,label,span) { color: #1
   main :where(button) { padding-inline: 10px; }
   main :where(td, th) { padding: 8px; font-size: 12px; }
 }
+
+
+/* Interaction polish shared by customer, provider and admin workspaces. */
+main :where(a,button,[role="button"]):focus-visible {
+  outline: 3px solid rgb(244 119 33 / 45%) !important;
+  outline-offset: 3px !important;
+}
+main :where(a[class*="bg-white"], a[class*="border"], article[class*="bg-white"]) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  main a[class*="bg-white"]:hover,
+  main a[class*="border"]:hover {
+    border-color: #f4b184 !important;
+    box-shadow: 0 8px 24px rgb(20 33 61 / 7%);
+  }
+}
+main :where(button:not(:disabled)) { -webkit-tap-highlight-color: transparent; }
+main :where(button:not(:disabled):active, a[role="button"]:active) { transform: translateY(1px); }
+main :where(input,select,textarea):focus-visible {
+  border-color: #f47721 !important;
+  box-shadow: 0 0 0 3px rgb(244 119 33 / 13%) !important;
+}
+main :where(.overflow-x-auto) { overscroll-behavior-inline: contain; scrollbar-width: thin; }
+main :where(img) { height: auto; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
