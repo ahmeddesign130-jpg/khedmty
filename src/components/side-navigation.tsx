@@ -9,7 +9,6 @@ type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" }[]> = {
   CUSTOMER: [
-    { href: "/orders", label: "عملياتي", icon: "clipboard-list" },
     { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
@@ -17,7 +16,6 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
   PROVIDER: [
     { href: "/provider", label: "الرئيسية", icon: "grid" },
     { href: "/provider/orders", label: "طلبات الوساطة", icon: "clipboard-list" },
-    { href: "/provider/orders", label: "الطلبات", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
@@ -25,7 +23,6 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/admin", label: "لوحة الإدارة", icon: "grid" },
     { href: "/admin/providers", label: "الوسطاء", icon: "users" },
     { href: "/admin/orders", label: "مراجعة العمليات", icon: "badge-check" },
-    { href: "/admin/orders", label: "الطلبات", icon: "clipboard-list" },
     { href: "/admin/payments", label: "المدفوعات", icon: "wallet" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
     { href: "/admin/administrators", label: "إدارة المسؤولين", icon: "user-cog" },
