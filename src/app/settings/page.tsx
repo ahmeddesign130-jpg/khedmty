@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { UiIcon } from "@/components/ui-icon";
 import { AppearanceLanguageControls } from "@/components/appearance-language-controls";
 import { PasswordChangeFields } from "@/components/password-change-fields";
+import { PasskeyManager } from "@/components/passkey-manager";
 
 async function changePassword(formData: FormData) {
   "use server";
@@ -162,6 +163,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="min-h-12 rounded-xl bg-red-600 px-5 py-3 font-black text-white">إرسال طلب حذف الحساب</button>
         </form>
       </section>}
+      <PasskeyManager />
       <div className="mt-5"><AppearanceLanguageControls userId={session.id} /></div>
     </section>
   </main>;
