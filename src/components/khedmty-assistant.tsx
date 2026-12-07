@@ -27,7 +27,7 @@ export function KhedmtyAssistant(){
     }finally{setBusy(false);}
   }
   return <div className="fixed bottom-4 right-4 z-[90]" dir="rtl">
-    {open&&<section aria-label="مساعد خِدمتي الذكي" className="mb-3 flex h-[min(70vh,520px)] w-[min( calc(100vw - 2rem),380px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    {open&&<section aria-label="مساعد خِدمتي الذكي" className="mb-3 flex h-[min(70vh,520px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
       <header className="flex items-center justify-between bg-[#14213d] px-4 py-3 text-white">
         <div><p className="font-black">مساعد خِدمتي الذكي</p><p className="text-xs text-slate-200">اسأل عن المنصة وطريقة الاستخدام</p></div>
         <button type="button" onClick={()=>setOpen(false)} aria-label="إغلاق المساعد" className="rounded-lg px-3 py-2 text-xl hover:bg-white/10">×</button>
