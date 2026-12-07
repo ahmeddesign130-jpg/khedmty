@@ -7,6 +7,7 @@ import "./ui-system.css";
 import { SideNavigation } from "@/components/side-navigation";
 import { PreferenceInitializer } from "@/components/preference-initializer";
 import { SiteSoundEffects } from "@/components/site-sound-effects";
+import { KhedmtyAssistant } from "@/components/khedmty-assistant";
 import { getCurrentUser } from "@/lib/auth";
 
 const logoUrl = "https://khedmty-swart.vercel.app/khedmty-logo.jpg";
@@ -87,6 +88,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <Link href="/" aria-label="خِدمتي - الصفحة الرئيسية" className="khedmty-global-brand text-xl font-black leading-none tracking-normal sm:text-2xl">خِدمتي</Link>
         {children}
         <SideNavigation role={activeRole} userId={user?.id ?? "guest"} />
+        <KhedmtyAssistant />
       </body>
     </html>
   );
