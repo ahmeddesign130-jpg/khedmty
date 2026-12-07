@@ -93,6 +93,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     { href: "/", label: "الرئيسية", icon: "grid" as const },
     { href: "/login", label: "تسجيل الدخول", icon: "users" as const },
     { href: "/register", label: "إنشاء حساب", icon: "badge-check" as const },
+    { href: "/assistant", label: "المساعد الذكي", icon: "settings" as const },
   ];
   const englishLabels: Record<string, string> = {
     "طلباتي": "My orders",
