@@ -62,6 +62,37 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `CREATE INDEX IF NOT EXISTS "EmailOtp_expiresAt_idx" ON public."EmailOtp" ("expiresAt")`
       );
+      await basePrisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS public."PasskeyCredential" (
+          "id" TEXT PRIMARY KEY,
+          "userId" TEXT NOT NULL REFERENCES public."User"("id") ON DELETE CASCADE,
+          "credentialId" TEXT NOT NULL UNIQUE,
+          "publicKey" TEXT NOT NULL,
+          "counter" INTEGER NOT NULL DEFAULT 0,
+          "transports" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
+          "deviceType" TEXT,
+          "backedUp" BOOLEAN NOT NULL DEFAULT FALSE,
+          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          "lastUsedAt" TIMESTAMPTZ
+        )
+      `);
+      await basePrisma.$executeRawUnsafe(
+        `CREATE INDEX IF NOT EXISTS "PasskeyCredential_userId_createdAt_idx" ON public."PasskeyCredential" ("userId", "createdAt")`
+      );
+      await basePrisma.$executeRawUnsafe(`
+        CREATE TABLE IF NOT EXISTS public."PasskeyChallenge" (
+          "id" TEXT PRIMARY KEY,
+          "tokenHash" TEXT NOT NULL UNIQUE,
+          "challenge" TEXT NOT NULL,
+          "userId" TEXT,
+          "purpose" TEXT NOT NULL,
+          "expiresAt" TIMESTAMPTZ NOT NULL,
+          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await basePrisma.$executeRawUnsafe(
+        `CREATE INDEX IF NOT EXISTS "PasskeyChallenge_expiresAt_idx" ON public."PasskeyChallenge" ("expiresAt")`
+      );
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."Service"
          ADD COLUMN IF NOT EXISTS "price" INTEGER NOT NULL DEFAULT 0`
