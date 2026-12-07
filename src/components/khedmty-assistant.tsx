@@ -8,7 +8,7 @@ export function KhedmtyAssistant(){
   const [input,setInput]=useState("");
   const [busy,setBusy]=useState(false);
   const [messages,setMessages]=useState<Message[]>([
-    {role:"assistant",content:"أهلًا بيك في خِدمتي 👋 أنا المساعد الذكي. اسألني عن خطوات المنصة أو طريقة الاستخدام."}
+    {role:"assistant",content:"أهلًا بيك في خِدمتي 👋 أنا مساعدك الإرشادي المجاني. اسألني عن التسجيل أو الدفع أو متابعة الطلب."}
   ]);
   const endRef=useRef<HTMLDivElement|null>(null);
   useEffect(()=>{endRef.current?.scrollIntoView({behavior:"smooth"});},[messages,open]);
@@ -27,9 +27,9 @@ export function KhedmtyAssistant(){
     }finally{setBusy(false);}
   }
   return <div className="fixed bottom-4 right-4 z-[90]" dir="rtl">
-    {open&&<section aria-label="مساعد خِدمتي الذكي" className="mb-3 flex h-[min(70vh,520px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+    {open&&<section aria-label="مساعد خِدمتي" className="mb-3 flex h-[min(70vh,520px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
       <header className="flex items-center justify-between bg-[#14213d] px-4 py-3 text-white">
-        <div><p className="font-black">مساعد خِدمتي الذكي</p><p className="text-xs text-slate-200">اسأل عن المنصة وطريقة الاستخدام</p></div>
+        <div><p className="font-black">مساعد خِدمتي الذكي</p><p className="text-xs text-slate-200">مساعدة مجانية حول المنصة</p></div>
         <button type="button" onClick={()=>setOpen(false)} aria-label="إغلاق المساعد" className="rounded-lg px-3 py-2 text-xl hover:bg-white/10">×</button>
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3">
