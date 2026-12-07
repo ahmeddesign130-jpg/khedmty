@@ -34,8 +34,8 @@ const structuredData = {
 };
 
 export const metadata: Metadata = {
-  title: "خِدمتي | مهارتك تستحق التميز",
-  description: "منصة خِدمتي للخدمات المستقلة، تجمع العملاء بمقدمي الخدمات المحترفين.",
+  title: "خِدمتي | وسيطك المالي بخطوات أوضح",
+  description: "خِدمتي تجهّز تجربة منظمة لطلبات الوساطة المالية، مع وضوح العمولة ومراجعة الإدارة وحماية بيانات المستخدمين.",
   applicationName: "Khedmty",
   metadataBase: new URL("https://khedmty-swart.vercel.app"),
   icons: {
@@ -43,8 +43,8 @@ export const metadata: Metadata = {
     apple: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],
   },
   openGraph: {
-    title: "خِدمتي | مهارتك تستحق التميز",
-    description: "منصة موثوقة للخدمات المستقلة.",
+    title: "خِدمتي | وسيطك المالي بخطوات أوضح",
+    description: "تجربة منظمة لطلبات الوساطة المالية مع مراجعة وخصوصية أوضح.",
     siteName: "خِدمتي",
     locale: "ar_EG",
     type: "website",
