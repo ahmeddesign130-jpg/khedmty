@@ -11,6 +11,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
   CUSTOMER: [
     { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
+    { href: "/assistant", label: "المساعد الذكي", icon: "settings" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
   PROVIDER: [
@@ -97,6 +98,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     "طلباتي": "My orders",
     "الإشعارات": "Notifications",
     "الإعدادات": "Settings",
+    "المساعد الذكي": "AI assistant",
     "طلباتي المسندة": "Assigned orders",
     "سجل المستحقات": "Earnings history",
     "ملفي وبياناتي": "My profile",
