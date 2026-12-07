@@ -7,17 +7,18 @@ import { UiIcon } from "@/components/ui-icon";
 type Role = "CUSTOMER" | "PROVIDER" | "SUPER_ADMIN";
 type Locale = "ar" | "en";
 
-const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" }[]> = {
+const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" }[]> = {
   CUSTOMER: [
     { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
-    { href: "/assistant", label: "المساعد الذكي", icon: "settings" },
+    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
   PROVIDER: [
     { href: "/provider", label: "الرئيسية", icon: "grid" },
     { href: "/provider/orders", label: "طلبات الوساطة", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
+    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
   SUPER_ADMIN: [
@@ -27,6 +28,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/admin/orders", label: "مراجعة العمليات", icon: "badge-check" },
     { href: "/admin/payments", label: "المدفوعات", icon: "wallet" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
+    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
     { href: "/admin/administrators", label: "إدارة المسؤولين", icon: "user-cog" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
@@ -93,7 +95,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     { href: "/", label: "الرئيسية", icon: "grid" as const },
     { href: "/login", label: "تسجيل الدخول", icon: "users" as const },
     { href: "/register", label: "إنشاء حساب", icon: "badge-check" as const },
-    { href: "/assistant", label: "المساعد الذكي", icon: "settings" as const },
+    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" as const },
   ];
   const englishLabels: Record<string, string> = {
     "طلباتي": "My orders",
