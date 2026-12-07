@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     }
     const user = await prisma.user.findUnique({
       where: { email },
-      include: { profile: true, emailOtp: true },
+      include: { profile: true },
     });
     if (!user || user.emailVerifiedAt || !user.profile?.phone) return redirect(req, "/register");
     if (user.profile.phoneVerifiedAt) return redirect(req, `/verify-email?email=${encodeURIComponent(email)}`);
