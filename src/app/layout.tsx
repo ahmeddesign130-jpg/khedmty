@@ -35,8 +35,8 @@ const structuredData = {
 };
 
 export const metadata: Metadata = {
-  title: "خِدمتي | وسيطك المالي بخطوات أوضح",
-  description: "خِدمتي تجهّز تجربة منظمة لطلبات الوساطة المالية، مع وضوح العمولة ومراجعة الإدارة وحماية بيانات المستخدمين.",
+  title: "خِدمتي | منصة الوساطة",
+  description: "منصة خِدمتي لتنظيم طلبات الوساطة والتحويلات ومتابعة مراحلها وعمولاتها.",
   applicationName: "Khedmty",
   metadataBase: new URL("https://khedmty-swart.vercel.app"),
   icons: {
@@ -60,8 +60,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "خِدمتي | مهارتك تستحق التميز",
-    description: "منصة موثوقة للخدمات المستقلة.",
+    title: "خِدمتي | منصة الوساطة",
+    description: "منصة لتنظيم طلبات الوساطة والتحويلات.",
     images: [logoUrl],
   },
   robots: { index: true, follow: true },
