@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PasswordInput } from "@/components/password-input";
+import { PasskeyLoginButton } from "@/components/passkey-login-button";
 
 const errors: Record<string, string> = {
   missing: "اكتب البريد الإلكتروني وكلمة المرور.",
@@ -34,6 +35,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <span className="google-auth-label">المتابعة باستخدام Google</span>
         </a>
         <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-semibold leading-7 text-slate-700">يمكنك الدخول باستخدام Google أو البريد الإلكتروني وكلمة المرور. تظهر لك لوحة التحكم حسب صلاحية حسابك.</p>
+        <PasskeyLoginButton />
         <div className="my-6 flex items-center gap-3 text-sm font-bold text-slate-600"><span className="h-px flex-1 bg-slate-100"/><span>أو بالبريد الإلكتروني</span><span className="h-px flex-1 bg-slate-100"/></div>
         <form action="/api/auth/login" method="POST" className="space-y-5">
           <div><label htmlFor="email" className="mb-2 block text-base font-bold text-slate-700">البريد الإلكتروني</label><input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" className="w-full px-4 py-4 text-base text-left" dir="ltr"/></div>
