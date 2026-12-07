@@ -29,8 +29,8 @@ export function KhedmtyAssistant(){
   return <div className="fixed bottom-4 right-4 z-[90]" dir="rtl">
     {open&&<section aria-label="مساعد خِدمتي" className="mb-3 flex h-[min(70vh,520px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
       <header className="flex items-center justify-between bg-[#14213d] px-4 py-3 text-white">
-        <div><p className="font-black">مساعد خِدمتي الذكي</p><p className="text-xs text-slate-200">مساعدة مجانية حول المنصة</p></div>
-        <button type="button" onClick={()=>setOpen(false)} aria-label="إغلاق المساعد" className="rounded-lg px-3 py-2 text-xl hover:bg-white/10">×</button>
+        <button type="button" onClick={()=>setOpen(false)} aria-label="إغلاق المساعد" title="إغلاق المساعد" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-2xl leading-none text-white transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">×</button>
+        <div className="text-right"><p className="font-black">مساعد خِدمتي الذكي</p><p className="text-xs text-slate-200">مساعدة مجانية حول المنصة</p></div>
       </header>
       <div className="flex-1 space-y-3 overflow-y-auto bg-slate-50 p-3">
         {messages.map((message,index)=><div key={index} className={message.role==="user"?"mr-8 rounded-2xl rounded-bl-sm bg-orange-500 p-3 text-sm leading-7 text-white":"ml-5 rounded-2xl rounded-br-sm border border-slate-200 bg-white p-3 text-sm leading-7 text-slate-800"}>{message.content}</div>)}
