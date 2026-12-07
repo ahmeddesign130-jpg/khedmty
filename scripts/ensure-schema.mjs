@@ -118,6 +118,9 @@ async function main() {
   await prisma.$executeRawUnsafe('ALTER TABLE "Notification" ADD COLUMN IF NOT EXISTS "href" TEXT');
 
 
+  // Additive registration profile details; existing profile records remain unchanged.
+  await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "address" TEXT, ADD COLUMN IF NOT EXISTS "dateOfBirth" TIMESTAMP(3)');
+
   // Additive marketplace taxonomy and order requirement answers.
   await prisma.$executeRawUnsafe(`ALTER TABLE "Service" ADD COLUMN IF NOT EXISTS "category" TEXT NOT NULL DEFAULT 'أخرى', ADD COLUMN IF NOT EXISTS "subcategory" TEXT NOT NULL DEFAULT 'عام', ADD COLUMN IF NOT EXISTS "requirements" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]`);
   // Legacy deployments may still have a required categoryId column from the old

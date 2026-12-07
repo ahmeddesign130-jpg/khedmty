@@ -23,6 +23,9 @@ export async function POST(req: NextRequest) {
     const displayName = String(form.get("displayName") || "").trim();
     const email = String(form.get("email") || "").trim().toLowerCase();
     const phone = String(form.get("phone") || "").trim();
+    const address = String(form.get("address") || "").trim();
+    const dateOfBirthRaw = String(form.get("dateOfBirth") || "").trim();
+    const dateOfBirth = /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirthRaw) ? new Date(dateOfBirthRaw + "T00:00:00.000Z") : new Date("invalid");
     const password = String(form.get("password") || "");
     const requestedRole = String(form.get("role") || "CUSTOMER");
     const termsAccepted = form.get("termsAccepted") === "yes";
@@ -34,6 +37,8 @@ export async function POST(req: NextRequest) {
       return redirect303(req, "/register?error=invalid");
     }
     if (!/^01[0125]\d{8}$/.test(phone)) return redirect303(req, "/register?error=phone");
+    if (address.length < 5 || address.length > 250) return redirect303(req, "/register?error=address");
+    if (Number.isNaN(dateOfBirth.getTime()) || dateOfBirth.toISOString().slice(0, 10) !== dateOfBirthRaw || dateOfBirth > new Date()) return redirect303(req, "/register?error=birth_date");
     const passwordValid = password.length >= 10 && password.length <= 72 &&
       /[A-Z]/.test(password) && /[a-z]/.test(password) &&
       /\d/.test(password) && /[^A-Za-z0-9]/.test(password);
@@ -52,7 +57,7 @@ export async function POST(req: NextRequest) {
       data: {
         displayName, email, passwordHash, role, status: "PENDING",
         termsAcceptedAt: new Date(), termsVersion: "2026-11-22",
-        profile: { create: { phone } },
+        profile: { create: { phone, address, dateOfBirth } },
         emailOtp: {
           create: {
             codeHash: hashOtp("pending", code),

@@ -89,6 +89,8 @@ model Profile {
   bio         String?  @db.Text
   avatarUrl   String?
   phone       String?
+  address     String?
+  dateOfBirth DateTime?
   skills      String[] @default([])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
