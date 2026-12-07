@@ -146,10 +146,7 @@ export default async function AdminProvidersPage({ searchParams }: { searchParam
             <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
               <p><b>رقم الهاتف:</b> <span dir="ltr">{data.phone}</span></p>
               <p><b>تاريخ الميلاد:</b> {data.dateOfBirth || "غير متاح"}</p>
-              <p><b>مجال العمل:</b> {data.profession}</p>
-              <p><b>الخبرة:</b> {data.experience || "لم يذكر"}</p>
-              <p><b>نماذج الأعمال:</b> {data.portfolioPaths?.length || 0} ملفات</p>
-              <p className="sm:col-span-2"><b>النبذة:</b> {data.bio}</p>
+              <p className="sm:col-span-2"><b>مستندات الهوية:</b> الوجه الأمامي والخلفي مرفوعان للمراجعة السرية.</p>
               <p className="text-xs text-slate-500 sm:col-span-2">تاريخ التقديم: {item.createdAt.toLocaleDateString("en-GB")}</p>
             </div>
             <Link href={`/admin/providers/${item.targetId}/verification`} className="mt-4 inline-flex rounded-xl border border-orange-200 px-5 py-3 font-bold text-orange-700">فتح الملف ومراجعة صور البطاقة</Link>
