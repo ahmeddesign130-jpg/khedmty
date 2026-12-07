@@ -36,6 +36,7 @@ export async function POST(request: Request) {
     } else if (kind === "provider-verification") {
       if (!((user.role === "PROVIDER" && user.status === "PENDING") || (user.role === "CUSTOMER" && user.status === "ACTIVE"))) return NextResponse.json({ message: "رفع مستندات التحقق متاح للمتقدمين المؤهلين فقط." }, { status: 403 });
       if (!IMAGE_TYPES.has(mimeType)) return NextResponse.json({ message: "مستند التحقق يجب أن يكون صورة JPG أو PNG أو WEBP." }, { status: 400 });
+      if (body?.side !== "front" && body?.side !== "back") return NextResponse.json({ message: "حدد وجه البطاقة الأمامي أو الخلفي." }, { status: 400 });
       maxSize = MAX_IMAGE_BYTES;
       bucket = "provider-verification";
     } else if (kind === "receipt") {
@@ -56,7 +57,8 @@ export async function POST(request: Request) {
     if (size > maxSize) return NextResponse.json({ message: `حجم الملف أكبر من الحد المسموح (${Math.round(maxSize/1024/1024)} MB).` }, { status: 413 });
     const extension = mimeType === "image/jpeg" ? "jpg" : mimeType === "video/quicktime" ? "mov" : mimeType.split("/")[1];
     const folder = kind === "provider-verification" ? "verification/" : kind === "provider-portfolio" ? "portfolio/" : "";
-    const objectPath = kind === "delivery" ? `${objectFolder}${Date.now()}-${crypto.randomUUID()}.${extension}` : `${user.id}/${folder}${Date.now()}-${crypto.randomUUID()}.${extension}`;
+    const verificationSide = kind === "provider-verification" ? `-${body.side}` : "";
+    const objectPath = kind === "delivery" ? `${objectFolder}${Date.now()}-${crypto.randomUUID()}.${extension}` : `${user.id}/${folder}${Date.now()}-${crypto.randomUUID()}${verificationSide}.${extension}`;
     const signed = await createStorageUpload(bucket, objectPath);
     return NextResponse.json({ ...signed, bucket, mimeType, maxSize, publicUrl: kind === "service" ? serviceMediaPublicUrl(objectPath) : null });
   } catch (error) {
