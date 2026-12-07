@@ -2464,3 +2464,16 @@ main p { text-align:center; }
 @media (prefers-reduced-motion: reduce) {
   .transfer-demo-arrow { animation: none; }
 }
+
+
+/* Mandatory solid, light-only interface: remove every glass/blur surface site-wide. */
+html,html[data-theme="dark"] { color-scheme:light !important; --background:#f6f7fb !important; --foreground:#17233d !important; --surface:#fff !important; --border:#e8ebf1 !important; }
+html[data-theme="dark"] body,html[data-theme="dark"] main { background:#f6f7fb !important; color:#17233d !important; }
+html[data-theme="dark"] main [class~="bg-white"],html[data-theme="dark"] main [class~="bg-slate-50"],html[data-theme="dark"] main [class~="bg-gray-50"] { background-color:#fff !important; }
+.ios-icon-glass,.ios-icon-glass-dark,.glassy-nav-tab,.glassy-nav-icon { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; background:#fff !important; border:1px solid #e2e8f0 !important; box-shadow:none !important; }
+.khedmty-menu-trigger,.khedmty-menu-backdrop,#khedmty-side-menu,.khedmty-side-drawer { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+.khedmty-menu-backdrop { background:#14213d !important; opacity:.72 !important; }
+#khedmty-side-menu { background:#fff !important; border-color:#e2e8f0 !important; }
+#khedmty-side-menu .glassy-nav-tab.is-active { background:#fff3e9 !important; border:1px solid #f6c49f !important; color:#14213d !important; }
+#khedmty-side-menu .ios-icon-glass { background:#f4f6fa !important; }
+[class*="backdrop-blur"],[style*="backdrop-filter"] { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
