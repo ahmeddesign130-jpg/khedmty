@@ -41,7 +41,9 @@ body::before {
 }
 main { width: 100%; min-width: 0; color: #17243d; background: transparent; }
 main > :where(header,section,footer,aside) { min-width: 0; }
-main p { text-align: start !important; }
+main p:not(.text-center):not([class*="text-center"]) { text-align: start !important; }
+.khedmty-home { padding-top: 0 !important; }
+.khedmty-home footer p { text-align: center !important; }
 main h1 { font-size: clamp(1.55rem, 3.8vw, 2.15rem) !important; line-height: 1.35 !important; font-weight: 700 !important; letter-spacing: -.025em; }
 main h2 { font-size: clamp(1.2rem, 2.8vw, 1.55rem) !important; line-height: 1.45 !important; font-weight: 650 !important; letter-spacing: -.02em; }
 main h3 { font-size: 1.05rem !important; line-height: 1.5 !important; font-weight: 650 !important; }
