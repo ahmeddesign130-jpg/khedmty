@@ -10,12 +10,12 @@ type SessionUser = {
   id: string;
   role: "CUSTOMER" | "PROVIDER" | "SUPER_ADMIN";
   status: "ACTIVE" | "PENDING" | "SUSPENDED";
+  displayName?: string;
 };
 
 type AuthenticatedAccount = SessionUser & { email: string };
 
 // The platform owner's email is protected as the primary administrator.
-// This also repairs an older owner account that was mistakenly stored as CUSTOMER.
 export async function ensurePrimaryAdmin(user: AuthenticatedAccount): Promise<AuthenticatedAccount> {
   if (user.email.trim().toLowerCase() !== PRIMARY_ADMIN_EMAIL) return user;
   if (user.role === "SUPER_ADMIN" && user.status === "ACTIVE") return user;
@@ -64,10 +64,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   try {
     const cookieStore = await cookies();
     token = cookieStore.get(COOKIE_NAME)?.value;
-    if (!token) {
-      console.info("[auth-session] missing_cookie");
-      return null;
-    }
+    if (!token) return null;
   } catch (error) {
     console.error("[auth-session] cookie_read_failed", {
       errorName: error instanceof Error ? error.name : "UnknownError",
@@ -78,10 +75,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   let userId: string;
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    if (typeof payload.id !== "string") {
-      console.warn("[auth-session] invalid_payload");
-      return null;
-    }
+    if (typeof payload.id !== "string") return null;
     userId = payload.id;
   } catch (error) {
     console.warn("[auth-session] jwt_verification_failed", {
@@ -93,19 +87,12 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   try {
     const account = await prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, role: true, status: true },
+      select: { id: true, email: true, role: true, status: true, displayName: true },
     });
-    if (!account) {
-      console.warn("[auth-session] user_not_found");
-      return null;
-    }
+    if (!account) return null;
     const user = await ensurePrimaryAdmin(account);
-    if (user.status === "SUSPENDED") {
-      console.warn("[auth-session] user_suspended");
-      return null;
-    }
-    console.info("[auth-session] session_valid", { role: user.role, status: user.status });
-    return { id: user.id, role: user.role, status: user.status };
+    if (user.status === "SUSPENDED") return null;
+    return { id: user.id, role: user.role, status: user.status, displayName: user.displayName };
   } catch (error) {
     console.error("[auth-session] database_lookup_failed", {
       errorName: error instanceof Error ? error.name : "UnknownError",
