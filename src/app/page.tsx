@@ -95,7 +95,7 @@ export default function HomePage() {
       <footer className="border-t border-slate-200 bg-white px-5 py-7 text-center text-xs text-slate-500">
         <b className="text-sm font-bold text-[#14213d]">خِدمتي — وسيطك بخطوات أوضح</b>
         <div className="mt-3 flex justify-center gap-5"><Link href="/terms">الشروط والأحكام</Link><Link href="/pricing">الأسعار والرسوم</Link></div>
-        <p className="mt-3">© 2026 — جميع الحقوق محفوظة.</p><p className="mt-1 text-[10px]">AHMED ZAKRAIA ALI</p>
+        <p className="mt-3">© 2026 — جميع الحقوق محفوظة.</p><p className="mt-1 text-[10px]">AHMED ZAKARIA ALI</p>
       </footer>
     </main>
   );
