@@ -11,9 +11,9 @@ const methods = [
 
 export default function HomePage() {
   return (
-    <main dir="rtl" className="khedmty-home min-h-screen bg-[#f4f6fa] pt-24 text-[#17243d]">
+    <main dir="rtl" className="khedmty-home min-h-screen bg-[#f4f6fa] pt-[68px] text-[#17243d]">
       <header className="khedmty-public-header fixed inset-x-0 top-0 z-40 bg-white">
-        <nav aria-label="التنقل الرئيسي" className="mx-auto flex h-[68px] w-full max-w-7xl items-center justify-between px-3 sm:px-6">
+        <nav aria-label="التنقل الرئيسي" className="mx-auto flex h-[68px] w-full max-w-7xl items-center justify-between px-3 pr-[64px] sm:px-6 sm:pr-[72px]">
           <Link href="/" aria-label="خِدمتي - الرئيسية" className="khedmty-header-brand flex items-center gap-2.5">
             <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-[#f47721] text-xl font-extrabold text-white shadow-[0_4px_10px_rgba(244,119,33,.2)]">خ</span>
             <span className="flex flex-col leading-tight"><strong className="text-[17px] font-extrabold tracking-tight text-[#14213d]">خِدمتي</strong><small className="mt-1 text-[9px] font-medium text-slate-500">وسيطك بخطوات أوضح</small></span>
