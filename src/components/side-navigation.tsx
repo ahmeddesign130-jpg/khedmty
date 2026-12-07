@@ -66,7 +66,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
       document.documentElement.lang = nextLocale;
       document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
       document.documentElement.dataset.locale = nextLocale;
-      document.documentElement.dataset.theme = saved.theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = "light";
       document.documentElement.dataset.palette = saved.palette || "orange";
       document.documentElement.dataset.font = saved.font || "alexandria";
     } catch {}
@@ -84,7 +84,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
     document.documentElement.dataset.locale = nextLocale;
     const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}");
-    document.documentElement.dataset.theme = saved.theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = "light";
     document.documentElement.dataset.palette = saved.palette || "orange";
     document.documentElement.dataset.font = saved.font || "alexandria";
     window.dispatchEvent(new Event("khedmty-preferences-change"));
