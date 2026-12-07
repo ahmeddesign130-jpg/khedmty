@@ -111,7 +111,8 @@ body:has(.khedmty-home) .khedmty-menu-trigger {
 .khedmty-home h2 { font-size: clamp(1.2rem, 3.5vw, 1.55rem) !important; }
 .khedmty-home p { text-wrap: pretty; }
 .transfer-demo { color: #14213d; }
-.transfer-demo .transfer-swipe-wrap { background: #eef1f6 !important; }
+.transfer-demo .transfer-swipe-wrap { background: #eef1f6 !important; position:relative; }
+.transfer-demo .transfer-swipe-arrow { position:absolute; top:50%; transform:translate(-50%,-50%); z-index:2; display:flex; align-items:center; justify-content:center; width:30px; height:30px; border:3px solid #fff; border-radius:50%; background:#f47721; color:#fff; font-size:18px; font-weight:800; line-height:1; pointer-events:none; box-shadow:0 2px 8px rgba(20,33,61,.24); transition:left .06s linear; }
 .transfer-demo input.transfer-swipe {
   display: block;
   width: 100%;
