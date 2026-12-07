@@ -31,6 +31,7 @@ export async function savePasskeyChallenge(challenge: string, purpose: "register
 export async function consumePasskeyChallenge(purpose: "register" | "authenticate", userId?: string) {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
+  cookieStore.set(COOKIE_NAME, "", { ...passkeyCookieOptions(), maxAge: 0 });
   if (!token) return null;
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const record = await prisma.passkeyChallenge.findUnique({ where: { tokenHash } });
