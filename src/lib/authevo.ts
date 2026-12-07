@@ -47,6 +47,11 @@ export async function sendWhatsAppOtp(phone: string, language: "ar" | "en" = "ar
 
 export async function verifyWhatsAppOtp(phone: string, code: string) {
   if (!/^\d{6}$/.test(code)) return false;
-  const result = await authevoRequest("verify", { phone, code });
-  return result?.data?.verified === true;
+  try {
+    const result = await authevoRequest("verify", { phone, code });
+    return result?.data?.verified === true;
+  } catch (error) {
+    if (error instanceof AuthevoError && [400, 410, 422].includes(error.status)) return false;
+    throw error;
+  }
 }
