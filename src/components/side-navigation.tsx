@@ -22,6 +22,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
   SUPER_ADMIN: [
     { href: "/admin", label: "لوحة الإدارة", icon: "grid" },
     { href: "/admin/providers", label: "الوسطاء", icon: "users" },
+    { href: "/admin/users", label: "إدارة المستخدمين", icon: "user-cog" },
     { href: "/admin/orders", label: "مراجعة العمليات", icon: "badge-check" },
     { href: "/admin/payments", label: "المدفوعات", icon: "wallet" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
@@ -94,6 +95,11 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
   ];
   const englishLabels: Record<string, string> = {
     "طلباتي": "My orders", "الإشعارات": "Notifications", "الإعدادات": "Settings",
+    "طلباتي المسندة": "Assigned orders", "سجل المستحقات": "Earnings history", "ملفي وبياناتي": "My profile",
+    "التنبيهات": "Alerts", "طلبات اعتماد الوسطاء": "Provider applications", "إدارة المستخدمين": "Manage users",
+    "عمليات الوساطة": "Escrow orders", "مراجعة التحويلات": "Review transfers", "إعدادات المنصة": "Platform settings",
+    "الوسطاء": "Providers", "مراجعة العمليات": "Review orders", "المدفوعات": "Payments",
+    "إدارة المسؤولين": "Manage admins", "طلبات الوساطة": "Escrow requests", "لوحة الإدارة": "Admin panel",
     "الرئيسية": "Home", "طلبات الوساطة": "Transfer requests", "لوحة الإدارة": "Admin panel",
     "الوسطاء": "Providers", "مراجعة العمليات": "Review transactions", "المدفوعات": "Payments",
     "إدارة المسؤولين": "Manage administrators", "تسجيل الدخول": "Log in", "إنشاء حساب": "Create account",
@@ -121,8 +127,8 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
         <nav aria-label={locale === "en" ? "Page navigation" : "التنقل بين الصفحات"} className="flex flex-col gap-2">
           {visibleLinks.map((item) => (
             <a key={item.href} href={item.href} onClick={() => setOpen(false)}
-              aria-current={pathname === item.href ? "page" : undefined}
-              className={`glassy-nav-tab flex min-h-14 w-full min-w-0 items-center gap-3 rounded-2xl px-3 py-3 text-start font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${pathname === item.href ? "is-active" : ""}`}>
+              aria-current={pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) ? "page" : undefined}
+              className={`glassy-nav-tab flex min-h-14 w-full min-w-0 items-center gap-3 rounded-2xl px-3 py-3 text-start font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) ? "is-active" : ""}`}>
               <span className="glassy-nav-icon h-11 w-11 shrink-0"><UiIcon name={item.icon} size={21} strokeWidth={2.2} /></span>
               <span className="min-w-0 flex-1 truncate leading-6">{item.label}</span>
               <span className="shrink-0 text-slate-300"><UiIcon name="chevron-left" size={17} /></span>
