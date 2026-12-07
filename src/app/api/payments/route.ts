@@ -7,9 +7,11 @@ export const dynamic = "force-dynamic";
 
 const paymentSchema = z.object({
   orderId: z.string().min(1),
-  method: z.enum(["INSTAPAY", "E_AND_MONEY", "ETISALAT_CASH", "OTHER"]),
+  method: z.enum(["INSTAPAY", "VODAFONE_CASH", "ORANGE_CASH", "ETISALAT_CASH", "WE_PAY", "E_AND_MONEY", "OTHER"]),
   receiptUrl: z.string().min(1).max(500),
   amount: z.number().int().positive(),
+  transferReference: z.string().trim().max(120).optional(),
+  transferDate: z.string().datetime({ offset: true }).optional(),
 });
 
 export async function GET() {
@@ -23,7 +25,7 @@ export async function GET() {
       } } },
       orderBy: { createdAt: "desc" },
     });
-    return NextResponse.json({ payments });
+    return NextResponse.json({ payments }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     console.error("Payments GET error:", error);
     return NextResponse.json({ message: "حدث خطأ أثناء تحميل المدفوعات." }, { status: 500 });
@@ -39,7 +41,7 @@ export async function POST(request: NextRequest) {
     const parsed = paymentSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ message: "بيانات الدفع غير صحيحة." }, { status: 400 });
 
-    const { orderId, receiptUrl, amount, method } = parsed.data;
+    const { orderId, receiptUrl, amount, method, transferReference, transferDate } = parsed.data;
     const walletConfigured = Boolean((process.env.PAYMENT_WALLET_NUMBER || process.env.ETISALAT_CASH_NUMBER || "").trim());
     if (!walletConfigured) return NextResponse.json({ message: "محفظة الاستقبال غير مفعّلة حاليًا." }, { status: 503 });
     if (!receiptUrl.startsWith(`${user.id}/`) || receiptUrl.includes("..") || receiptUrl.startsWith("/")) {
@@ -57,8 +59,12 @@ export async function POST(request: NextRequest) {
     const payment = await prisma.$transaction(async (tx) => {
       const claimed = await tx.order.updateMany({ where: { id: orderId, customerId: user.id, status: "PENDING_PAYMENT" }, data: { status: "PAYMENT_REVIEW" } });
       if (claimed.count !== 1) throw new Error("PAYMENT_SUBMISSION_CONFLICT");
-      const created = await tx.payment.create({ data: { orderId, method, receiptUrl, amount, status: "PENDING_REVIEW" } });
-      await tx.auditLog.create({ data: { actorId: user.id, action: "PAYMENT_SUBMITTED", targetId: created.id, details: `تم إرسال إيصال تحويل المحفظة للطلب ${order.orderNo} بمبلغ ${amount}` } });
+      const created = await tx.payment.create({ data: {
+        orderId, method, receiptUrl, amount, status: "PENDING_REVIEW",
+        transferReference: transferReference || null,
+        transferDate: transferDate ? new Date(transferDate) : null,
+      } });
+      await tx.auditLog.create({ data: { actorId: user.id, action: "PAYMENT_SUBMITTED", targetId: created.id, details: `تم إرسال إثبات تحويل للطلب ${order.orderNo} بمبلغ ${amount}` } });
       return created;
     });
 
