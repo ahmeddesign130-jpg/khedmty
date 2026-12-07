@@ -2491,3 +2491,120 @@ html[data-theme="dark"] main [class~="bg-white"],html[data-theme="dark"] main [c
 [class*="bg-white/"],[class*="bg-[#ffffff]/"],[class*="bg-slate-50/"],[class*="bg-orange-500/"],[class*="bg-orange-400/"],[class*="bg-[#14213d]/"] { background-color:#fff !important; }
 [class*="border-white/"],[class*="border-slate-100/"] { border-color:#e2e8f0 !important; }
 [class*="backdrop-blur"] { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+
+
+/* Khedmty premium interaction system: crisp surfaces, tactile controls, clear feedback. */
+:root {
+  --kh-navy:#14213d;
+  --kh-orange:#f47721;
+  --kh-orange-dark:#d95f12;
+  --kh-line:#e3e8f0;
+  --kh-muted:#637188;
+  --kh-ease:cubic-bezier(.2,.75,.25,1);
+}
+html { scroll-behavior:smooth; }
+body {
+  font-family:"Alexandria","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif !important;
+  background:#f4f6fa !important;
+  color:#17233d !important;
+  letter-spacing:0 !important;
+}
+main { background:transparent; }
+h1,h2,h3,h4 { letter-spacing:-.025em; line-height:1.45; }
+p,li,label { line-height:1.85; }
+button,a,[role="button"],input,select,textarea {
+  -webkit-tap-highlight-color:transparent;
+}
+button,a,[role="button"] {
+  transition:transform .18s var(--kh-ease),background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease,filter .2s ease !important;
+}
+button:active,a:active,[role="button"]:active {
+  transform:scale(.975) !important;
+  filter:brightness(.97);
+}
+button:focus-visible,a:focus-visible,[role="button"]:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:3px solid #f7a66e !important;
+  outline-offset:3px !important;
+}
+button:disabled,[aria-disabled="true"] {
+  cursor:not-allowed !important;
+  opacity:.55 !important;
+  transform:none !important;
+}
+main a[class*="rounded-2xl"],main a[class*="rounded-3xl"],
+main button[class*="rounded-2xl"],main button[class*="rounded-3xl"],
+main article {
+  border-color:var(--kh-line);
+  box-shadow:0 3px 12px rgb(20 33 61 / 4%);
+}
+main a[class*="rounded-2xl"]:hover,main a[class*="rounded-3xl"]:hover,
+main button[class*="rounded-2xl"]:hover,main button[class*="rounded-3xl"]:hover,
+main article:hover {
+  transform:translateY(-3px);
+  border-color:#f2bd98;
+  box-shadow:0 12px 28px rgb(20 33 61 / 9%);
+}
+main a[class*="bg-orange-500"]:hover,main button[class*="bg-orange-500"]:hover,
+.auth-v7-card button[type="submit"]:hover {
+  background-color:var(--kh-orange-dark) !important;
+  box-shadow:0 8px 20px rgb(244 119 33 / 24%);
+}
+input:not([type="checkbox"]):not([type="radio"]),select,textarea {
+  min-height:48px;
+  border:1px solid #dce3ed !important;
+  border-radius:12px !important;
+  background:#fff !important;
+  color:#17233d !important;
+  box-shadow:inset 0 1px 2px rgb(20 33 61 / 3%);
+}
+input::placeholder,textarea::placeholder { color:#8995a7 !important; opacity:1; }
+input:focus,select:focus,textarea:focus {
+  border-color:var(--kh-orange) !important;
+  box-shadow:0 0 0 4px rgb(244 119 33 / 12%) !important;
+}
+hr { border-color:var(--kh-line); }
+::selection { background:#ffe1ca; color:var(--kh-navy); }
+* { scrollbar-width:thin; scrollbar-color:#c8d1de #f4f6fa; }
+*::-webkit-scrollbar { width:8px; height:8px; }
+*::-webkit-scrollbar-track { background:#f4f6fa; }
+*::-webkit-scrollbar-thumb { background:#c8d1de; border-radius:20px; }
+*::-webkit-scrollbar-thumb:hover { background:#9ba9bc; }
+
+/* Solid, consistent surfaces override all historical glass and theme variants. */
+html[data-theme="dark"],html.dark,body.dark { color-scheme:light !important; }
+html[data-theme="dark"] body,html.dark body,body.dark { background:#f4f6fa !important; color:#17233d !important; }
+[class*="backdrop-blur"],.glassy-nav-tab,.glassy-nav-icon,.ios-icon-glass,.ios-icon-glass-dark {
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+.glassy-nav-tab,.glassy-nav-icon,.ios-icon-glass,.ios-icon-glass-dark {
+  background:#fff !important; border:1px solid #e3e8f0 !important; box-shadow:none !important;
+}
+.khedmty-side-drawer,#khedmty-side-menu,.khedmty-menu-backdrop {
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+.khedmty-side-drawer,#khedmty-side-menu { background:#fff !important; }
+html[data-theme="dark"] .khedmty-side-drawer,html[data-theme="dark"] #khedmty-side-menu { background:#fff !important; color:#17233d !important; }
+html[data-theme="dark"] main [class~="bg-white"],
+html[data-theme="dark"] main [class~="bg-slate-50"],
+html[data-theme="dark"] main [class~="bg-gray-50"] { background-color:#fff !important; }
+html[data-theme="dark"] main [class*="text-slate-500"],
+html[data-theme="dark"] main [class*="text-slate-600"],
+html[data-theme="dark"] main [class*="text-slate-700"] { color:#59677d !important; }
+
+/* Reusable motion for status changes and interactive steps. */
+@keyframes kh-feedback-pop { 0%{transform:scale(.96);opacity:.65} 65%{transform:scale(1.025)} 100%{transform:scale(1);opacity:1} }
+@keyframes kh-soft-pulse { 0%,100%{box-shadow:0 0 0 0 rgb(244 119 33 / 0)} 50%{box-shadow:0 0 0 5px rgb(244 119 33 / 10%)} }
+[role="status"],[role="alert"],[aria-live="polite"] { animation:kh-feedback-pop .28s var(--kh-ease) both; }
+button[type="submit"]:not(:disabled) { position:relative; }
+button[type="submit"]:not(:disabled):active { box-shadow:0 0 0 4px rgb(244 119 33 / 14%); }
+.settings-choice,.menu-preference-button,.glassy-nav-tab { min-height:46px; }
+.settings-choice.is-selected,.menu-preference-button.is-active { animation:kh-feedback-pop .22s var(--kh-ease) both; }
+@media (hover:none) and (pointer:coarse) {
+  button,a,[role="button"] { touch-action:manipulation; }
+  main a[class*="rounded-2xl"]:hover,main a[class*="rounded-3xl"]:hover,
+  main button[class*="rounded-2xl"]:hover,main button[class*="rounded-3xl"]:hover { transform:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
