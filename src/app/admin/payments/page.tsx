@@ -20,8 +20,11 @@ const aiReceiptLabels: Record<string, string> = {
 };
 const paymentMethods: Record<string, string> = {
   INSTAPAY: "إنستاباي",
-  E_AND_MONEY: "e& money",
+  VODAFONE_CASH: "فودافون كاش",
+  ORANGE_CASH: "أورنج كاش",
   ETISALAT_CASH: "اتصالات كاش",
+  WE_PAY: "WE Pay",
+  E_AND_MONEY: "e& money",
   OTHER: "وسيلة أخرى",
 };
 
