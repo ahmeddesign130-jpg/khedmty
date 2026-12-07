@@ -26,7 +26,7 @@ function preferenceKey(userId: string) { return "khedmty-preferences-" + userId;
 function applyPreferences(p: Preferences) {
   const root = document.documentElement;
   root.lang = p.locale; root.dir = p.locale === "ar" ? "rtl" : "ltr";
-  root.dataset.locale = p.locale; root.dataset.theme = p.theme; root.dataset.palette = p.palette; root.dataset.font = p.font;
+  root.dataset.locale = p.locale; root.dataset.theme = "light"; root.dataset.palette = p.palette; root.dataset.font = p.font;
   window.dispatchEvent(new Event("khedmty-preferences-change"));
 }
 export function AppearanceLanguageControls({ userId }: { userId: string }) {
@@ -35,13 +35,13 @@ export function AppearanceLanguageControls({ userId }: { userId: string }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(preferenceKey(userId)) || localStorage.getItem("khedmty-public-preferences") || "{}") as Partial<Preferences>;
-      const next = { ...defaults, ...saved };
+      const next = { ...defaults, ...saved, theme: "light" as const };
       setPreferences(next); applyPreferences(next);
     } catch { applyPreferences(defaults); }
     setReady(true);
   }, [userId]);
   function save<K extends keyof Preferences>(key: K, value: Preferences[K]) {
-    const next = { ...preferences, [key]: value };
+    const next = { ...preferences, [key]: value, theme: "light" as const };
     setPreferences(next);
     try {
       const serialized = JSON.stringify(next);
@@ -65,10 +65,6 @@ export function AppearanceLanguageControls({ userId }: { userId: string }) {
       <div className="mt-7 border-t border-slate-100 pt-6"><h3 className="font-black text-[#14213d]">ألوان الموقع</h3><p className="mt-1 text-sm text-slate-500">7 لوحات ألوان متناسقة، ويمكنك تغيير اللون الأساسي في أي وقت.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{palettes.map(p=><button key={p.id} type="button" onClick={()=>save("palette",p.id)} aria-pressed={preferences.palette===p.id} className={`flex min-h-12 items-center gap-2 rounded-xl border p-3 text-sm font-bold ${preferences.palette===p.id?"is-selected border-slate-400":"border-slate-200"}`}><span className="h-5 w-5 rounded-full" style={{background:p.color}}/>{p.label}</button>)}</div>
       </div>
-      <div className="mt-7 border-t border-slate-100 pt-6"><h3 className="font-black text-[#14213d]">المظهر</h3><div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={()=>save("theme","light")} aria-pressed={preferences.theme==="light"} className={`settings-choice rounded-xl border px-3 py-3 font-bold ${preferences.theme==="light"?"is-selected":""}`}>فاتح</button>
-        <button type="button" onClick={()=>save("theme","dark")} aria-pressed={preferences.theme==="dark"} className={`settings-choice rounded-xl border px-3 py-3 font-bold ${preferences.theme==="dark"?"is-selected":""}`}>داكن</button>
-      </div></div>
     </section>
   );
 }
