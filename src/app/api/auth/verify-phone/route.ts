@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const form = await req.formData();
     email = String(form.get("email") || "").trim().toLowerCase();
     const code = String(form.get("code") || "").trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !/^\\d{6}$/.test(code)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(code)) {
       return redirect(req, `/verify-phone?email=${encodeURIComponent(email)}&error=invalid`);
     }
     const user = await prisma.user.findUnique({
