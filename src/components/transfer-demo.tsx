@@ -10,8 +10,8 @@ export function TransferDemo() {
   const [sound, setSound] = useState(true);
   const [receipt, setReceipt] = useState<File | null>(null);
 
-  async function playTone(kind: "tap" | "done" = "tap") {
-    if (!sound || typeof window === "undefined") return;
+  async function playTone(kind: "tap" | "done" = "tap", force = false) {
+    if ((!sound && !force) || typeof window === "undefined") return;
     let context: AudioContext | undefined;
     try {
       context = new window.AudioContext();
@@ -58,7 +58,7 @@ export function TransferDemo() {
           <p className="text-xs font-semibold text-orange-600">تجربة توضيحية</p>
           <h2 id="transfer-demo-title" className="mt-1 text-lg font-bold text-[#14213d]">جرّب خطوات الدفع</h2>
         </div>
-        <button type="button" onClick={() => { setSound((current) => !current); if (!sound) void playTone("tap"); }} aria-pressed={sound} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-orange-300">
+        <button type="button" onClick={() => { if (!sound) void playTone("tap", true); setSound((current) => !current); }} aria-pressed={sound} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-orange-300">
           {sound ? "🔊 الصوت يعمل" : "🔇 الصوت مغلق"}
         </button>
       </div>
