@@ -49,6 +49,7 @@ export function TransferDemo() {
             </div>
             <div className="transfer-swipe-wrap rounded-xl border border-slate-200 bg-[#f1f3f7] px-3 py-3">
               <input aria-label="اسحب لليسار للدفع أو لليمين للإلغاء" className="transfer-swipe" type="range" min="-100" max="100" step="1" value={swipe} onChange={(event) => handleSwipe(Number(event.target.value))} />
+              <span aria-hidden="true" className="transfer-swipe-arrow" style={{ left: `${(swipe + 100) / 2}%` }}>↔</span>
             </div>
             <p className="mt-2 text-center text-[11px] text-slate-500">اسحب السهم البرتقالي لليسار للدفع أو لليمين للإلغاء</p>
           </div>
