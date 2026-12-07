@@ -5,6 +5,7 @@ import "./site-preferences.css";
 import "./wasetpay-redesign.css";
 import { SideNavigation } from "@/components/side-navigation";
 import { PreferenceInitializer } from "@/components/preference-initializer";
+import { SiteSoundEffects } from "@/components/site-sound-effects";
 import { getCurrentUser } from "@/lib/auth";
 
 const logoUrl = "https://khedmty-swart.vercel.app/khedmty-logo.jpg";
@@ -80,6 +81,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="ar" dir="rtl">
       <body className={activeRole ? "has-side-navigation" : undefined}>
         <PreferenceInitializer userId={user?.id ?? "guest"} />
+        <SiteSoundEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <Link href="/" aria-label="خِدمتي - الصفحة الرئيسية" className="khedmty-global-brand text-xl font-black leading-none tracking-normal sm:text-2xl">خِدمتي</Link>
         {children}
