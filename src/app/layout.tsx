@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
-import "./wasetpay-redesign.css";
 import "./site-preferences.css";
+import "./wasetpay-redesign.css";
 import { SideNavigation } from "@/components/side-navigation";
 import { PreferenceInitializer } from "@/components/preference-initializer";
 import { getCurrentUser } from "@/lib/auth";
