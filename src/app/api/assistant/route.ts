@@ -23,10 +23,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "الرسالة غير صالحة أو طويلة جدًا." }, { status: 400 });
     }
 
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return NextResponse.json(
-        { message: "المساعد الذكي لم يُفعّل بعد. يلزم إعداد مفتاح الربط الآمن من إعدادات الخادم." },
+        { message: "المساعد الذكي لم يُفعّل بعد. يلزم إعداد مفتاح Gemini الآمن من إعدادات الخادم." },
         { status: 503 }
       );
     }
@@ -43,25 +43,26 @@ export async function POST(request: NextRequest) {
       for (const [key, value] of windows) if (now - value.start > 60_000) windows.delete(key);
     }
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL || "gemini-3.5-flash-lite"}:generateContent`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        "x-goog-api-key": apiKey,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        instructions: SYSTEM_PROMPT,
-        input: parsed.data.messages.map(({ role, content }) => ({ role, content })),
-        max_output_tokens: 500,
-        store: false,
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: parsed.data.messages.map(({ role, content }) => ({
+          role: role === "assistant" ? "model" : "user",
+          parts: [{ text: content }],
+        })),
+        generationConfig: { maxOutputTokens: 500, temperature: 0.6 },
       }),
       signal: AbortSignal.timeout(25_000),
     });
 
     if (!response.ok) {
       const errorText = await response.text().catch(() => "");
-      console.error("Khedmty assistant provider error", response.status, errorText.slice(0, 500));
+      console.error("Khedmty Gemini assistant provider error", response.status, errorText.slice(0, 500));
       return NextResponse.json(
         { message: response.status === 429
           ? "المساعد مشغول حاليًا. حاول بعد دقيقة."
@@ -71,14 +72,10 @@ export async function POST(request: NextRequest) {
     }
 
     const data = await response.json();
-    const reply = typeof data.output_text === "string"
-      ? data.output_text.trim()
-      : (data.output ?? [])
-          .flatMap((item: { content?: Array<{ type?: string; text?: string }> }) => item.content ?? [])
-          .filter((item: { type?: string }) => item.type === "output_text")
-          .map((item: { text?: string }) => item.text ?? "")
-          .join("\\n")
-          .trim();
+    const reply = (data.candidates?.[0]?.content?.parts ?? [])
+      .map((part: { text?: string }) => part.text ?? "")
+      .join("\n")
+      .trim();
 
     if (!reply) {
       return NextResponse.json({ message: "ما وصلنيش رد واضح. جرّب صياغة السؤال مرة تانية." }, { status: 502 });
