@@ -1,19 +1,12 @@
-import { createHash, randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
-import { sendKhedmtyCode } from "@/lib/email";
+import { sendWhatsAppOtp, normalizeEgyptianPhone } from "@/lib/authevo";
 
 export const dynamic = "force-dynamic";
 
 function redirect303(req: NextRequest, path: string) {
   return NextResponse.redirect(new URL(path, req.url), 303);
-}
-
-function hashOtp(userId: string, code: string) {
-  return createHash("sha256")
-    .update(`${process.env.AUTH_SECRET || "khedmty"}:${userId}:${code}`)
-    .digest("hex");
 }
 
 export async function POST(req: NextRequest) {
@@ -50,7 +43,6 @@ export async function POST(req: NextRequest) {
     const existingUser = await prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (existingUser) return redirect303(req, "/register?error=exists");
 
-    const code = String(randomInt(100000, 1000000));
     const passwordHash = await bcrypt.hash(password, 12);
     const role = requestedRole as "CUSTOMER" | "PROVIDER";
     const user = await prisma.user.create({
@@ -58,30 +50,24 @@ export async function POST(req: NextRequest) {
         displayName, email, passwordHash, role, status: "PENDING",
         termsAcceptedAt: new Date(), termsVersion: "2026-11-22",
         profile: { create: { phone, address, dateOfBirth } },
-        emailOtp: {
-          create: {
-            codeHash: hashOtp("pending", code),
-            expiresAt: new Date(Date.now() + 2 * 60 * 1000),
-          },
-        },
       },
       select: { id: true },
     });
     createdUserId = user.id;
 
-    await prisma.emailOtp.update({
+    await sendWhatsAppOtp(normalizeEgyptianPhone(phone), "ar");
+    await prisma.profile.update({
       where: { userId: user.id },
-      data: { codeHash: hashOtp(user.id, code) },
+      data: { phoneOtpLastSentAt: new Date() },
     });
-    await sendKhedmtyCode(email, code, "registration");
 
-    return redirect303(req, `/verify-email?email=${encodeURIComponent(email)}`);
+    return redirect303(req, `/verify-phone?email=${encodeURIComponent(email)}`);
   } catch (error) {
     console.error("Registration/OTP error:", error);
     if (createdUserId) {
       await prisma.user.delete({ where: { id: createdUserId } }).catch(() => undefined);
     }
     const code = error && typeof error === "object" && "code" in error ? String((error as {code?:unknown}).code) : "";
-    return redirect303(req, code === "P2022" || code === "P2021" ? "/register?error=database" : "/register?error=email_send");
+    return redirect303(req, code === "P2022" || code === "P2021" ? "/register?error=database" : "/register?error=phone_send");
   }
 }
