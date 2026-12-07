@@ -8,35 +8,19 @@ export default async function AccountPage() {
   if (!user) redirect("/login");
   if (user.role === "SUPER_ADMIN") redirect("/admin");
   if (user.role === "PROVIDER") { if (user.status === "PENDING") redirect("/pending"); redirect("/provider"); }
-  return <main dir="rtl" className="min-h-screen bg-[#f7f8fa]">
-    <header className="bg-white shadow-sm"><div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-      <Link href="/" className="text-2xl font-black text-orange-500">خِدمتي</Link>
-      <div className="flex items-center gap-2"><a href="/settings" aria-label="الإعدادات" title="الإعدادات" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 font-bold text-[#14213d] hover:bg-orange-50"><UiIcon name="settings" size={19}/><span className="hidden sm:inline">الإعدادات</span></a><form action="/api/auth/logout" method="POST"><button className="inline-flex items-center gap-2 rounded-xl border px-4 py-2 font-bold"><UiIcon name="log-out" size={18}/> تسجيل الخروج</button></form></div>
+  return <main dir="rtl" className="khedmty-dashboard min-h-screen bg-[#f4f6fa] text-[#17243d]">
+    <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-7">
+      <Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-[#14213d]"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white">خ</span> خِدمتي</Link>
+      <div className="flex items-center gap-2"><Link href="/settings" aria-label="الإعدادات" className="rounded-xl border border-slate-200 p-3 text-[#14213d]"><UiIcon name="settings" size={19}/></Link><form action="/api/auth/logout" method="POST"><button className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold">خروج</button></form></div>
     </div></header>
-    <section className="mx-auto max-w-6xl px-5 py-12">
-      <div className="relative overflow-hidden rounded-3xl bg-[#14213d] p-8 text-white shadow-xl">
-        <div className="absolute -left-12 -top-16 h-48 w-48 rounded-full bg-orange-500/20 blur-3xl"/>
-        <div className="relative"><span className="ui-icon-tile ui-icon-tile-dark"><UiIcon name="user" size={28}/></span>
-          <p className="mt-4 text-orange-300">مرحبًا بك في خِدمتي</p><h1 className="mt-2 text-3xl font-black">حساب العميل</h1>
-          <p className="mt-3 text-gray-300">تابع مشترياتك ومدفوعاتك، واوصل للخدمة اللي تناسب احتياجك من حساب واحد.</p>
-        </div>
+    <section className="mx-auto max-w-7xl px-4 py-7 sm:px-7 sm:py-10">
+      <div className="relative overflow-hidden rounded-[28px] bg-[#14213d] p-6 text-white shadow-xl sm:p-9"><div className="absolute -left-16 -top-20 h-56 w-56 rounded-full bg-orange-500/20 blur-3xl"/><div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center"><div><p className="text-sm font-bold text-orange-300">مساحة العميل</p><h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">أهلاً بيك في خِدمتي 👋</h1><p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">كل طلباتك وخدماتك في مكان واحد. اختار الخدمة المناسبة وتابع تفاصيل طلبك بسهولة.</p></div><div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-3xl">👤</div></div></div>
+      <div className="mt-7 flex items-center justify-between gap-3"><div><h2 className="text-xl font-extrabold text-[#14213d]">تبدأ منين؟</h2><p className="mt-1 text-sm text-slate-500">اختصارات سريعة لأهم خدمات حسابك</p></div></div>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <Link href="/services" className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg sm:p-7"><div className="flex items-start justify-between"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-orange-600"><UiIcon name="search" size={28}/></span><span className="text-2xl text-slate-300 transition group-hover:-translate-x-1 group-hover:text-orange-500">←</span></div><h3 className="mt-5 text-xl font-extrabold">تصفح الخدمات</h3><p className="mt-2 text-sm leading-7 text-slate-500">ابحث عن الخدمة اللي محتاجها، وشوف التفاصيل والأسعار قبل ما تطلب.</p><span className="mt-5 inline-flex rounded-xl bg-orange-500 px-5 py-3 text-sm font-extrabold text-white">اكتشف الخدمات</span></Link>
+        <Link href="/orders" className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg sm:p-7"><div className="flex items-start justify-between"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-700"><UiIcon name="shopping-bag" size={28}/></span><span className="text-2xl text-slate-300 transition group-hover:-translate-x-1 group-hover:text-orange-500">←</span></div><h3 className="mt-5 text-xl font-extrabold">طلباتي</h3><p className="mt-2 text-sm leading-7 text-slate-500">تابع حالة طلباتك ومواعيد التسليم وتفاصيل كل عملية.</p><span className="mt-5 inline-flex rounded-xl border border-slate-200 px-5 py-3 text-sm font-extrabold text-[#14213d]">متابعة الطلبات</span></Link>
       </div>
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        <Link href="/services" className="group rounded-2xl border border-gray-100 bg-white p-7 shadow-sm">
-          <span className="ui-icon-tile"><UiIcon name="search" size={27}/></span><h2 className="mt-5 text-xl font-black">تصفح الخدمات</h2>
-          <p className="mt-3 text-gray-500">دوّر على الخدمة باسمها أو نوعها، وقارن التفاصيل قبل ما تختار.</p>
-          <span className="mt-5 inline-flex items-center gap-2 font-bold text-orange-500">استكشف الخدمات <UiIcon name="arrow-left" size={17}/></span>
-        </Link>
-        <Link href="/orders" className="group rounded-2xl border border-gray-100 bg-white p-7 shadow-sm">
-          <span className="ui-icon-tile"><UiIcon name="shopping-bag" size={27}/></span><h2 className="mt-5 text-xl font-black">طلباتي</h2>
-          <p className="mt-3 text-gray-500">اعرف كل طلب وصل لفين، وراجع تفاصيله ومدفوعاته في أي وقت.</p>
-          <span className="mt-5 inline-flex items-center gap-2 font-bold text-orange-500">عرض الطلبات <UiIcon name="arrow-left" size={17}/></span>
-        </Link>
-      </div>
-      <section id="provider-application" className="mt-8 rounded-3xl border border-orange-100 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex items-start gap-3"><span className="ui-icon-tile"><UiIcon name="briefcase" size={25}/></span><div><h2 className="text-xl font-black text-[#14213d]">انضم كمقدم خدمة</h2><p className="mt-2 text-sm leading-7 text-slate-600">قدّم بيانات التحقق وصور البطاقة من صفحة آمنة. بياناتك الشخصية لا تظهر للعملاء، والخدمات التي تنشرها ستظهر بعد اعتمادها.</p></div></div>
-        <Link href="/provider/apply" className="mt-6 inline-flex rounded-xl bg-orange-500 px-6 py-4 font-black text-white">بدء طلب الانضمام كمقدم خدمة</Link>
-      </section>
+      <section className="mt-6 rounded-3xl border border-orange-100 bg-white p-6 sm:p-7"><div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600"><UiIcon name="briefcase" size={25}/></span><div><h2 className="text-lg font-extrabold">عندك مهارة؟ انضم كمقدم خدمة</h2><p className="mt-1 max-w-2xl text-sm leading-7 text-slate-500">قدّم طلب الانضمام، وبعد مراجعة بياناتك تقدر تعرض خدماتك للعملاء.</p></div></div><Link href="/provider/apply" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#14213d] px-5 text-sm font-extrabold text-white hover:bg-[#20395f]">ابدأ طلب الانضمام</Link></div></section>
     </section>
   </main>;
 }
