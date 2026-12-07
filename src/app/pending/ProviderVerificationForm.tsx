@@ -15,6 +15,10 @@ export default function ProviderVerificationForm() {
   const [notice,setNotice]=useState("يتم حفظ بياناتك تلقائيًا.");
   const [submitted,setSubmitted]=useState(false);
   const timer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const frontGalleryRef=useRef<HTMLInputElement>(null);
+  const frontCameraRef=useRef<HTMLInputElement>(null);
+  const backGalleryRef=useRef<HTMLInputElement>(null);
+  const backCameraRef=useRef<HTMLInputElement>(null);
 
   useEffect(()=>{
     let active=true;
@@ -136,16 +140,26 @@ export default function ProviderVerificationForm() {
     <section className="space-y-4 rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
       <h3 className="font-black text-[#14213d]">صور البطاقة الشخصية</h3>
       <p className="text-sm leading-6 text-slate-500">ارفع صورة واضحة للوجهين، JPG أو PNG أو WEBP، بحد أقصى 8 ميجابايت للصورة.</p>
-      <label className="block rounded-xl border border-dashed border-slate-300 p-4 text-sm font-bold text-slate-700">
-        صورة البطاقة الأمامية
-        <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>void handleFile(e,"front")} disabled={!!uploading||busy} className="mt-3 block w-full text-sm"/>
+      <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm font-bold text-slate-700">
+        <p>صورة البطاقة الأمامية</p>
+        <input ref={frontGalleryRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e,"front")} disabled={!!uploading||busy} className="sr-only" aria-label="اختيار صورة البطاقة الأمامية من المعرض"/>
+        <input ref={frontCameraRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>void handleFile(e,"front")} disabled={!!uploading||busy} className="sr-only" aria-label="تصوير الوجه الأمامي للبطاقة بالكاميرا"/>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" onClick={()=>frontGalleryRef.current?.click()} disabled={!!uploading||busy} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 disabled:opacity-50">اختيار من الصور</button>
+          <button type="button" onClick={()=>frontCameraRef.current?.click()} disabled={!!uploading||busy} className="min-h-11 rounded-xl bg-[#14213d] px-3 text-xs font-bold text-white disabled:opacity-50">فتح الكاميرا</button>
+        </div>
         <span className="mt-2 block text-xs font-normal text-slate-500">{uploading==="front"?"جاري الرفع...":frontPath?"تم رفع الصورة الأمامية":"لم يتم رفع الصورة بعد"}</span>
-      </label>
-      <label className="block rounded-xl border border-dashed border-slate-300 p-4 text-sm font-bold text-slate-700">
-        صورة البطاقة الخلفية
-        <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>void handleFile(e,"back")} disabled={!!uploading||busy} className="mt-3 block w-full text-sm"/>
+      </div>
+      <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm font-bold text-slate-700">
+        <p>صورة البطاقة الخلفية</p>
+        <input ref={backGalleryRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void handleFile(e,"back")} disabled={!!uploading||busy} className="sr-only" aria-label="اختيار صورة البطاقة الخلفية من المعرض"/>
+        <input ref={backCameraRef} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" onChange={e=>void handleFile(e,"back")} disabled={!!uploading||busy} className="sr-only" aria-label="تصوير الوجه الخلفي للبطاقة بالكاميرا"/>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button type="button" onClick={()=>backGalleryRef.current?.click()} disabled={!!uploading||busy} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 disabled:opacity-50">اختيار من الصور</button>
+          <button type="button" onClick={()=>backCameraRef.current?.click()} disabled={!!uploading||busy} className="min-h-11 rounded-xl bg-[#14213d] px-3 text-xs font-bold text-white disabled:opacity-50">فتح الكاميرا</button>
+        </div>
         <span className="mt-2 block text-xs font-normal text-slate-500">{uploading==="back"?"جاري الرفع...":backPath?"تم رفع الصورة الخلفية":"لم يتم رفع الصورة بعد"}</span>
-      </label>
+      </div>
       <p className="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-900">تنبيه خصوصية: لا تظهر صور البطاقة للعملاء أو في الملف العام، ويُتاح الوصول إليها للإدارة فقط عبر روابط مؤقتة.</p>
     </section>
     <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>
