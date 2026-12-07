@@ -86,7 +86,7 @@ export function RegisterForm({ error }: { error?: string }) {
       </div>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{messages[error] || messages.email_send}</p>}
       <button type="submit" disabled={!validPassword} className="w-full rounded-xl bg-orange-500 px-5 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/15 disabled:cursor-wait disabled:opacity-70">
-        إرسال كود التأكيد
+        إرسال كود واتساب
       </button>
     </form>
   );
