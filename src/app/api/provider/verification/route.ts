@@ -63,11 +63,11 @@ export async function POST(request:NextRequest) {
     const body=await request.json();
     const fullName=String(body.fullName||"").trim();
     const phone=String(body.phone||"").trim();
-    const nationalId=String(body.nationalId||"").replace(/\\D/g,"");
+    const nationalId=String(body.nationalId||"").replace(/\D/g,"");
     const dateOfBirth=String(body.dateOfBirth||"").trim();
     const idFrontPath=String(body.idFrontPath||"");
     const idBackPath=String(body.idBackPath||"");
-    const birthMatch=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(dateOfBirth);
+    const birthMatch=/^(\d{4})-(\d{2})-(\d{2})$/.exec(dateOfBirth);
     const year=nationalId.length===14&&["2","3"].includes(nationalId[0])?(nationalId[0]==="2"?1900:2000)+Number(nationalId.slice(1,3)):0;
     const month=Number(nationalId.slice(3,5)),day=Number(nationalId.slice(5,7));
     const idDate=year?new Date(year,month-1,day):null;
