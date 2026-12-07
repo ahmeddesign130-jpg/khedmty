@@ -9,22 +9,22 @@ type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" }[]> = {
   CUSTOMER: [
-    { href: "/services", label: "السوق", icon: "search" },
+    { href: "/orders", label: "عملياتي", icon: "clipboard-list" },
     { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
   PROVIDER: [
     { href: "/provider", label: "الرئيسية", icon: "grid" },
-    { href: "/provider/services", label: "خدماتي", icon: "briefcase" },
+    { href: "/provider/orders", label: "طلبات الوساطة", icon: "clipboard-list" },
     { href: "/provider/orders", label: "الطلبات", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
   SUPER_ADMIN: [
     { href: "/admin", label: "لوحة الإدارة", icon: "grid" },
-    { href: "/admin/providers", label: "مقدمو الخدمات", icon: "users" },
-    { href: "/admin/services", label: "مراجعة الخدمات", icon: "badge-check" },
+    { href: "/admin/providers", label: "الوسطاء", icon: "users" },
+    { href: "/admin/orders", label: "مراجعة العمليات", icon: "badge-check" },
     { href: "/admin/orders", label: "الطلبات", icon: "clipboard-list" },
     { href: "/admin/payments", label: "المدفوعات", icon: "wallet" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
