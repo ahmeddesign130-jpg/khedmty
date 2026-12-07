@@ -1,0 +1,42 @@
+import { createHash, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
+
+export const PASSKEY_RP_ID = "khedmty-swart.vercel.app";
+export const PASSKEY_RP_NAME = "خِدمتي";
+export const PASSKEY_ORIGIN = "https://khedmty-swart.vercel.app";
+const COOKIE_NAME = "khedmty_passkey_flow";
+
+export function passkeyCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: true,
+    sameSite: "strict" as const,
+    path: "/api/auth/passkey",
+    maxAge: 300,
+  };
+}
+
+export async function savePasskeyChallenge(challenge: string, purpose: "register" | "authenticate", userId?: string) {
+  const token = randomBytes(32).toString("base64url");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  await prisma.passkeyChallenge.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  await prisma.passkeyChallenge.create({
+    data: { tokenHash, challenge, purpose, userId: userId ?? null, expiresAt: new Date(Date.now() + 5 * 60 * 1000) },
+  });
+  const cookieStore = await cookies();
+  cookieStore.set(COOKIE_NAME, token, passkeyCookieOptions());
+}
+
+export async function consumePasskeyChallenge(purpose: "register" | "authenticate", userId?: string) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const record = await prisma.passkeyChallenge.findUnique({ where: { tokenHash } });
+  await prisma.passkeyChallenge.deleteMany({ where: { tokenHash } });
+  if (!record || record.purpose !== purpose || record.expiresAt <= new Date()) return null;
+  if (userId && record.userId !== userId) return null;
+  if (!userId && record.userId !== null) return null;
+  return record;
+}
