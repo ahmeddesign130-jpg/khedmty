@@ -9,10 +9,11 @@ function redirect(req: NextRequest, path: string) {
 }
 
 export async function POST(req: NextRequest) {
+  let email = "";
   try {
     const form = await req.formData();
-    const email = String(form.get("email") || "").trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return redirect(req, "/register?error=invalid");
+    email = String(form.get("email") || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return redirect(req, "/register?error=invalid");
     const user = await prisma.user.findUnique({
       where: { email },
       include: { profile: true },
@@ -31,8 +32,6 @@ export async function POST(req: NextRequest) {
     return redirect(req, `/verify-phone?email=${encodeURIComponent(email)}&sent=1`);
   } catch (error) {
     console.error("WhatsApp OTP resend failed:", error instanceof Error ? error.name : "UnknownError");
-    const form = await req.formData().catch(() => null);
-    const email = String(form?.get("email") || "").trim().toLowerCase();
     return redirect(req, `/verify-phone?email=${encodeURIComponent(email)}&error=send`);
   }
 }
