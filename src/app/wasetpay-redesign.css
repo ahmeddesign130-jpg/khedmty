@@ -253,3 +253,31 @@ html[data-theme="dark"] .settings-choice {
   .auth-v7-page h1 { font-size:24px !important; line-height:1.45 !important; }
   .auth-v7-page p { font-size:13px !important; line-height:1.8 !important; }
 }
+
+
+/* Integrated public header: one aligned bar, with the menu control inside its reserved zone. */
+.khedmty-public-header {
+  height:68px !important;
+  border-bottom:1px solid #e8edf4 !important;
+  box-shadow:0 3px 14px rgba(20,33,61,.045) !important;
+}
+.khedmty-public-header nav { height:68px !important; }
+.khedmty-header-brand { min-width:0; white-space:nowrap; }
+.khedmty-public-header a { text-decoration:none !important; }
+.khedmty-public-header a:focus-visible { outline-offset:2px !important; }
+.khedmty-menu-trigger {
+  top:13px !important;
+  right:12px !important;
+  width:42px !important;
+  height:42px !important;
+  border-radius:13px !important;
+}
+@media(max-width:380px) {
+  .khedmty-public-header nav { padding-left:8px !important; padding-right:60px !important; }
+  .khedmty-header-brand { gap:7px !important; }
+  .khedmty-header-brand > span:first-child { width:36px !important; height:36px !important; }
+  .khedmty-header-brand strong { font-size:15px !important; }
+  .khedmty-header-brand small { font-size:8px !important; }
+  .khedmty-public-header nav > div { gap:2px !important; }
+  .khedmty-public-header nav > div a { padding-inline:9px !important; font-size:12px !important; }
+}
