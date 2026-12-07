@@ -6,7 +6,7 @@ import { UiIcon } from "@/components/ui-icon";
 const sections = [
   { title: "طلبات اعتماد الوسطاء", description: "افحص بيانات المتقدمين وملفاتهم، ثم وافق أو ارفض مع توضيح السبب.", href: "/admin/providers", icon: "users" as const, label: "مراجعة الطلبات", tone: "orange" },
   { title: "إدارة المستخدمين", description: "ابحث عن حسابات المستخدمين وراجع حالات الحسابات والإجراءات الإدارية.", href: "/admin/users", icon: "shield" as const, label: "إدارة الحسابات", tone: "navy" },
-  { title: "عمليات الوساطة", description: "تابع الطلبات وحالاتها والأطراف المرتبطة بكل عملية.", href: "/admin/orders", icon: "arrow-left-right" as const, label: "فتح العمليات", tone: "blue" },
+  { title: "عمليات الوساطة", description: "تابع الطلبات وحالاتها والأطراف المرتبطة بكل عملية.", href: "/admin/orders", icon: "repeat" as const, label: "فتح العمليات", tone: "blue" },
   { title: "مراجعة التحويلات", description: "افحص بيانات التحويل والإيصال يدويًا قبل تسجيل قرار المراجعة.", href: "/admin/payments", icon: "wallet" as const, label: "مراجعة الإيصالات", tone: "green" },
   { title: "إعدادات المنصة", description: "إدارة إعدادات التشغيل والرسوم المتاحة.", href: "/admin/settings", icon: "settings" as const, label: "فتح الإعدادات", tone: "navy" },
   { title: "الإشعارات", description: "تابع التنبيهات المرتبطة بحساب الإدارة.", href: "/notifications", icon: "bell" as const, label: "عرض التنبيهات", tone: "blue" },
@@ -23,7 +23,7 @@ export default async function AdminPage() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <Link href="/" className="text-2xl font-black text-orange-400">خِدمتي</Link>
           <div className="flex items-center gap-2">
-            <span className="hidden rounded-xl bg-[#243653] px-3 py-2 text-sm font-bold sm:inline-flex"><UiIcon name="shield-check" size={17}/> الإدارة العليا</span>
+            <span className="hidden rounded-xl bg-[#243653] px-3 py-2 text-sm font-bold sm:inline-flex"><UiIcon name="shield" size={17}/> الإدارة العليا</span>
             <Link href="/settings" aria-label="الإعدادات" className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#243653]"><UiIcon name="settings" size={19}/></Link>
             <form action="/api/auth/logout" method="POST"><button className="flex h-10 items-center gap-2 rounded-xl bg-[#243653] px-3 text-sm font-bold"><UiIcon name="log-out" size={17}/> خروج</button></form>
           </div>
@@ -39,7 +39,7 @@ export default async function AdminPage() {
               <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-200">أدر الوسطاء والحسابات وطلبات الوساطة ومراجعة التحويلات من مكان واحد.</p>
             </div>
             <div className="flex items-center gap-3 rounded-2xl bg-[#243653] p-4">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 text-[#14213d]"><UiIcon name="shield-check" size={25}/></span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-500 text-[#14213d]"><UiIcon name="shield" size={25}/></span>
               <div><p className="font-extrabold">مرحبًا، {user.displayName || 'المسؤول'}</p><p className="mt-1 text-xs text-slate-300">صلاحية الإدارة العليا</p></div>
             </div>
           </div>
@@ -61,7 +61,7 @@ export default async function AdminPage() {
         </section>
 
         <section className="mt-7 rounded-2xl border border-orange-200 bg-[#fff8f2] p-4 sm:p-5">
-          <div className="flex items-start gap-3"><UiIcon name="alert-circle" size={22} className="mt-0.5 shrink-0 text-orange-700"/><div><h2 className="font-extrabold text-[#14213d]">تنبيه تشغيلي مهم</h2><p className="mt-1 text-sm leading-7 text-slate-700">لا تعتمد أي تحويل من صورة الإيصال وحدها. يجب التحقق من وصول المبلغ فعليًا، ولا تُعرض المنصة كجهة حفظ أموال أو ضمان مالي قبل توفير ترتيب قانوني ومزود دفع مرخص.</p></div></div>
+          <div className="flex items-start gap-3"><UiIcon name="help" size={22} className="mt-0.5 shrink-0 text-orange-700"/><div><h2 className="font-extrabold text-[#14213d]">تنبيه تشغيلي مهم</h2><p className="mt-1 text-sm leading-7 text-slate-700">لا تعتمد أي تحويل من صورة الإيصال وحدها. يجب التحقق من وصول المبلغ فعليًا، ولا تُعرض المنصة كجهة حفظ أموال أو ضمان مالي قبل توفير ترتيب قانوني ومزود دفع مرخص.</p></div></div>
         </section>
         <footer className="mt-8 border-t border-slate-200 py-5 text-xs text-slate-500">خِدمتي — مهارتك تستحق التميز</footer>
       </div>
