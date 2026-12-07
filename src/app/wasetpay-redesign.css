@@ -74,3 +74,24 @@ main p { text-wrap:pretty; }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+/* Page-level redesign polish: do not globally center dashboard copy. */
+.khedmty-home, .khedmty-dashboard { width:100%; min-height:100vh; overflow-x:clip; }
+.khedmty-home p, .khedmty-dashboard p { text-align:right !important; }
+.khedmty-home h1,.khedmty-home h2,.khedmty-home h3,
+.khedmty-dashboard h1,.khedmty-dashboard h2,.khedmty-dashboard h3 { text-align:right !important; }
+.khedmty-home footer :where(p,b), .khedmty-home footer nav { text-align:center !important; }
+.khedmty-dashboard header { position:relative; z-index:2; }
+.khedmty-dashboard a { text-decoration:none; }
+.khedmty-dashboard article, .khedmty-dashboard section > div > a { min-width:0; }
+.khedmty-dashboard button,.khedmty-dashboard a { -webkit-tap-highlight-color:transparent; }
+.khedmty-dashboard input,.khedmty-dashboard select,.khedmty-dashboard textarea { width:100%; }
+body:has(.khedmty-home) > a.khedmty-global-brand { display:none !important; }
+@media(max-width:640px) {
+ .khedmty-home { padding-top:68px !important; }
+ .khedmty-home > header nav { height:68px; }
+ .khedmty-home > section:first-of-type > div { padding-top:42px; padding-bottom:48px; }
+ .khedmty-dashboard > section { padding-top:22px; padding-bottom:28px; }
+ .khedmty-dashboard > section > div:first-child { border-radius:22px; }
+ .khedmty-dashboard a { touch-action:manipulation; }
+}
