@@ -7,40 +7,14 @@ type DemoStep = "decision" | "upload" | "cancelled" | "attached";
 export function TransferDemo() {
   const [step, setStep] = useState<DemoStep>("decision");
   const [swipe, setSwipe] = useState(0);
-  const [sound, setSound] = useState(true);
   const [receipt, setReceipt] = useState<File | null>(null);
-
-  async function playTone(kind: "tap" | "done" = "tap", force = false) {
-    if ((!sound && !force) || typeof window === "undefined") return;
-    let context: AudioContext | undefined;
-    try {
-      context = new window.AudioContext();
-      if (context.state === "suspended") await context.resume();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = kind === "done" ? 760 : 480;
-      gain.gain.setValueAtTime(0.0001, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.04, context.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.16);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.17);
-      oscillator.onended = () => void context?.close();
-    } catch {
-      void context?.close();
-    }
-  }
 
   function handleSwipe(value: number) {
     setSwipe(value);
     if (value <= -88) {
       setStep("upload");
-      void playTone("done");
     } else if (value >= 88) {
       setStep("cancelled");
-      void playTone("tap");
     }
   }
 
@@ -48,7 +22,6 @@ export function TransferDemo() {
     setReceipt(null);
     setSwipe(0);
     setStep("decision");
-    void playTone("tap");
   }
 
   return (
@@ -58,9 +31,7 @@ export function TransferDemo() {
           <p className="text-xs font-semibold text-orange-600">تجربة توضيحية</p>
           <h2 id="transfer-demo-title" className="mt-1 text-lg font-bold text-[#14213d]">جرّب خطوات الدفع</h2>
         </div>
-        <button type="button" onClick={() => { if (!sound) void playTone("tap", true); setSound((current) => !current); }} aria-pressed={sound} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-orange-300">
-          {sound ? "🔊 الصوت يعمل" : "🔇 الصوت مغلق"}
-        </button>
+        <span className="rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700">اسحب السهم للتأكيد</span>
       </div>
 
       {step === "decision" && (
@@ -79,7 +50,7 @@ export function TransferDemo() {
             <div className="transfer-swipe-wrap rounded-xl border border-slate-200 bg-[#f1f3f7] px-3 py-3">
               <input aria-label="اسحب لليسار للدفع أو لليمين للإلغاء" className="transfer-swipe" type="range" min="-100" max="100" step="1" value={swipe} onChange={(event) => handleSwipe(Number(event.target.value))} />
             </div>
-            <p className="mt-2 text-center text-[11px] text-slate-500">حرّك السهم حتى نهاية الاتجاه المطلوب</p>
+            <p className="mt-2 text-center text-[11px] text-slate-500">اسحب السهم البرتقالي لليسار للدفع أو لليمين للإلغاء</p>
           </div>
         </div>
       )}
@@ -94,7 +65,7 @@ export function TransferDemo() {
             <span className="mt-1 text-xs text-slate-500">JPG أو PNG أو WEBP</span>
             <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReceipt(event.target.files?.[0] ?? null)} />
           </label>
-          <button type="button" disabled={!receipt} onClick={() => { setStep("attached"); void playTone("done"); }} className="mt-3 min-h-11 w-full rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">تأكيد إرفاق الصورة</button>
+          <button type="button" disabled={!receipt} onClick={() => { setStep("attached"); }} className="mt-3 min-h-11 w-full rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">تأكيد إرفاق الصورة</button>
           <button type="button" onClick={restart} className="mt-2 w-full rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-white">رجوع</button>
           <p className="mt-2 text-[10px] leading-5 text-slate-500">هذه محاكاة للواجهة فقط؛ اختيار الصورة هنا لا يرسلها إلى خادم ولا ينفّذ تحويلًا حقيقيًا.</p>
         </div>

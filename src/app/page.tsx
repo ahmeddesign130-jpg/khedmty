@@ -11,13 +11,16 @@ const methods = [
 
 export default function HomePage() {
   return (
-    <main dir="rtl" className="khedmty-home min-h-screen bg-[#f4f6fa] pt-24 text-[#17243d]">
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-slate-200 bg-white px-3">
-        <nav className="mx-auto flex h-[76px] w-full max-w-7xl items-center justify-between pr-16">
-          <Link href="/" className="flex items-center gap-2 text-xl font-bold text-[#14213d] sm:text-2xl"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-base text-white">خ</span> خِدمتي</Link>
-          <div className="flex items-center gap-2">
-            <Link href="/login" className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">دخول</Link>
-            <Link href="/register" className="rounded-xl bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-600">حساب جديد</Link>
+    <main dir="rtl" className="khedmty-home min-h-screen bg-[#f4f6fa] pt-[68px] text-[#17243d]">
+      <header className="khedmty-public-header fixed inset-x-0 top-0 z-40 bg-white">
+        <nav aria-label="التنقل الرئيسي" className="mx-auto flex h-[68px] w-full max-w-7xl items-center justify-between px-3 pr-[64px] sm:px-6 sm:pr-[72px]">
+          <Link href="/" aria-label="خِدمتي - الرئيسية" className="khedmty-header-brand flex items-center gap-2.5">
+            <span className="flex h-10 w-10 items-center justify-center rounded-[13px] bg-[#f47721] text-xl font-extrabold text-white shadow-[0_4px_10px_rgba(244,119,33,.2)]">خ</span>
+            <span className="flex flex-col leading-tight"><strong className="text-[17px] font-extrabold tracking-tight text-[#14213d]">خِدمتي</strong><small className="mt-1 text-[9px] font-medium text-slate-500">وسيطك بخطوات أوضح</small></span>
+          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link href="/login" className="inline-flex h-10 items-center justify-center rounded-xl px-3 text-[13px] font-bold text-[#243550] transition hover:bg-slate-50">دخول</Link>
+            <Link href="/register" className="inline-flex h-10 items-center justify-center rounded-xl bg-[#f47721] px-3.5 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#df6415]">حساب جديد</Link>
           </div>
         </nav>
       </header>

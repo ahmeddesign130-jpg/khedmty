@@ -166,3 +166,135 @@ body:has(.khedmty-home) .khedmty-menu-trigger {
   .khedmty-home :where(.text-sm) { font-size: 13px !important; }
   .khedmty-home :where(.text-base) { font-size: 14px !important; }
 }
+
+
+/* Final production-wide visual rules: solid light surfaces and readable Arabic UI. */
+html, html[data-theme="dark"] {
+  color-scheme: light !important;
+  --background:#f5f7fb !important;
+  --foreground:#14233f !important;
+  --surface:#ffffff !important;
+  --border:#e6ebf2 !important;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] main,
+html[data-theme="dark"] .settings-surface {
+  background:#f5f7fb !important;
+  color:#14233f !important;
+}
+html[data-theme="dark"] main [class*="bg-white"],
+html[data-theme="dark"] main [class*="bg-slate-50"],
+html[data-theme="dark"] main [class*="bg-gray-50"] {
+  background-color:#ffffff !important;
+}
+html[data-theme="dark"] main [class*="text-white"] { color:inherit; }
+.glass-surface,
+.auth-v7-card,
+.auth-v7-page .auth-v7-card {
+  background:#ffffff !important;
+  color:#14233f !important;
+  border:1px solid #e6ebf2 !important;
+  box-shadow:0 18px 48px rgba(20,33,61,.09) !important;
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+}
+.auth-v7-page {
+  background:#f5f7fb !important;
+  color:#14233f !important;
+}
+.auth-readable h1,
+.auth-readable h2,
+.auth-readable h3,
+.auth-readable label,
+.auth-readable p,
+.auth-readable span {
+  color:#14233f;
+}
+.auth-readable h1 { color:#14213d !important; }
+.auth-readable p { color:#64748b !important; }
+.auth-readable label { color:#334155 !important; }
+.auth-readable a { color:#c65a12 !important; }
+.auth-v7-page .google-auth-button {
+  background:#ffffff !important;
+  color:#334155 !important;
+  border-color:#dfe5ee !important;
+}
+.auth-v7-page .google-auth-button span { color:#334155 !important; }
+.auth-v7-page input,
+.auth-v7-page select,
+.auth-v7-page textarea {
+  background:#ffffff !important;
+  color:#14233f !important;
+  border-color:#dfe5ee !important;
+}
+.auth-v7-page input::placeholder { color:#94a3b8 !important; }
+.khedmty-menu-backdrop {
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:rgba(20,33,61,.42) !important;
+}
+.ios-icon-glass,
+.ios-icon-glass-dark {
+  -webkit-backdrop-filter:none !important;
+  backdrop-filter:none !important;
+  background:#fff3e9 !important;
+  border-color:#f5d5bd !important;
+  color:#d96518 !important;
+  box-shadow:none !important;
+}
+html[data-theme="dark"] .menu-preference-button,
+html[data-theme="dark"] .settings-choice {
+  background:#ffffff !important;
+  color:#334155 !important;
+}
+@media (max-width:640px) {
+  .auth-v7-page { padding:20px 14px !important; }
+  .auth-v7-card { border-radius:22px !important; padding:22px 18px !important; }
+  .auth-v7-page h1 { font-size:24px !important; line-height:1.45 !important; }
+  .auth-v7-page p { font-size:13px !important; line-height:1.8 !important; }
+}
+
+
+/* Integrated public header: one aligned bar, with the menu control inside its reserved zone. */
+.khedmty-public-header {
+  height:68px !important;
+  border-bottom:1px solid #e8edf4 !important;
+  box-shadow:0 3px 14px rgba(20,33,61,.045) !important;
+}
+.khedmty-public-header nav { height:68px !important; }
+.khedmty-header-brand { min-width:0; white-space:nowrap; }
+.khedmty-public-header a { text-decoration:none !important; }
+.khedmty-public-header a:focus-visible { outline-offset:2px !important; }
+.khedmty-menu-trigger {
+  top:13px !important;
+  right:12px !important;
+  width:42px !important;
+  height:42px !important;
+  border-radius:13px !important;
+}
+@media(max-width:380px) {
+  .khedmty-public-header nav { padding-left:8px !important; padding-right:60px !important; }
+  .khedmty-header-brand { gap:7px !important; }
+  .khedmty-header-brand > span:first-child { width:36px !important; height:36px !important; }
+  .khedmty-header-brand strong { font-size:15px !important; }
+  .khedmty-header-brand small { font-size:8px !important; }
+  .khedmty-public-header nav > div { gap:2px !important; }
+  .khedmty-public-header nav > div a { padding-inline:9px !important; font-size:12px !important; }
+}
+
+
+/* Site-wide tactile sound feedback + a visible directional arrow on the transfer slider. */
+.transfer-demo input.transfer-swipe::-webkit-slider-thumb {
+  background-color:#f47721 !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 12H5m0 0 6-6m-6 6 6 6' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important;
+  background-position:center !important;
+  background-size:17px 17px !important;
+}
+.transfer-demo input.transfer-swipe::-moz-range-thumb {
+  background-color:#f47721 !important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 12H5m0 0 6-6m-6 6 6 6' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+  background-repeat:no-repeat !important;
+  background-position:center !important;
+  background-size:15px 15px !important;
+}
