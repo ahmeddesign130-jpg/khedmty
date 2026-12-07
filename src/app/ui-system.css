@@ -211,3 +211,81 @@ main table { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Final cross-page quality pass: keep every role area coherent and readable. */
+main {
+  padding-inline: 0;
+  overflow-wrap: anywhere;
+}
+main > :where(section, header, footer, aside) { min-width: 0; }
+main :where(form) { min-width: 0; }
+main :where(label) { display: block; font-weight: 600; color: #34445c; }
+main :where(input, select, textarea) { width: 100%; max-width: 100%; }
+main :where(button, a[role="button"]) { touch-action: manipulation; }
+main :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  cursor: not-allowed;
+  opacity: .62;
+}
+main :where(table) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+main :where(th) {
+  background: #f4f6fa;
+  color: #34445c;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+main :where(td, th) {
+  padding: 12px 14px;
+  border-bottom: 1px solid #edf0f4;
+  text-align: start;
+  vertical-align: middle;
+}
+main :where(tr:last-child td) { border-bottom: 0; }
+main :where(hr) { border-color: #e8edf3; }
+main :where(ul, ol) { padding-inline-start: 1.25rem; }
+main :where([role="alert"]) {
+  border-radius: 14px;
+  line-height: 1.75;
+}
+main :where([role="status"]) { line-height: 1.75; }
+main :where(.rounded-2xl, .rounded-3xl) { min-width: 0; }
+main :where(.shadow-sm, .shadow-md, .shadow-lg) { --tw-shadow: 0 5px 18px rgb(20 33 61 / 5%); }
+main :where(.bg-slate-50, .bg-gray-50) { background-color: #f6f8fb; }
+main :where(.border-slate-100, .border-slate-200, .border-gray-100, .border-gray-200) { border-color: #e6ebf2; }
+main :where(.text-slate-400, .text-gray-400) { color: #64748b !important; }
+main :where(.text-slate-500, .text-gray-500) { color: #59677d !important; }
+main :where(.text-slate-600, .text-gray-600) { color: #46556c !important; }
+main :where(.text-slate-700, .text-gray-700) { color: #34445c !important; }
+main :where(.text-slate-900, .text-gray-900) { color: #17243d !important; }
+
+/* A saved legacy dark preference must not invert text on navy panels. */
+html[data-theme="dark"] main [class*="text-white"] { color: #ffffff !important; }
+html[data-theme="dark"] main [class*="bg-[#14213d]"],
+html[data-theme="dark"] main [class*="bg-[#14233f]"],
+html[data-theme="dark"] main [class*="bg-slate-900"],
+html[data-theme="dark"] main [class*="bg-blue-950"] { background-color: #14213d !important; }
+html[data-theme="dark"] main [class*="text-orange-"] { color: #d96518 !important; }
+html[data-theme="dark"] .auth-readable :where(h1,h2,h3,p,label,span) { color: #17243d !important; }
+
+/* Keep role dashboards and admin workspaces comfortable on narrow screens. */
+.khedmty-dashboard, .khedmty-settings-page { width: 100%; max-width: 100%; }
+.khedmty-dashboard > section, .khedmty-settings-page > section { min-width: 0; }
+@media (max-width: 640px) {
+  main { padding-inline: 0; }
+  main > :where(section, header, footer) { min-width: 0; }
+  main :where(button, a[role="button"]) { min-height: 42px; }
+  main :where(td, th) { padding: 10px 11px; }
+  main :where(h1) { overflow-wrap: anywhere; }
+  main :where(form) { gap: 10px; }
+}
+@media (max-width: 360px) {
+  main :where(button) { padding-inline: 10px; }
+  main :where(td, th) { padding: 8px; font-size: 12px; }
+}
