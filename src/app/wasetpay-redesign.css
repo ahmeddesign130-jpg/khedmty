@@ -146,8 +146,9 @@ body:has(.khedmty-home) .khedmty-menu-trigger {
   margin-top: -11px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #f47721;
-  box-shadow: 0 2px 8px rgba(20,33,61,.24);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   appearance: none;
   -webkit-appearance: none;
 }
@@ -156,8 +157,9 @@ body:has(.khedmty-home) .khedmty-menu-trigger {
   height: 24px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #f47721;
-  box-shadow: 0 2px 8px rgba(20,33,61,.24);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 @media (max-width: 640px) {
   .khedmty-home { padding-top: 68px !important; }
