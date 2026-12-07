@@ -119,7 +119,7 @@ async function main() {
 
 
   // Additive registration profile details; existing profile records remain unchanged.
-  await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "address" TEXT, ADD COLUMN IF NOT EXISTS "dateOfBirth" TIMESTAMP(3)');
+  await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "address" TEXT, ADD COLUMN IF NOT EXISTS "dateOfBirth" TIMESTAMP(3), ADD COLUMN IF NOT EXISTS "phoneVerifiedAt" TIMESTAMP(3), ADD COLUMN IF NOT EXISTS "phoneOtpLastSentAt" TIMESTAMP(3)');
 
   // Additive marketplace taxonomy and order requirement answers.
   await prisma.$executeRawUnsafe(`ALTER TABLE "Service" ADD COLUMN IF NOT EXISTS "category" TEXT NOT NULL DEFAULT 'أخرى', ADD COLUMN IF NOT EXISTS "subcategory" TEXT NOT NULL DEFAULT 'عام', ADD COLUMN IF NOT EXISTS "requirements" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]`);
