@@ -65,7 +65,7 @@ export function TransferDemo() {
             <span className="mt-1 text-xs text-slate-500">JPG أو PNG أو WEBP</span>
             <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReceipt(event.target.files?.[0] ?? null)} />
           </label>
-          <button type="button" disabled={!receipt} onClick={() => { setStep("attached"); void playTone("done"); }} className="mt-3 min-h-11 w-full rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">تأكيد إرفاق الصورة</button>
+          <button type="button" disabled={!receipt} onClick={() => { setStep("attached"); }} className="mt-3 min-h-11 w-full rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">تأكيد إرفاق الصورة</button>
           <button type="button" onClick={restart} className="mt-2 w-full rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-white">رجوع</button>
           <p className="mt-2 text-[10px] leading-5 text-slate-500">هذه محاكاة للواجهة فقط؛ اختيار الصورة هنا لا يرسلها إلى خادم ولا ينفّذ تحويلًا حقيقيًا.</p>
         </div>
