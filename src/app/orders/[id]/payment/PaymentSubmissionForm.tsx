@@ -7,6 +7,8 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
   const router = useRouter();
   const [file, setFile] = useState<File | null>(null);
   const [method, setMethod] = useState("INSTAPAY");
+  const [transferReference, setTransferReference] = useState("");
+  const [transferDate, setTransferDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -14,6 +16,8 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
     event.preventDefault();
     setError("");
     if (!file) { setError("ارفع صورة إيصال التحويل أولًا."); return; }
+    if (file.size > 8 * 1024 * 1024) { setError("حجم صورة الإيصال يجب ألا يتجاوز 8 ميجابايت."); return; }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("ارفع صورة بصيغة JPG أو PNG أو WEBP."); return; }
     setBusy(true);
     try {
       const signResponse = await fetch("/api/uploads/sign", {
@@ -30,7 +34,11 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
       const response = await fetch("/api/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId, method, receiptUrl: sign.objectPath, amount }),
+        body: JSON.stringify({
+          orderId, method, receiptUrl: sign.objectPath, amount,
+          transferReference: transferReference.trim() || undefined,
+          transferDate: transferDate ? new Date(transferDate).toISOString() : undefined,
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "تعذر إرسال إثبات التحويل.");
@@ -53,10 +61,21 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
           وسيلة التحويل
           <select name="method" value={method} onChange={(event) => setMethod(event.target.value)} className="mt-2 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-bold text-[#14213d]">
             <option value="INSTAPAY">إنستاباي</option>
-            <option value="E_AND_MONEY">e&amp; money</option>
+            <option value="VODAFONE_CASH">فودافون كاش</option>
+            <option value="ORANGE_CASH">أورنج كاش</option>
             <option value="ETISALAT_CASH">اتصالات كاش</option>
+            <option value="WE_PAY">WE Pay</option>
+            <option value="E_AND_MONEY">e&amp; money</option>
             <option value="OTHER">وسيلة أخرى</option>
           </select>
+        </label>
+        <label className="mt-4 block text-sm font-bold text-slate-700">
+          الرقم المرجعي للتحويل (اختياري)
+          <input value={transferReference} onChange={(event) => setTransferReference(event.target.value)} maxLength={120} autoComplete="off" className="mt-2 block w-full rounded-xl border border-slate-200 p-3 text-sm" placeholder="اكتب رقم العملية الظاهر في الإيصال"/>
+        </label>
+        <label className="mt-4 block text-sm font-bold text-slate-700">
+          تاريخ ووقت التحويل (اختياري)
+          <input type="datetime-local" value={transferDate} onChange={(event) => setTransferDate(event.target.value)} className="mt-2 block w-full rounded-xl border border-slate-200 p-3 text-sm"/>
         </label>
         <label className="mt-4 block text-sm font-bold text-slate-700">
           صورة الإيصال
