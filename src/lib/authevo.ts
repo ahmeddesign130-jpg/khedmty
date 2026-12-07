@@ -10,8 +10,8 @@ export class AuthevoError extends Error {
 }
 
 export function normalizeEgyptianPhone(phone: string): string {
-  const value = phone.replace(/[\\s-]/g, "");
-  if (!/^01[0125]\\d{8}$/.test(value)) throw new Error("Invalid Egyptian phone number");
+  const value = phone.replace(/[\s-]/g, "");
+  if (!/^01[0125]\d{8}$/.test(value)) throw new Error("Invalid Egyptian phone number");
   return `+2${value}`;
 }
 
@@ -46,7 +46,7 @@ export async function sendWhatsAppOtp(phone: string, language: "ar" | "en" = "ar
 }
 
 export async function verifyWhatsAppOtp(phone: string, code: string) {
-  if (!/^\\d{6}$/.test(code)) return false;
+  if (!/^\d{6}$/.test(code)) return false;
   const result = await authevoRequest("verify", { phone, code });
   return result?.data?.verified === true;
 }
