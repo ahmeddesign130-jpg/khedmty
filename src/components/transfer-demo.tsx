@@ -6,21 +6,10 @@ type DemoStep = "decision" | "upload" | "cancelled" | "attached";
 
 export function TransferDemo() {
   const [step, setStep] = useState<DemoStep>("decision");
-  const [swipe, setSwipe] = useState(0);
   const [receipt, setReceipt] = useState<File | null>(null);
-
-  function handleSwipe(value: number) {
-    setSwipe(value);
-    if (value <= -88) {
-      setStep("upload");
-    } else if (value >= 88) {
-      setStep("cancelled");
-    }
-  }
 
   function restart() {
     setReceipt(null);
-    setSwipe(0);
     setStep("decision");
   }
 
@@ -29,9 +18,9 @@ export function TransferDemo() {
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-orange-600">تجربة توضيحية</p>
-          <h2 id="transfer-demo-title" className="mt-1 text-lg font-bold text-[#14213d]">جرّب خطوات الدفع</h2>
+          <h2 id="transfer-demo-title" className="mt-1 text-lg font-bold text-[#14213d]">تأكيد العملية</h2>
         </div>
-        <span className="rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700">اسحب السهم للتأكيد</span>
+        <span className="rounded-lg border border-orange-100 bg-orange-50 px-3 py-2 text-xs font-semibold text-orange-700">اختر الإجراء</span>
       </div>
 
       {step === "decision" && (
@@ -39,26 +28,18 @@ export function TransferDemo() {
           <div className="rounded-xl border border-slate-200 bg-[#f7f8fb] p-4">
             <div className="flex items-center justify-between text-xs text-slate-600"><span>طلب تحويل تجريبي</span><span className="font-semibold text-[#14213d]">قيد المراجعة</span></div>
             <div className="mt-4 flex items-end justify-between"><span className="text-sm text-slate-600">المبلغ المطلوب</span><strong className="text-2xl font-bold text-[#14213d]">500 <small className="text-sm font-medium">جنيه</small></strong></div>
-            <div className="mt-3 border-t border-slate-200 pt-3 text-xs leading-6 text-slate-600">راجع تفاصيل العملية قبل الاختيار. السحب للشمال للمتابعة، ولليمين للإلغاء.</div>
+            <div className="mt-3 border-t border-slate-200 pt-3 text-xs leading-6 text-slate-600">راجع تفاصيل العملية، ثم اختر التأكيد للمتابعة أو الإلغاء للرجوع.</div>
           </div>
-
-          <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-              <span className="text-emerald-700">← اسحب للشمال للدفع</span>
-              <span className="text-rose-700">إلغاء اسحب لليمين →</span>
-            </div>
-            <div className="transfer-swipe-wrap rounded-xl border border-slate-200 bg-[#f1f3f7] px-3 py-3">
-              <input aria-label="اسحب لليسار للدفع أو لليمين للإلغاء" className="transfer-swipe" type="range" min="-100" max="100" step="1" value={swipe} onChange={(event) => handleSwipe(Number(event.target.value))} />
-              <span aria-hidden="true" className="transfer-swipe-arrow" style={{ left: `${(swipe + 100) / 2}%` }}>{swipe > 0 ? "→" : "←"}</span>
-            </div>
-            <p className="mt-2 text-center text-[11px] text-slate-500">اسحب السهم البرتقالي لليسار للدفع أو لليمين للإلغاء</p>
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => setStep("cancelled")} className="min-h-12 rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500">إلغاء</button>
+            <button type="button" onClick={() => setStep("upload")} className="min-h-12 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">تأكيد</button>
           </div>
         </div>
       )}
 
       {step === "upload" && (
         <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-          <div className="flex items-center gap-2 text-emerald-800"><span className="text-xl">✓</span><h3 className="text-base font-bold">تم اختيار الدفع</h3></div>
+          <div className="flex items-center gap-2 text-emerald-800"><span className="text-xl">✓</span><h3 className="text-base font-bold">تم تأكيد الاختيار</h3></div>
           <p className="mt-2 text-sm leading-6 text-slate-700">الخطوة التالية: أرفق صورة إيصال التحويل لمراجعتها.</p>
           <label className="mt-4 flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-300 bg-white px-3 py-4 text-center">
             <span className="text-2xl">📷</span>
@@ -66,7 +47,7 @@ export function TransferDemo() {
             <span className="mt-1 text-xs text-slate-500">JPG أو PNG أو WEBP</span>
             <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setReceipt(event.target.files?.[0] ?? null)} />
           </label>
-          <button type="button" disabled={!receipt} onClick={() => { setStep("attached"); }} className="mt-3 min-h-11 w-full rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">تأكيد إرفاق الصورة</button>
+          <button type="button" disabled={!receipt} onClick={() => setStep("attached")} className="mt-3 min-h-11 w-full rounded-lg bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300">تأكيد إرفاق الصورة</button>
           <button type="button" onClick={restart} className="mt-2 w-full rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-white">رجوع</button>
           <p className="mt-2 text-[10px] leading-5 text-slate-500">هذه محاكاة للواجهة فقط؛ اختيار الصورة هنا لا يرسلها إلى خادم ولا ينفّذ تحويلًا حقيقيًا.</p>
         </div>
