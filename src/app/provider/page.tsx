@@ -6,7 +6,7 @@ import { UiIcon } from "@/components/ui-icon";
 const panels = [
   { href: "/provider/orders", icon: "clipboard-list" as const, title: "طلباتي المسندة", description: "افتح الطلبات المرتبطة بحسابك، وراجع تفاصيل كل طلب وحالته.", action: "عرض الطلبات" },
   { href: "/provider/orders", icon: "wallet" as const, title: "سجل المستحقات", description: "راجع تفاصيل المبالغ المسجلة داخل الطلبات. لا يتم عرض رصيد غير مؤكد.", action: "فتح السجل" },
-  { href: "/settings", icon: "user-round" as const, title: "ملفي وبياناتي", description: "راجع بيانات الحساب ووسائل التواصل وإعداداتك.", action: "إدارة الملف" },
+  { href: "/settings", icon: "user" as const, title: "ملفي وبياناتي", description: "راجع بيانات الحساب ووسائل التواصل وإعداداتك.", action: "إدارة الملف" },
   { href: "/notifications", icon: "bell" as const, title: "التنبيهات", description: "تابع تحديثات الطلبات ورسائل المنصة.", action: "عرض التنبيهات" },
 ];
 
@@ -58,7 +58,7 @@ export default async function ProviderPage() {
         </section>
 
         <section className="mt-7 rounded-2xl border border-amber-200 bg-[#fff8e8] p-4 sm:p-5">
-          <div className="flex items-start gap-3"><UiIcon name="alert-triangle" size={22} className="mt-0.5 shrink-0 text-amber-700"/><div><h2 className="font-extrabold">حماية أموال العملاء</h2><p className="mt-1 text-sm leading-7 text-amber-950">لا تطلب من العميل تحويل الأموال إلى حساب خِدمتي، ولا تعتبر صورة الإيصال دليلًا نهائيًا على الدفع. لا تُسجل العملية كمكتملة إلا بعد التحقق الفعلي من التحويل وفق آلية تشغيل معتمدة.</p></div></div>
+          <div className="flex items-start gap-3"><UiIcon name="help" size={22} className="mt-0.5 shrink-0 text-amber-700"/><div><h2 className="font-extrabold">حماية أموال العملاء</h2><p className="mt-1 text-sm leading-7 text-amber-950">لا تطلب من العميل تحويل الأموال إلى حساب خِدمتي، ولا تعتبر صورة الإيصال دليلًا نهائيًا على الدفع. لا تُسجل العملية كمكتملة إلا بعد التحقق الفعلي من التحويل وفق آلية تشغيل معتمدة.</p></div></div>
         </section>
         <footer className="mt-8 border-t border-slate-200 py-5 text-xs text-slate-500">خِدمتي — مهارتك تستحق التميز</footer>
       </div>
