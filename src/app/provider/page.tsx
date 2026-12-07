@@ -17,7 +17,7 @@ export default async function ProviderPage({ searchParams }: { searchParams: Pro
     { href:"/provider/orders", icon:"clipboard-list", title:"طلبات العملاء", desc:"راجع الطلبات الجديدة وتابع التنفيذ والتسليم.", cta:"عرض الطلبات", tone:"blue" },
     { href:"/provider/services", icon:"plus-circle", title:"إضافة خدمة", desc:"اعرض مهارتك في خدمة واضحة بتفاصيل وسعر محدد.", cta:"إضافة خدمة جديدة", tone:"violet" },
     { href:"/provider/orders", icon:"chart", title:"متابعة الأداء", desc:"راجع الطلبات الجارية والمنجزة من صفحة الطلبات.", cta:"متابعة الأداء", tone:"green" },
-  ];
+  ] as const;
   return <main dir="rtl" className="khedmty-dashboard min-h-screen bg-[#f4f6fa] text-[#17243d]">
     <header className="border-b border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-7"><Link href="/" className="flex items-center gap-2 text-xl font-extrabold text-[#14213d]"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500 text-white">خ</span> خِدمتي</Link><div className="flex items-center gap-2"><Link href="/settings" aria-label="الإعدادات" className="rounded-xl border border-slate-200 p-3"><UiIcon name="settings" size={19}/></Link><form action="/api/auth/logout" method="POST"><button className="rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-bold">خروج</button></form></div></div></header>
     <section className="mx-auto max-w-7xl px-4 py-7 sm:px-7 sm:py-10">
