@@ -96,9 +96,9 @@ export function KhedmtyAssistant() {
 
   return <main dir="rtl" className="min-h-[calc(100dvh-68px)] bg-[#f5f7fb] px-3 pb-8 pt-20 text-[#14213d] sm:px-4 sm:pt-24">
     <section className="mx-auto flex min-h-[min(780px,calc(100dvh-120px))] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-[#14213d] px-4 py-4 text-white sm:px-5">
+      <header className="khedmty-assistant-header flex flex-wrap items-center justify-between gap-3 bg-[#14213d] px-4 py-4 text-white sm:px-5">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-2xl text-white">✦</span>
+          <span className="khedmty-assistant-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-2xl text-white">✦</span>
           <div className="text-right"><h1 className="font-bold">مساعد خِدمتي الذكي</h1><p className="mt-1 text-xs text-slate-200">مساعدة مجانية حول المنصة</p></div>
         </div>
         <div className="flex flex-wrap gap-2">
