@@ -323,3 +323,29 @@ main :where(img) { height: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Accessibility fix: dark navy/blue buttons must always have readable white labels. */
+main :where(button,a[role="button"],a.inline-flex,span.inline-flex)[class*="bg-[#14213d]"],
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-[#14233f]"],
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-700"],
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-800"],
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-900"],
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-slate-800"],
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-slate-900"] {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-[#14213d]"] :where(span,strong,svg),
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-700"] :where(span,strong,svg),
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-800"] :where(span,strong,svg),
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-900"] :where(span,strong,svg) {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-[#14213d]"]:hover,
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-700"]:hover,
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-800"]:hover,
+main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-900"]:hover {
+  filter: brightness(1.12);
+}
