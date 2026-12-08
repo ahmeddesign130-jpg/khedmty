@@ -349,3 +349,53 @@ main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-800"]:hover,
 main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-900"]:hover {
   filter: brightness(1.12);
 }
+
+/* Global contrast repair: every label inside a navy/blue surface stays white. */
+main :where(
+  [class*="bg-[#14213d]"],
+  [class*="bg-[#14233f]"],
+  [class*="bg-[#101d35]"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-gray-800"],
+  [class*="bg-gray-900"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-blue-950"]
+) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+}
+main :where(
+  [class*="bg-[#14213d]"],
+  [class*="bg-[#14233f]"],
+  [class*="bg-[#101d35]"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-gray-800"],
+  [class*="bg-gray-900"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-blue-950"]
+) :where(h1,h2,h3,h4,p,span,strong,small,label,a,button,li,div) {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff;
+}
+main :where(
+  [class*="bg-[#14213d]"],
+  [class*="bg-[#14233f]"],
+  [class*="bg-[#101d35]"],
+  [class*="bg-slate-800"],
+  [class*="bg-slate-900"],
+  [class*="bg-gray-800"],
+  [class*="bg-gray-900"],
+  [class*="bg-blue-700"],
+  [class*="bg-blue-800"],
+  [class*="bg-blue-900"],
+  [class*="bg-blue-950"]
+) :where(svg) {
+  color: #ffffff !important;
+  stroke: currentColor;
+}
