@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createStorageDownload, storageReady } from "@/lib/storage";
 import PaymentReviewForm from "./PaymentReviewForm";
+import { NetworkLogo, type NetworkCode } from "@/components/network-logo";
 
 export const dynamic = "force-dynamic";
 
@@ -203,7 +204,10 @@ export default async function AdminPaymentsPage() {
                 <div className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
                   <div>
                     <p className="text-xs text-slate-500">وسيلة الدفع</p>
-                    <p className="mt-1 font-bold">{paymentMethods[payment.method] || payment.method}</p>
+                    <div className="mt-2 flex items-center gap-2">
+                      <NetworkLogo code={(["INSTAPAY","VODAFONE_CASH","ORANGE_CASH","ETISALAT_CASH","WE_PAY","E_AND_MONEY","OTHER"].includes(payment.method) ? payment.method : "OTHER") as NetworkCode} size={38}/>
+                      <p className="font-bold">{paymentMethods[payment.method] || payment.method}</p>
+                    </div>
                   </div>
                   <div>
                     <p className="text-xs text-slate-500">المبلغ</p>
