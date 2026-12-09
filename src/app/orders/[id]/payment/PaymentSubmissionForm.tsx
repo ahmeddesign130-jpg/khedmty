@@ -60,24 +60,30 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
         <p className="mt-2 text-sm leading-6 text-slate-500">ارفع صورة واضحة يظهر فيها المبلغ وتاريخ التحويل ورقم العملية إن وُجد.</p>
         <fieldset className="mt-5">
           <legend className="text-sm font-bold text-slate-700">اختار وسيلة التحويل</legend>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mx-auto mt-4 grid max-w-[340px] grid-cols-3 items-center justify-items-center gap-x-1 gap-y-3">
             {([
-              ["INSTAPAY", "إنستا باي"],
-              ["VODAFONE_CASH", "فودافون كاش"],
-              ["ORANGE_CASH", "أورنج كاش"],
-              ["ETISALAT_CASH", "اتصالات كاش"],
               ["WE_PAY", "WE Pay"],
-              ["E_AND_MONEY", "e& money"],
-              ["OTHER", "وسيلة أخرى"],
-            ] as [NetworkCode, string][]).map(([code, label]) => (
-              <label key={code} className={`relative flex min-h-[92px] cursor-pointer items-center gap-3 rounded-2xl border p-3 transition ${method === code ? "border-orange-400 bg-orange-50 ring-2 ring-orange-100" : "border-slate-200 bg-white hover:border-orange-200"}`}>
-                <input className="sr-only" type="radio" name="method" value={code} checked={method === code} onChange={() => setMethod(code)} />
-                <NetworkLogo code={code} size={44} />
-                <span className="text-xs font-bold leading-5 text-slate-800">{label}</span>
-                {method === code && <span aria-hidden="true" className="absolute left-2 top-2 h-2 w-2 rounded-full bg-orange-500" />}
-              </label>
-            ))}
+              ["ETISALAT_CASH", "e& كاش"],
+              ["ORANGE_CASH", "أورنج كاش"],
+              ["INSTAPAY", "InstaPay"],
+              ["VODAFONE_CASH", "فودافون كاش"],
+            ] as [NetworkCode, string][]).map(([code, label], index) => {
+              const position = ["col-start-2 row-start-1", "col-start-1 row-start-2", "col-start-3 row-start-2", "col-start-1 row-start-3", "col-start-3 row-start-3"][index];
+              const selected = method === code;
+              return (
+                <button key={code} type="button" aria-pressed={selected} aria-label={`اختيار ${label}`} onClick={() => setMethod(code)}
+                  className={`group flex min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-2xl p-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${position}`}>
+                  <span className={`rounded-full p-1 transition ${selected ? "bg-orange-100 ring-2 ring-orange-500 ring-offset-2" : "group-hover:bg-slate-100"}`}>
+                    <NetworkLogo code={code} size={index === 0 ? 96 : 104}/>
+                  </span>
+                  <span className={`text-[11px] font-bold ${selected ? "text-orange-700" : "text-slate-700"}`}>{label}</span>
+                </button>
+              );
+            })}
           </div>
+          <p aria-live="polite" className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-center text-xs font-semibold text-slate-600">
+            تم اختيار: {({ INSTAPAY: "إنستا باي", VODAFONE_CASH: "فودافون كاش", ORANGE_CASH: "أورنج كاش", ETISALAT_CASH: "e& كاش", WE_PAY: "WE Pay" } as Record<string, string>)[method] || method}
+          </p>
         </fieldset>
         <label className="mt-4 block text-sm font-bold text-slate-700">
           الرقم المرجعي للتحويل (اختياري)
