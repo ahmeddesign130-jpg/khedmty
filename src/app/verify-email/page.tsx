@@ -22,12 +22,12 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       <section className="auth-v7-card auth-readable glass-surface w-full max-w-md rounded-[30px] p-7 md:p-10">
         {isProvider && <div className="mb-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold sm:text-xs">
           <div className="rounded-xl bg-emerald-100 p-2 text-emerald-800">1<br/>إنشاء الحساب</div>
-          <div className="rounded-xl bg-orange-100 p-2 text-orange-800">3<br/>كود البريد</div>
+          <div className="rounded-xl bg-orange-100 p-2 text-orange-800">2<br/>كود البريد</div>
           <div className="rounded-xl bg-slate-200 p-2 text-slate-500">3<br/>بياناتك</div>
           <div className="rounded-xl bg-slate-200 p-2 text-slate-500">4<br/>قرار الإدارة</div>
         </div>}
-        <h1 className="mt-3 text-center text-3xl font-black text-white">تأكيد البريد الإلكتروني</h1>
-        <p className="mt-4 text-center text-base leading-8 text-slate-300">{isProvider ? "دي الخطوة الثالثة في إنشاء حساب البائع/الوسيط بعد تأكيد رقمك على واتساب. بعد تأكيد البريد هتنتقل تلقائيًا لإكمال بياناتك." : "بعتنالك كود من 6 أرقام على بريدك الإلكتروني. الكود صالح لمدة دقيقتين."}</p>
+        <h1 className="mt-3 text-center text-3xl font-black text-slate-900">تأكيد البريد الإلكتروني</h1>
+        <p className="mt-4 text-center text-base leading-8 text-slate-600">{isProvider ? "أكد بريدك الإلكتروني، وبعدها هتنتقل تلقائيًا لإكمال بيانات الوسيط." : "بعتنالك كود من 6 أرقام على بريدك الإلكتروني. الكود صالح لمدة دقيقتين."}</p>
         {params.error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm font-bold text-red-700">{errors[params.error] || errors.server}</p>}
         {params.sent === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم إرسال كود جديد إلى بريدك.</p>}
         <form action="/api/auth/verify-email" method="POST" className="mt-7 space-y-5">

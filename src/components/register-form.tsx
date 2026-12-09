@@ -6,13 +6,13 @@ const messages: Record<string, string> = {
   terms_required: "لازم توافق على شروط الخدمة قبل إنشاء الحساب.",
   invalid: "راجع الاسم والبريد الإلكتروني ورقم الهاتف.",
   password_policy: "كلمة المرور لا تحقق القواعد الموضحة تحت الخانة.",
-  phone: "اكتب رقم موبايل مصري صحيح لاستلام كود التأكيد على واتساب.",
+  phone: "اكتب رقم موبايل مصري صحيح لاستكمال بيانات حسابك.",
   address: "اكتب عنوانك بالتفصيل.",
   birth_date: "اختار تاريخ ميلاد صحيح.",
   role: "نوع الحساب غير صحيح.",
   exists: "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
   email_send: "تعذر إرسال كود التأكيد. راجع إعدادات البريد وحاول مرة أخرى.",
-  phone_send: "تعذر إرسال كود واتساب. راجع إعدادات التحقق وحاول مرة أخرى.",
+  phone_send: "تعذر إرسال كود التأكيد. راجع إعدادات البريد الإلكتروني وحاول مرة أخرى.",
   database: "تعذر إكمال التسجيل بسبب إعدادات قاعدة البيانات. حاول مرة أخرى بعد قليل.",
   google_account_required: "البريد ده مش مسجل في خِدمتي. أنشئ حسابك بالبريد الإلكتروني وكلمة المرور.",
 };
@@ -35,7 +35,7 @@ export function RegisterForm({ error }: { error?: string }) {
     <form action="/api/auth/register" method="POST" className="mt-6 space-y-4">
       {role === "PROVIDER" && <div className="rounded-2xl bg-orange-50 p-4">
         <p className="text-sm font-black text-orange-900">إنشاء حساب بائع/وسيط — الخطوة 1 من 4</p>
-        <p className="mt-1 text-xs leading-6 text-orange-800">1) إنشاء الحساب، 2) تأكيد رقمك على واتساب، 3) تأكيد البريد الإلكتروني، 4) إكمال بياناتك وإرسال الطلب للإدارة. كل الخطوات هتكملها وراء بعض من غير تسجيل دخول مرة ثانية.</p>
+        <p className="mt-1 text-xs leading-6 text-orange-800">1) إنشاء الحساب، 2) تأكيد البريد الإلكتروني، 3) إكمال بياناتك وإرسال الطلب للإدارة. كل الخطوات هتكملها وراء بعض من غير تسجيل دخول مرة ثانية.</p>
       </div>}
       <label className="terms-acceptance rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-7 text-slate-700">
         <input type="checkbox" name="termsAccepted" value="yes" required className="mt-2 h-5 w-5 shrink-0 accent-orange-500"/>
@@ -86,7 +86,7 @@ export function RegisterForm({ error }: { error?: string }) {
       </div>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{messages[error] || messages.email_send}</p>}
       <button type="submit" disabled={!validPassword} className="w-full rounded-xl bg-orange-500 px-5 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/15 disabled:cursor-wait disabled:opacity-70">
-        إرسال كود واتساب
+        إرسال كود التأكيد إلى البريد الإلكتروني
       </button>
     </form>
   );
