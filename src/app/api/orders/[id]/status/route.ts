@@ -6,7 +6,7 @@ import { canTransitionOrder, type OrderStatus } from "@/lib/order-workflow.mjs";
 
 const statusSchema = z.object({
   status: z.enum([
-    "PENDING_PAYMENT", "PAYMENT_REVIEW", "PAID", "IN_PROGRESS", "DELIVERED",
+    "WAITING_PROVIDER_ACCEPTANCE", "PENDING_PAYMENT", "PAYMENT_REVIEW", "PAID", "IN_PROGRESS", "DELIVERED",
     "REVISION_REQUESTED", "COMPLETED", "CANCELLED", "REJECTED",
   ]),
 });
