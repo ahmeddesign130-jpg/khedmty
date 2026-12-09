@@ -66,6 +66,9 @@ export const metadata: Metadata = {
     description: "منصة لتنظيم طلبات الوساطة والتحويلات.",
     images: [logoUrl],
   },
+  verification: {
+    google: "LPy-dJ2XxdckSFFYYK8846JzoE4gC0YVuKUWZ3zeb3g",
+  },
   robots: { index: true, follow: true },
 };
 
