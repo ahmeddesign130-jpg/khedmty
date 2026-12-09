@@ -60,7 +60,7 @@ export default function HomePage() {
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {methods.map((method) => (
-            <article key={method.name} className="rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(20,33,61,.07)]">
+            <article key={method.name} className="network-card rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(20,33,61,.07)]">
               <NetworkLogo code={method.code} size={54} />
               <h3 className="mt-3 text-sm font-bold text-[#14213d]">{method.name}</h3>
               <p className="mt-1 text-xs text-slate-500">{method.detail}</p>
