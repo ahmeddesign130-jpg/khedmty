@@ -94,14 +94,14 @@ export async function POST(request: Request) {
           customerContact: validation.data.customerContact,
           providerId: service.providerId,
           ...pricing,
-          status: "PENDING_PAYMENT",
+          status: "WAITING_PROVIDER_ACCEPTANCE",
         },
       });
     }, { isolationLevel: "Serializable" });
 
     return NextResponse.json({
       success: true,
-      message: "تم إنشاء الطلب بنجاح. أكمل الدفع اليدوي.",
+      message: "تم إنشاء الطلب وإرساله لمقدم الخدمة للموافقة أولًا.",
       order: { id: order.id, orderNo: order.orderNo, total: order.total, status: order.status },
     }, { status: 201, headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
