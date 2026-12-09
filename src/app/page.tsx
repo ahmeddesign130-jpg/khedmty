@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { TransferDemo } from "@/components/transfer-demo";
+import { NetworkLogo } from "@/components/network-logo";
 
 const methods = [
-  { name: "إنستا باي", short: "IP", tone: "bg-blue-50 text-blue-700", detail: "تحويل بنكي فوري" },
-  { name: "فودافون كاش", short: "VF", tone: "bg-red-50 text-red-700", detail: "محفظة إلكترونية" },
-  { name: "اتصالات كاش", short: "e&", tone: "bg-emerald-50 text-emerald-700", detail: "محفظة إلكترونية" },
-  { name: "أورنج كاش", short: "OC", tone: "bg-orange-50 text-orange-700", detail: "محفظة إلكترونية" },
-  { name: "WE Pay", short: "WE", tone: "bg-violet-50 text-violet-700", detail: "محفظة إلكترونية" },
+  { code: "INSTAPAY" as const, name: "إنستا باي", detail: "تحويل بنكي فوري" },
+  { code: "VODAFONE_CASH" as const, name: "فودافون كاش", detail: "محفظة إلكترونية" },
+  { code: "ETISALAT_CASH" as const, name: "اتصالات كاش", detail: "محفظة إلكترونية" },
+  { code: "ORANGE_CASH" as const, name: "أورنج كاش", detail: "محفظة إلكترونية" },
+  { code: "WE_PAY" as const, name: "WE Pay", detail: "محفظة إلكترونية" },
 ];
 
 const steps = [
@@ -60,7 +61,7 @@ export default function HomePage() {
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {methods.map((method) => (
             <article key={method.name} className="rounded-2xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-1 hover:border-orange-200 hover:shadow-[0_14px_30px_rgba(20,33,61,.07)]">
-              <span className={`flex h-11 w-11 items-center justify-center rounded-xl text-sm font-extrabold ${method.tone}`}>{method.short}</span>
+              <NetworkLogo code={method.code} size={54} />
               <h3 className="mt-3 text-sm font-bold text-[#14213d]">{method.name}</h3>
               <p className="mt-1 text-xs text-slate-500">{method.detail}</p>
             </article>
