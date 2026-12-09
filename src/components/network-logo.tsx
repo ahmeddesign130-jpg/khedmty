@@ -1,4 +1,4 @@
-import type { NetworkCode } from "@/components/network-logo";
+export type NetworkCode = "INSTAPAY" | "VODAFONE_CASH" | "ORANGE_CASH" | "ETISALAT_CASH" | "WE_PAY" | "E_AND_MONEY" | "OTHER";
 
 const logos: Record<Exclude<NetworkCode, "OTHER">, { src: string; alt: string }> = {
   INSTAPAY: { src: "/payment-logos/instapay.svg", alt: "InstaPay" },
