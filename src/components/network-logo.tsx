@@ -7,8 +7,8 @@ const BRAND_IMAGES: Partial<Record<NetworkCode, { src: string; alt: string }>> =
     alt: "شعار تطبيق InstaPay Egypt",
   },
   WE_PAY: {
-    src: "https://www.te.eg/wps/wcm/connect/782c437b-b138-4b70-a3c7-7627c999018d/we_pay_logo_1024X1024.jpg?CACHEID=782c437b-b138-4b70-a3c7-7627c999018d&MOD=AJPERES",
-    alt: "شعار WE Pay الرسمي",
+    src: "https://upload.wikimedia.org/wikipedia/commons/0/0f/We_logo.svg",
+    alt: "شعار شركة WE - Telecom Egypt",
   },
   ETISALAT_CASH: {
     src: "https://fastly.mwm-storage.mwmcdn.com/raw_files/ece7909b-4bd0-4bc8-a70a-3a1a1322ce29",
