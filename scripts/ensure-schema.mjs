@@ -67,6 +67,7 @@ async function main() {
   await prisma.$executeRawUnsafe('ALTER TABLE "PlatformSettings" ALTER COLUMN "commissionRate" SET DEFAULT 20');
 
   // Additive order workflow state; safe to run repeatedly on every build.
+  await prisma.$executeRawUnsafe(`ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'WAITING_PROVIDER_ACCEPTANCE'`);
   await prisma.$executeRawUnsafe('ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS \'DELIVERY_REVIEW\'');
 
   // Restore the required payment amount column on legacy databases without losing payment rows.
