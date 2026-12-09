@@ -1,8 +1,8 @@
-import type { SVGProps } from "react";
+import type { ReactNode } from "react";
 
 export type NetworkCode = "INSTAPAY" | "VODAFONE_CASH" | "ORANGE_CASH" | "ETISALAT_CASH" | "WE_PAY" | "E_AND_MONEY" | "OTHER";
 
-const marks: Record<Exclude<NetworkCode, "OTHER">, { bg: string; color: string; paths: React.ReactNode }> = {
+const marks: Record<Exclude<NetworkCode, "OTHER">, { bg: string; color: string; paths: ReactNode }> = {
   INSTAPAY: { bg: "#f3efff", color: "#6739b7", paths: <><path d="M7 8.5c2.8-3.1 7.2-3.1 10 0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><path d="M17 15.5c-2.8 3.1-7.2 3.1-10 0" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/><path d="m15 6 2.5 2.5L20 6M4 18l2.5-2.5L9 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/><circle cx="12" cy="12" r="2.1" fill="currentColor"/></> },
   VODAFONE_CASH: { bg: "#fff0f0", color: "#e60000", paths: <><path d="M12 3.3c-4.8 0-8.7 3.9-8.7 8.7s3.9 8.7 8.7 8.7 8.7-3.9 8.7-8.7-3.9-8.7-8.7-8.7Z" fill="currentColor"/><path d="M14.8 6.8c-2.8.2-5.4 2.8-5.4 5.7 0 2.7 1.9 4.5 4.2 4.5 2 0 3.5-1.4 3.5-3.2 0-1.4-.9-2.5-2.2-2.8 1.2-.8 1.7-2.5 1.2-4.2-.4 0-.8 0-1.3 0Z" fill="#fff"/></> },
   ORANGE_CASH: { bg: "#fff4eb", color: "#ff7900", paths: <><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="3"/><path d="M12 3v18M3 12h18" stroke="currentColor" strokeWidth="1.6" opacity=".65"/></> },
