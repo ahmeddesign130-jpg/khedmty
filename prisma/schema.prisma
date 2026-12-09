@@ -28,6 +28,7 @@ enum ServiceStatus {
 }
 
 enum OrderStatus {
+  WAITING_PROVIDER_ACCEPTANCE
   PENDING_PAYMENT
   PAYMENT_REVIEW
   PAID
