@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 const labels: Record<string,string> = {
+  WAITING_PROVIDER_ACCEPTANCE:"في انتظار موافقة الوسيط",
   PENDING_PAYMENT:"في انتظار الدفع", PAYMENT_REVIEW:"مراجعة الدفع", PAID:"تم الدفع",
   IN_PROGRESS:"قيد التنفيذ", DELIVERED:"تم التسليم", REVISION_REQUESTED:"مطلوب تعديل",
   COMPLETED:"مكتمل", CANCELLED:"ملغي", REJECTED:"مرفوض"
