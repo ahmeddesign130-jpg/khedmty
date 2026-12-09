@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
-const statusLabels:Record<string,string>={DELIVERY_REVIEW:"مراجعة الإدارة للتسليم",PENDING_PAYMENT:"في انتظار الدفع",PAYMENT_REVIEW:"الدفع قيد المراجعة",PAID:"تم تأكيد الدفع",IN_PROGRESS:"جاري تنفيذ الطلب",DELIVERED:"تم تسليم الخدمة",REVISION_REQUESTED:"مطلوب تعديل",COMPLETED:"مكتمل",CANCELLED:"ملغي",REJECTED:"مرفوض"};
+const statusLabels:Record<string,string>={WAITING_PROVIDER_ACCEPTANCE:"في انتظار موافقة الوسيط",DELIVERY_REVIEW:"مراجعة الإدارة للتسليم",PENDING_PAYMENT:"في انتظار الدفع",PAYMENT_REVIEW:"الدفع قيد المراجعة",PAID:"تم تأكيد الدفع",IN_PROGRESS:"جاري تنفيذ الطلب",DELIVERED:"تم تسليم الخدمة",REVISION_REQUESTED:"مطلوب تعديل",COMPLETED:"مكتمل",CANCELLED:"ملغي",REJECTED:"مرفوض"};
 const paymentLabels:Record<string,string>={PENDING_REVIEW:"قيد مراجعة الإدارة",APPROVED:"تم اعتماد الدفع",REJECTED:"تم رفض الدفع"};
 
 async function updateOrder(formData:FormData) {
