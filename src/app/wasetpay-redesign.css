@@ -236,3 +236,77 @@ html[data-theme="dark"] .settings-choice {
   .khedmty-public-header nav > div a { padding-inline:9px !important; font-size:12px !important; }
 }
 
+/* Premium presentation pass — restrained surfaces, strong hierarchy, no decorative noise. */
+.khedmty-home .khedmty-public-header {
+  border-bottom: 1px solid #edf0f4;
+  box-shadow: 0 3px 18px rgba(20,33,61,.045);
+}
+.khedmty-home .khedmty-header-brand > span:first-child {
+  border-radius: 13px !important;
+  box-shadow: 0 5px 12px rgba(244,119,33,.18);
+}
+.khedmty-home > section:first-of-type {
+  background: linear-gradient(180deg,#fff 0%,#fbfcfe 100%);
+}
+.khedmty-home > section:first-of-type > div {
+  min-height: 440px;
+}
+.khedmty-home > section:first-of-type h1 {
+  max-width: 680px;
+  line-height: 1.42 !important;
+  letter-spacing: -.035em !important;
+}
+.khedmty-home > section:first-of-type p {
+  max-width: 590px;
+}
+.khedmty-home .network-card {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 18px !important;
+  padding: 18px !important;
+  box-shadow: 0 3px 14px rgba(20,33,61,.035) !important;
+}
+.khedmty-home .network-card h3 {
+  font-size: 14px !important;
+  margin-top: 10px !important;
+  letter-spacing: 0 !important;
+}
+.khedmty-home .network-card p {
+  font-size: 12px !important;
+  color: #718096 !important;
+}
+.khedmty-home .network-card [role="img"] {
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(20,33,61,.07);
+}
+.khedmty-home > section:nth-of-type(2) {
+  background: #f7f8fb;
+}
+.khedmty-home > section:nth-of-type(3) article {
+  border-radius: 18px !important;
+  background: #fff !important;
+  box-shadow: 0 3px 14px rgba(20,33,61,.035);
+}
+.khedmty-home > section:nth-of-type(4) > div {
+  border-radius: 26px !important;
+  box-shadow: 0 16px 38px rgba(20,33,61,.12);
+}
+.khedmty-home footer {
+  border-top-color: #e8edf3 !important;
+}
+@media (max-width:640px) {
+  .khedmty-home > section:first-of-type > div {
+    min-height: auto;
+    gap: 28px;
+    padding-top: 28px !important;
+    padding-bottom: 32px !important;
+  }
+  .khedmty-home .network-card {
+    min-height: 132px;
+    padding: 14px !important;
+  }
+}
