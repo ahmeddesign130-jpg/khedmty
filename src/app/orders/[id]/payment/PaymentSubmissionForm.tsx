@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { NetworkLogo, type NetworkCode } from "@/components/network-logo";
 
 export default function PaymentSubmissionForm({ orderId, amount }: { orderId: string; amount: number }) {
   const router = useRouter();
@@ -57,18 +58,27 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
       <div className="rounded-2xl border border-slate-200 p-5">
         <h2 className="font-black text-[#14213d]">إرفاق إيصال التحويل</h2>
         <p className="mt-2 text-sm leading-6 text-slate-500">ارفع صورة واضحة يظهر فيها المبلغ وتاريخ التحويل ورقم العملية إن وُجد.</p>
-        <label className="mt-4 block text-sm font-bold text-slate-700">
-          وسيلة التحويل
-          <select name="method" value={method} onChange={(event) => setMethod(event.target.value)} className="mt-2 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm font-bold text-[#14213d]">
-            <option value="INSTAPAY">إنستاباي</option>
-            <option value="VODAFONE_CASH">فودافون كاش</option>
-            <option value="ORANGE_CASH">أورنج كاش</option>
-            <option value="ETISALAT_CASH">اتصالات كاش</option>
-            <option value="WE_PAY">WE Pay</option>
-            <option value="E_AND_MONEY">e&amp; money</option>
-            <option value="OTHER">وسيلة أخرى</option>
-          </select>
-        </label>
+        <fieldset className="mt-5">
+          <legend className="text-sm font-bold text-slate-700">اختار وسيلة التحويل</legend>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {([
+              ["INSTAPAY", "إنستا باي"],
+              ["VODAFONE_CASH", "فودافون كاش"],
+              ["ORANGE_CASH", "أورنج كاش"],
+              ["ETISALAT_CASH", "اتصالات كاش"],
+              ["WE_PAY", "WE Pay"],
+              ["E_AND_MONEY", "e& money"],
+              ["OTHER", "وسيلة أخرى"],
+            ] as [NetworkCode, string][]).map(([code, label]) => (
+              <label key={code} className={`relative flex min-h-[92px] cursor-pointer items-center gap-3 rounded-2xl border p-3 transition ${method === code ? "border-orange-400 bg-orange-50 ring-2 ring-orange-100" : "border-slate-200 bg-white hover:border-orange-200"}`}>
+                <input className="sr-only" type="radio" name="method" value={code} checked={method === code} onChange={() => setMethod(code)} />
+                <NetworkLogo code={code} size={44} />
+                <span className="text-xs font-bold leading-5 text-slate-800">{label}</span>
+                {method === code && <span aria-hidden="true" className="absolute left-2 top-2 h-2 w-2 rounded-full bg-orange-500" />}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label className="mt-4 block text-sm font-bold text-slate-700">
           الرقم المرجعي للتحويل (اختياري)
           <input value={transferReference} onChange={(event) => setTransferReference(event.target.value)} maxLength={120} autoComplete="off" className="mt-2 block w-full rounded-xl border border-slate-200 p-3 text-sm" placeholder="اكتب رقم العملية الظاهر في الإيصال"/>
