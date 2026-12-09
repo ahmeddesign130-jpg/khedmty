@@ -4,9 +4,9 @@ const logos: Record<Exclude<NetworkCode, "OTHER">, { src: string; alt: string }>
   INSTAPAY: { src: "/payment-logos/instapay.svg", alt: "InstaPay" },
   VODAFONE_CASH: { src: "https://cdn.simpleicons.org/vodafone/E60000", alt: "Vodafone Cash" },
   ORANGE_CASH: { src: "https://cdn.simpleicons.org/orange/FF7900", alt: "Orange Cash" },
-  ETISALAT_CASH: { src: "https://cdn.simpleicons.org/etisalat/E60000", alt: "e& money" },
-  WE_PAY: { src: "https://cdn.simpleicons.org/telecomegypt/5B2C91", alt: "WE Pay" },
-  E_AND_MONEY: { src: "https://cdn.simpleicons.org/etisalat/E60000", alt: "e& money" },
+  ETISALAT_CASH: { src: "/payment-logos/eand.svg", alt: "e& money" },
+  WE_PAY: { src: "/payment-logos/we-pay.svg", alt: "WE Pay" },
+  E_AND_MONEY: { src: "/payment-logos/eand.svg", alt: "e& money" },
 };
 
 export function NetworkLogo({ code, size = 48, className = "" }: { code: NetworkCode; size?: number; className?: string }) {
