@@ -10,7 +10,9 @@ async function main() {
     return;
   }
   if (process.env.VERCEL_ENV === "production" && process.env.SCHEMA_SYNC_ON_BUILD !== "true") {
-    console.log("Skipping production schema sync; the current schema is already applied. Set SCHEMA_SYNC_ON_BUILD=true for an intentional schema rollout.");
+    // Keep the one additive enum change needed by the provider-acceptance release in sync.
+    await prisma.$executeRawUnsafe(`ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'WAITING_PROVIDER_ACCEPTANCE'`);
+    console.log("Applied the additive provider-acceptance enum; skipped the remaining production schema sync.");
     return;
   }
 
