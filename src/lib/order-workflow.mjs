@@ -23,7 +23,7 @@ export function canTransitionOrder(from, to, role) {
     return ["CANCELLED", "COMPLETED"].includes(to);
   }
   if (role === "PROVIDER") {
-    return to === "IN_PROGRESS";
+    return to === "PENDING_PAYMENT" || to === "REJECTED" || to === "IN_PROGRESS";
   }
   return false;
 }
