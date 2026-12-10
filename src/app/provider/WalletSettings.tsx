@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import {NetworkLogo,type NetworkCode} from "@/components/network-logo";
 
 const options:{code:NetworkCode;label:string}[]=[
- {code:"VODAFONE_CASH",label:"فودافون كاش"},{code:"ETISALAT_CASH",label:"e& money"},{code:"ORANGE_CASH",label:"أورنج كاش"},{code:"WE_PAY",label:"WE Pay"},{code:"INSTAPAY",label:"InstaPay"},{code:"E_AND_MONEY",label:"e& money"}
+ {code:"VODAFONE_CASH",label:"فودافون كاش"},{code:"ETISALAT_CASH",label:"e& money"},{code:"ORANGE_CASH",label:"أورنج كاش"},{code:"WE_PAY",label:"WE Pay"},{code:"INSTAPAY",label:"InstaPay"}
 ];
 export default function WalletSettings(){
  const [company,setCompany]=useState<NetworkCode>("VODAFONE_CASH"),[number,setNumber]=useState(""),[balance,setBalance]=useState(""),[reserved,setReserved]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
