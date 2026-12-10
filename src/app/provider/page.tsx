@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { UiIcon } from "@/components/ui-icon";
+import WalletSettings from "./WalletSettings";
 
 const panels = [
   { href: "/provider/orders", icon: "clipboard-list" as const, title: "طلباتي المسندة", description: "افتح الطلبات المرتبطة بحسابك، وراجع تفاصيل كل طلب وحالته.", action: "عرض الطلبات" },
@@ -57,6 +58,7 @@ export default async function ProviderPage() {
           </div>
         </section>
 
+        <WalletSettings />
         <section className="mt-7 rounded-2xl border border-amber-200 bg-[#fff8e8] p-4 sm:p-5">
           <div className="flex items-start gap-3"><UiIcon name="help" size={22} className="mt-0.5 shrink-0 text-amber-700"/><div><h2 className="font-extrabold">حماية أموال العملاء</h2><p className="mt-1 text-sm leading-7 text-amber-950">لا تطلب من العميل تحويل الأموال إلى حساب خِدمتي، ولا تعتبر صورة الإيصال دليلًا نهائيًا على الدفع. لا تُسجل العملية كمكتملة إلا بعد التحقق الفعلي من التحويل وفق آلية تشغيل معتمدة.</p></div></div>
         </section>
