@@ -13,7 +13,7 @@ export async function GET(request:NextRequest) {
   if (!Number.isSafeInteger(amount) || amount < 1 || amount > 100000000) return NextResponse.json({message:"اكتب مبلغًا صحيحًا بالجنيه."},{status:400});
   if (company && !allowed.includes(company as typeof allowed[number])) return NextResponse.json({message:"شركة غير صالحة."},{status:400});
   const profiles = await prisma.profile.findMany({
-    where:{availableBalance:{gte:amount},receivingCompany:{in:[...allowed]},receivingNumber:{not:null},...(company?{receivingCompany:company}:{}) ,user:{role:"PROVIDER",status:"ACTIVE",id:{not:user.id}}},
+    where:{availableBalance:{gte:amount},receivingCompany:{in:[...allowed]},receivingNumber:{not:null},...(company?{receivingCompany:{in:company==="ETISALAT_CASH"?["ETISALAT_CASH","E_AND_MONEY"]:[company]}}:{}) ,user:{role:"PROVIDER",status:"ACTIVE",id:{not:user.id}}},
     select:{receivingCompany:true,availableBalance:true,reservedBalance:true,user:{select:{id:true,displayName:true}}},
     orderBy:{updatedAt:"desc"},take:100
   });
