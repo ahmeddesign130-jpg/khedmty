@@ -93,6 +93,10 @@ model Profile {
   phone       String?
   phoneVerifiedAt DateTime?
   phoneOtpLastSentAt DateTime?
+  receivingCompany String?
+  receivingNumber String?
+  availableBalance Int @default(0)
+  reservedBalance Int @default(0)
   address     String?
   dateOfBirth DateTime?
   skills      String[] @default([])
@@ -127,7 +131,7 @@ model Service {
 model Order {
   id              String      @id @default(cuid())
   orderNo         String      @unique
-  serviceId       String
+  serviceId       String?
   customerId      String
   customerContact String?     @db.Text
   requirementsAnswers String? @db.Text
