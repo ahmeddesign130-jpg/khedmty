@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 export const dynamic = "force-dynamic";
 
 const statusLabels: Record<string, string> = {
-  DELIVERY_REVIEW: "مراجعة تسليم العمل",
+  WAITING_PROVIDER_ACCEPTANCE: "في انتظار موافقة الوسيط",\n  DELIVERY_REVIEW: "مراجعة تسليم العمل",
   PENDING_PAYMENT: "في انتظار الدفع",
   PAYMENT_REVIEW: "مراجعة الدفع",
   PAID: "تم الدفع",
@@ -178,8 +178,8 @@ export default async function AdminOrdersPage() {
                 <div className="grid gap-5 py-5 md:grid-cols-2">
                   <div>
                     <p className="mb-2 text-sm font-bold text-slate-800">الخدمة</p>
-                    <p className="text-sm text-slate-600">{serviceById.get(order.serviceId)?.title || "الخدمة"}</p>
-                    <p className="mt-1 text-xs text-slate-400">رقم الخدمة للإدارة: {serviceById.get(order.serviceId)?.serviceNo || "غير متاح"}</p>
+                    <p className="text-sm text-slate-600">{(order.serviceId ? serviceById.get(order.serviceId)?.title : null) || "طلب وساطة مالية"}</p>
+                    <p className="mt-1 text-xs text-slate-400">رقم الخدمة للإدارة: {(order.serviceId ? serviceById.get(order.serviceId)?.serviceNo : null) || "غير متاح"}</p>
                   </div>
                   <div>
                     <p className="mb-2 text-sm font-bold text-slate-800">
