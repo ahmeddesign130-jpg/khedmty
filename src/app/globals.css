@@ -2607,3 +2607,34 @@ button[type="submit"]:not(:disabled):active { box-shadow:0 0 0 4px rgb(244 119 3
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+
+/* Final global readability fix: disabled controls must never fade their text. */
+button:disabled,
+button[aria-disabled="true"],
+[role="button"][aria-disabled="true"] {
+  opacity: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  cursor: not-allowed !important;
+}
+button:disabled *,
+button[aria-disabled="true"] *,
+[role="button"][aria-disabled="true"] * {
+  opacity: 1 !important;
+  filter: none !important;
+}
+button:disabled[class*="bg-[#14213d]"],
+button[aria-disabled="true"][class*="bg-[#14213d]"] {
+  color: #fff !important;
+  background-color: #14213d !important;
+}
+button:disabled[class*="bg-orange-"],
+button[aria-disabled="true"][class*="bg-orange-"] {
+  color: #fff !important;
+}
+button:disabled[class*="bg-white"],
+button[aria-disabled="true"][class*="bg-white"] {
+  color: #475569 !important;
+  border-color: #cbd5e1 !important;
+}
