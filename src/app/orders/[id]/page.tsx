@@ -24,6 +24,17 @@ async function updateOrder(formData:FormData) {
     data: { status: next as "CANCELLED" | "REVISION_REQUESTED" | "COMPLETED" },
    });
    if (updated.count !== 1) throw new Error("ORDER_STATUS_CONFLICT");
+   if (!order.serviceId && (next === "CANCELLED" || next === "COMPLETED")) {
+     const profile = await tx.profile.findUnique({where:{userId:order.providerId},select:{availableBalance:true,reservedBalance:true}});
+     if (profile && profile.reservedBalance >= order.servicePrice) {
+       if (next === "COMPLETED") {
+         const settled = await tx.profile.updateMany({where:{userId:order.providerId,availableBalance:profile.availableBalance,reservedBalance:profile.reservedBalance},data:{availableBalance:{decrement:order.servicePrice},reservedBalance:{decrement:order.servicePrice}}});
+         if (settled.count !== 1) throw new Error("PROVIDER_BALANCE_CONFLICT");
+       } else {
+         await tx.profile.update({where:{userId:order.providerId},data:{reservedBalance:{decrement:order.servicePrice}}});
+       }
+     }
+   }
    await tx.auditLog.create({
     data: { actorId: user.id, action: "ORDER_STATUS_UPDATED", targetId: id, details: `تغيير حالة الطلب إلى ${next}` },
    });
@@ -42,7 +53,7 @@ export default async function OrderDetailsPage({params,searchParams}:{params:Pro
  if(!order) notFound();
  const isAdmin=user.role==="SUPER_ADMIN",isCustomer=order.customerId===user.id,isProvider=order.providerId===user.id;
  if(!isAdmin&&!isCustomer&&!isProvider) redirect("/account");
- const service=await prisma.service.findUnique({where:{id:order.serviceId},select:{title:true,serviceNo:true}});
+ const service=order.serviceId?await prisma.service.findUnique({where:{id:order.serviceId},select:{title:true,serviceNo:true}}):null;
  const latestPayment=order.payments[0];
  return <main dir="rtl" className="min-h-screen bg-[#f5f6f8]"><header className="bg-[#14213d] px-5 py-5 text-white"><div className="mx-auto flex max-w-4xl items-center justify-between"><Link href="/" className="text-2xl font-black text-orange-400">خِدمتي</Link><Link href={isProvider?"/provider/orders":isAdmin?"/admin/orders":"/orders"} className="font-bold">العودة للطلبات</Link></div></header>
  <section className="mx-auto max-w-4xl px-5 py-10"><div className="rounded-3xl bg-white p-6 shadow-sm md:p-9">
