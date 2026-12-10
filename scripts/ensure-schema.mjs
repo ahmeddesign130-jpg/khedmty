@@ -14,6 +14,21 @@ async function main() {
     await prisma.$executeRawUnsafe(`ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'WAITING_PROVIDER_ACCEPTANCE'`);
     await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "receivingCompany" TEXT, ADD COLUMN IF NOT EXISTS "receivingNumber" TEXT, ADD COLUMN IF NOT EXISTS "availableBalance" INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS "reservedBalance" INTEGER NOT NULL DEFAULT 0');
     await prisma.$executeRawUnsafe('ALTER TABLE "Order" ALTER COLUMN "serviceId" DROP NOT NULL');
+    // Older marketplace databases may retain a required publicCode column on Order.
+    // It is no longer part of the current Order model; allow new mediation rows to omit it.
+    await prisma.$executeRawUnsafe(`
+      DO $order_legacy_public_code$
+      BEGIN
+        IF EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public' AND table_name = 'Order'
+            AND column_name = 'publicCode' AND is_nullable = 'NO'
+        ) THEN
+          ALTER TABLE public."Order" ALTER COLUMN "publicCode" DROP NOT NULL;
+        END IF;
+      END
+      $order_legacy_public_code$;
+    `);
     console.log("Applied additive production schema updates for provider wallets and mediation orders.");
     return;
   }
