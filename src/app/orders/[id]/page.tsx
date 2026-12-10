@@ -26,7 +26,7 @@ async function updateOrder(formData:FormData) {
    if (updated.count !== 1) throw new Error("ORDER_STATUS_CONFLICT");
    if (!order.serviceId && (next === "CANCELLED" || next === "COMPLETED")) {
      const profile = await tx.profile.findUnique({where:{userId:order.providerId},select:{availableBalance:true,reservedBalance:true}});
-     if (profile && profile.reservedBalance >= order.servicePrice) {
+     if (!profile || profile.reservedBalance < order.servicePrice || (next === "COMPLETED" && profile.availableBalance < order.servicePrice)) throw new Error("PROVIDER_BALANCE_NOT_RESERVED");\n     if (profile && profile.reservedBalance >= order.servicePrice) {
        if (next === "COMPLETED") {
          const settled = await tx.profile.updateMany({where:{userId:order.providerId,availableBalance:profile.availableBalance,reservedBalance:profile.reservedBalance},data:{availableBalance:{decrement:order.servicePrice},reservedBalance:{decrement:order.servicePrice}}});
          if (settled.count !== 1) throw new Error("PROVIDER_BALANCE_CONFLICT");
