@@ -108,9 +108,6 @@ export default async function ServiceDetailsPage({
         return order.id;
       }, { isolationLevel: "Serializable" });
     } catch (error) {
-      if (error instanceof Error && error.message === "ORDER_CAPACITY_REACHED") {
-        redirect(`/services/${id}?error=capacity`);
-      }
       if (error instanceof Error && error.message === "SERVICE_NOT_AVAILABLE") {
         redirect("/services");
       }
