@@ -10,9 +10,11 @@ async function main() {
     return;
   }
   if (process.env.VERCEL_ENV === "production" && process.env.SCHEMA_SYNC_ON_BUILD !== "true") {
-    // Keep the one additive enum change needed by the provider-acceptance release in sync.
+    // Apply only additive compatibility changes required by the current production release.
     await prisma.$executeRawUnsafe(`ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'WAITING_PROVIDER_ACCEPTANCE'`);
-    console.log("Applied the additive provider-acceptance enum; skipped the remaining production schema sync.");
+    await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "receivingCompany" TEXT, ADD COLUMN IF NOT EXISTS "receivingNumber" TEXT, ADD COLUMN IF NOT EXISTS "availableBalance" INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS "reservedBalance" INTEGER NOT NULL DEFAULT 0');
+    await prisma.$executeRawUnsafe('ALTER TABLE "Order" ALTER COLUMN "serviceId" DROP NOT NULL');
+    console.log("Applied additive production schema updates for provider wallets and mediation orders.");
     return;
   }
 
