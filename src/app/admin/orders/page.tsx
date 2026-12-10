@@ -6,7 +6,8 @@ import { revalidatePath } from "next/cache";
 export const dynamic = "force-dynamic";
 
 const statusLabels: Record<string, string> = {
-  WAITING_PROVIDER_ACCEPTANCE: "في انتظار موافقة الوسيط",\n  DELIVERY_REVIEW: "مراجعة تسليم العمل",
+  WAITING_PROVIDER_ACCEPTANCE: "في انتظار موافقة الوسيط",
+  DELIVERY_REVIEW: "مراجعة تسليم العمل",
   PENDING_PAYMENT: "في انتظار الدفع",
   PAYMENT_REVIEW: "مراجعة الدفع",
   PAID: "تم الدفع",
@@ -88,10 +89,11 @@ export default async function AdminOrdersPage() {
     },
   });
 
-  const serviceRecords = await prisma.service.findMany({
-    where: { id: { in: [...new Set(orders.map((order) => order.serviceId))] } },
+  const serviceIds = [...new Set(orders.map((order) => order.serviceId).filter((id): id is string => !!id))];
+  const serviceRecords = serviceIds.length ? await prisma.service.findMany({
+    where: { id: { in: serviceIds } },
     select: { id: true, title: true, serviceNo: true },
-  });
+  }) : [];
   const serviceById = new Map(serviceRecords.map((service) => [service.id, service]));
 
   const money = (amount: number) =>
