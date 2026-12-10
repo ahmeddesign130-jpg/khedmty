@@ -121,6 +121,11 @@ async function main() {
   await prisma.$executeRawUnsafe('ALTER TABLE "Notification" ADD COLUMN IF NOT EXISTS "href" TEXT');
 
 
+  // Provider mediation wallet and receiving details. Existing profiles and balances are preserved.
+  await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "receivingCompany" TEXT, ADD COLUMN IF NOT EXISTS "receivingNumber" TEXT, ADD COLUMN IF NOT EXISTS "availableBalance" INTEGER NOT NULL DEFAULT 0, ADD COLUMN IF NOT EXISTS "reservedBalance" INTEGER NOT NULL DEFAULT 0');
+  // New mediation requests do not depend on the retired service marketplace.
+  await prisma.$executeRawUnsafe('ALTER TABLE "Order" ALTER COLUMN "serviceId" DROP NOT NULL');
+
   // Additive registration profile details; existing profile records remain unchanged.
   await prisma.$executeRawUnsafe('ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "address" TEXT, ADD COLUMN IF NOT EXISTS "dateOfBirth" TIMESTAMP(3), ADD COLUMN IF NOT EXISTS "phoneVerifiedAt" TIMESTAMP(3), ADD COLUMN IF NOT EXISTS "phoneOtpLastSentAt" TIMESTAMP(3)');
 
