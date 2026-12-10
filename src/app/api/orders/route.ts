@@ -9,7 +9,7 @@ const orderSchema = z.object({
   serviceId: z.string().min(1).optional(),
   providerId: z.string().min(1).optional(),
   amount: z.number().int().positive().max(100000000).optional(),
-  customerContact: z.string().trim().min(5).max(160),
+  customerContact: z.string().trim().min(1).max(160).optional(),
 }).refine(v => !!v.serviceId || (!!v.providerId && !!v.amount), {message:"بيانات الطلب غير مكتملة."});
 
 export async function GET() {
@@ -55,7 +55,7 @@ export async function POST(request:Request) {
       const pricing=calculateOrderPricing(amount,settings?.commissionRate??20);
       return tx.order.create({data:{
         orderNo:`KH-${Date.now()}-${crypto.randomUUID().slice(0,6).toUpperCase()}`,
-        serviceId,customerId:user.id,customerContact:validation.data.customerContact,providerId,...pricing,status:"WAITING_PROVIDER_ACCEPTANCE"
+        serviceId,customerId:user.id,customerContact:validation.data.customerContact?.trim() || null,providerId,...pricing,status:"WAITING_PROVIDER_ACCEPTANCE"
       }});
     },{isolationLevel:"Serializable"});
     return NextResponse.json({success:true,message:"تم إرسال طلبك للوسيط، وسيظهر لك بعد موافقته.",order:{id:order.id,orderNo:order.orderNo,total:order.total,status:order.status}},{status:201,headers:{"Cache-Control":"private,no-store,max-age=0"}});
