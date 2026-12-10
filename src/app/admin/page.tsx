@@ -9,6 +9,7 @@ const sections = [
   { title: "عمليات الوساطة", description: "تابع الطلبات وحالاتها والأطراف المرتبطة بكل عملية.", href: "/admin/orders", icon: "repeat" as const, label: "فتح العمليات", tone: "blue" },
   { title: "مراجعة التحويلات", description: "افحص بيانات التحويل والإيصال يدويًا قبل تسجيل قرار المراجعة.", href: "/admin/payments", icon: "wallet" as const, label: "مراجعة الإيصالات", tone: "green" },
   { title: "إعدادات المنصة", description: "إدارة إعدادات التشغيل والرسوم المتاحة.", href: "/admin/settings", icon: "settings" as const, label: "فتح الإعدادات", tone: "navy" },
+  { title: "مركز الأمن السيبراني", description: "افحص إعدادات أمان خِدمتي واكتشف الملاحظات الأمنية مع توصيات الإصلاح.", href: "/admin/security", icon: "shield" as const, label: "فتح مركز الأمان", tone: "navy" },
   { title: "الإشعارات", description: "تابع التنبيهات المرتبطة بحساب الإدارة.", href: "/notifications", icon: "bell" as const, label: "عرض التنبيهات", tone: "blue" },
 ];
 
