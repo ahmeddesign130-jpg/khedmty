@@ -360,3 +360,150 @@ main :where(button,a[role="button"],a.inline-flex)[class*="bg-blue-900"]:hover {
   color: #14213d !important;
   -webkit-text-fill-color: #14213d !important;
 }
+
+
+/* Khedmty experience refresh — consistent surfaces, responsive interaction and motion. */
+:root {
+  --kh-ink: #14213d;
+  --kh-brand: #ed741f;
+  --kh-brand-hover: #d96012;
+  --kh-paper: #ffffff;
+  --kh-canvas: #f5f7fb;
+  --kh-line: #e5eaf1;
+  --kh-muted: #58677e;
+  --kh-radius: 18px;
+  --kh-ease: cubic-bezier(.2,.75,.25,1);
+}
+html, html[data-theme="dark"] {
+  color-scheme: light !important;
+  --background: var(--kh-canvas) !important;
+  --surface: var(--kh-paper) !important;
+  --foreground: var(--kh-ink) !important;
+  --border: var(--kh-line) !important;
+}
+body {
+  background: var(--kh-canvas) !important;
+  color: var(--kh-ink) !important;
+  -webkit-tap-highlight-color: transparent;
+}
+main :where(article, [role="region"], .settings-surface, .auth-v7-card) {
+  border-color: var(--kh-line);
+}
+main :where(button, a[role="button"], input, select, textarea) {
+  touch-action: manipulation;
+}
+main :where(button:not(:disabled), a[role="button"]) {
+  transition: transform .16s var(--kh-ease), box-shadow .2s var(--kh-ease),
+    background-color .2s ease, border-color .2s ease, color .2s ease;
+}
+main :where(button:not(:disabled):active, a[role="button"]:active) {
+  transform: scale(.985);
+}
+main :where(button:disabled, input:disabled, select:disabled, textarea:disabled) {
+  opacity: .58 !important;
+  cursor: not-allowed;
+}
+main :where(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid rgb(237 116 31 / 38%) !important;
+  outline-offset: 3px !important;
+}
+main :where(input, select, textarea) {
+  min-height: 44px;
+  border: 1px solid var(--kh-line) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  color: var(--kh-ink) !important;
+}
+main :where(textarea) { min-height: 104px; }
+main :where(input, select, textarea):focus {
+  border-color: var(--kh-brand) !important;
+  box-shadow: 0 0 0 4px rgb(237 116 31 / 11%) !important;
+}
+main :where(button[class*="bg-orange"], a[class*="bg-orange"], button[class*="bg-[#f47721]"], a[class*="bg-[#f47721]"]) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+main :where(button[class*="bg-[#14213d]"], a[class*="bg-[#14213d]"], button[class*="bg-slate-900"], a[class*="bg-slate-900"]) {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+main :where(.rounded-2xl, .rounded-3xl) { min-width: 0; }
+main :where(img) { object-fit: contain; }
+main :where(table) { display: block; max-width: 100%; overflow-x: auto; }
+main :where(pre, code) { max-width: 100%; overflow-x: auto; }
+main :where(.text-slate-400, .text-gray-400) { color: #64748b !important; }
+main :where(.text-slate-500, .text-gray-500) { color: #58677e !important; }
+main :where(.text-slate-600, .text-gray-600) { color: #46556c !important; }
+main :where(.text-slate-700, .text-gray-700) { color: #34445c !important; }
+main :where(.text-slate-900, .text-gray-900) { color: #17243d !important; }
+
+/* Remove distracting legacy blur/glass styling in favor of clear solid surfaces. */
+.ios-icon-glass, .glassy-nav-tab, .glassy-nav-icon {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.ios-icon-glass {
+  background: #fff5ed !important;
+  border: 1px solid #f3ddcd !important;
+  color: #d96518 !important;
+  box-shadow: none !important;
+}
+.glassy-nav-tab {
+  background: #fff !important;
+  border: 1px solid var(--kh-line) !important;
+  box-shadow: none !important;
+}
+.glassy-nav-tab:hover, .glassy-nav-tab.is-active {
+  background: #fff5ed !important;
+  border-color: #f2c29f !important;
+  color: #a94d12 !important;
+}
+.glassy-nav-icon {
+  background: #fff3e8 !important;
+  border: 1px solid #f3dfd0 !important;
+  color: #d96518 !important;
+}
+.khedmty-side-drawer {
+  border-inline-start: 1px solid var(--kh-line) !important;
+  box-shadow: 0 18px 50px rgb(20 33 61 / 16%) !important;
+}
+.khedmty-menu-backdrop {
+  background: rgb(20 33 61 / 38%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Intentional micro-interactions on pointer devices; no hover dependency on touch. */
+@media (hover: hover) and (pointer: fine) {
+  main :where(article, a[class*="bg-white"], a[class*="border"]) {
+    transition: transform .2s var(--kh-ease), box-shadow .2s var(--kh-ease), border-color .2s ease;
+  }
+  main :where(article:hover, a[class*="bg-white"]:hover, a[class*="border"]:hover) {
+    border-color: #f0c5a7 !important;
+    box-shadow: 0 10px 26px rgb(20 33 61 / 7%);
+  }
+  main :where(button:not(:disabled):hover) { filter: brightness(1.025); }
+}
+@media (max-width: 640px) {
+  body { font-size: 14px !important; }
+  main { overflow-x: clip; }
+  main :where(button, a[role="button"]) { min-height: 44px; }
+  main :where(td, th) { padding: 10px 11px; }
+  .khedmty-side-drawer { width: min(90vw, 380px) !important; }
+}
+@media (max-width: 360px) {
+  main :where(button) { padding-inline: 10px; }
+  main :where(td, th) { padding: 8px; font-size: 12px; }
+}
+/* Respect motion preferences and avoid animating every card on every page. */
+main a[class*="rounded-2xl"], main a[class*="rounded-3xl"], main article {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

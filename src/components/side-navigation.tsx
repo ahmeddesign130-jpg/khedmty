@@ -7,7 +7,7 @@ import { UiIcon } from "@/components/ui-icon";
 type Role = "CUSTOMER" | "PROVIDER" | "SUPER_ADMIN";
 type Locale = "ar" | "en";
 
-const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" }[]> = {
+const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
   CUSTOMER: [
     { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
@@ -27,6 +27,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/admin/users", label: "إدارة المستخدمين", icon: "user-cog" },
     { href: "/admin/orders", label: "مراجعة العمليات", icon: "badge-check" },
     { href: "/admin/payments", label: "المدفوعات", icon: "wallet" },
+    { href: "/admin/security", label: "مركز الأمن السيبراني", icon: "shield" },
     { href: "/notifications", label: "الإشعارات", icon: "bell" },
     { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
     { href: "/admin/administrators", label: "إدارة المسؤولين", icon: "user-cog" },
@@ -115,6 +116,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     "مراجعة العمليات": "Review transactions",
     "المدفوعات": "Payments",
     "إدارة المسؤولين": "Manage administrators",
+    "مركز الأمن السيبراني": "Security center",
     "طلبات الوساطة": "Transfer requests",
     "لوحة الإدارة": "Admin panel",
     "الرئيسية": "Home",
