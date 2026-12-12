@@ -9,6 +9,24 @@ async function main() {
     console.log("Skipping database schema compatibility repair in Vercel Preview.");
     return;
   }
+  // Legacy production databases can retain a required Order.publicCode column
+  // even though the current Prisma Order model no longer writes that field.
+  // Normalize it before either production schema path so every build mode can
+  // create mediation orders without changing or deleting existing values.
+  await prisma.$executeRawUnsafe(`
+    DO $order_legacy_public_code$
+    BEGIN
+      IF EXISTS (
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'Order'
+          AND column_name = 'publicCode' AND is_nullable = 'NO'
+      ) THEN
+        ALTER TABLE public."Order" ALTER COLUMN "publicCode" DROP NOT NULL;
+      END IF;
+    END
+    $order_legacy_public_code$;
+  `);
+
   if (process.env.VERCEL_ENV === "production" && process.env.SCHEMA_SYNC_ON_BUILD !== "true") {
     // Apply only additive compatibility changes required by the current production release.
     await prisma.$executeRawUnsafe(`ALTER TYPE "OrderStatus" ADD VALUE IF NOT EXISTS 'WAITING_PROVIDER_ACCEPTANCE'`);
