@@ -10,6 +10,8 @@ datasource db {
 enum UserRole {
   CUSTOMER
   PROVIDER
+  STORE_MANAGER
+  CASHIER
   SUPER_ADMIN
 }
 
@@ -47,6 +49,27 @@ enum PaymentStatus {
   REJECTED
 }
 
+enum SaleStatus {
+  COMPLETED
+  VOIDED
+  REFUNDED
+}
+
+enum PurchaseStatus {
+  DRAFT
+  RECEIVED
+  CANCELLED
+}
+
+enum StockMovementType {
+  PURCHASE
+  SALE
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  RETURN_IN
+  RETURN_OUT
+}
+
 model User {
   id              String     @id @default(cuid())
   email           String     @unique
@@ -67,6 +90,10 @@ model User {
   services         Service[] @relation("ProviderServices")
   customerOrders   Order[]   @relation("CustomerOrders")
   providerOrders   Order[]   @relation("ProviderOrders")
+  createdSales     Sale[]    @relation("SaleCreator")
+  cashSessions     CashSession[] @relation("CashSessionUser")
+  createdPurchases Purchase[] @relation("PurchaseCreator")
+  stockMovements   StockMovement[] @relation("StockMovementActor")
 }
 
 model EmailOtp {
@@ -240,4 +267,178 @@ model PasskeyChallenge {
   createdAt DateTime @default(now())
 
   @@index([expiresAt])
+}
+
+
+model StoreSettings {
+  id          String   @id @default("main")
+  storeName   String   @default("متجري")
+  phone       String?
+  address     String?
+  currency    String   @default("EGP")
+  taxRate     Int      @default(0)
+  receiptNote String?  @db.Text
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  color     String   @default("#f47721")
+  isActive  Boolean  @default(true)
+  products  Product[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  sku           String   @unique
+  barcode       String?  @unique
+  name          String
+  description   String?  @db.Text
+  imageUrl      String?
+  unit          String   @default("قطعة")
+  costPrice     Int      @default(0)
+  salePrice     Int
+  stockQuantity Int      @default(0)
+  minStock      Int      @default(0)
+  isActive      Boolean  @default(true)
+  categoryId    String?
+  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  saleItems     SaleItem[]
+  purchaseItems PurchaseItem[]
+  movements     StockMovement[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([name])
+  @@index([categoryId, isActive])
+  @@index([stockQuantity])
+}
+
+model Supplier {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String?
+  email     String?
+  address   String?  @db.Text
+  notes     String?  @db.Text
+  purchases Purchase[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([name])
+}
+
+model Sale {
+  id             String      @id @default(cuid())
+  invoiceNo      String      @unique
+  customerName   String?
+  customerPhone  String?
+  subtotal       Int
+  discount       Int         @default(0)
+  tax            Int         @default(0)
+  total          Int
+  paid            Int
+  changeAmount   Int         @default(0)
+  status         SaleStatus  @default(COMPLETED)
+  notes          String?     @db.Text
+  createdById    String
+  createdBy      User        @relation("SaleCreator", fields: [createdById], references: [id])
+  cashSessionId  String?
+  cashSession    CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+  items          SaleItem[]
+  payments       SalePayment[]
+  createdAt      DateTime    @default(now())
+  @@index([createdAt])
+  @@index([status, createdAt])
+}
+
+model SaleItem {
+  id          String  @id @default(cuid())
+  saleId      String
+  productId   String
+  productName String
+  sku         String
+  quantity    Int
+  unitPrice   Int
+  unitCost    Int
+  lineTotal   Int
+  sale        Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product     Product @relation(fields: [productId], references: [id])
+  @@index([saleId])
+  @@index([productId])
+}
+
+model SalePayment {
+  id        String   @id @default(cuid())
+  saleId    String
+  method    String   @default("CASH")
+  amount    Int
+  reference String?
+  sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([saleId])
+}
+
+model Purchase {
+  id            String         @id @default(cuid())
+  purchaseNo    String         @unique
+  supplierId    String?
+  supplier      Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  subtotal      Int
+  discount      Int            @default(0)
+  total         Int
+  status        PurchaseStatus @default(DRAFT)
+  notes         String?        @db.Text
+  createdById   String
+  createdBy     User           @relation("PurchaseCreator", fields: [createdById], references: [id])
+  items         PurchaseItem[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  @@index([createdAt])
+}
+
+model PurchaseItem {
+  id          String   @id @default(cuid())
+  purchaseId  String
+  productId   String
+  quantity    Int
+  unitCost    Int
+  lineTotal   Int
+  purchase    Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id])
+  @@index([purchaseId])
+  @@index([productId])
+}
+
+model StockMovement {
+  id          String            @id @default(cuid())
+  productId   String
+  actorId     String
+  type        StockMovementType
+  quantity    Int
+  beforeQty   Int
+  afterQty    Int
+  reference   String?
+  note        String?           @db.Text
+  product     Product           @relation(fields: [productId], references: [id])
+  actor       User              @relation("StockMovementActor", fields: [actorId], references: [id])
+  createdAt   DateTime          @default(now())
+  @@index([productId, createdAt])
+  @@index([actorId, createdAt])
+}
+
+model CashSession {
+  id             String   @id @default(cuid())
+  userId         String
+  openingBalance Int
+  closingBalance Int?
+  expectedAmount Int?
+  difference     Int?
+  openedAt       DateTime @default(now())
+  closedAt       DateTime?
+  user           User     @relation("CashSessionUser", fields: [userId], references: [id])
+  sales          Sale[]
+  @@index([userId, closedAt])
 }
