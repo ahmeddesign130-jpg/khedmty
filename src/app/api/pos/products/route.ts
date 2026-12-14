@@ -29,7 +29,8 @@ export async function GET(request: NextRequest) {
     take: 150,
   });
   const settings = await prisma.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true } });
-  return NextResponse.json({ products, settings: { taxRate: settings?.taxRate || 0 } }, { headers: { "Cache-Control": "private, no-store" } });
+  const safeProducts = user.role === "CASHIER" ? products.map(({ costPrice, ...product }) => product) : products;
+  return NextResponse.json({ products: safeProducts, settings: { taxRate: settings?.taxRate || 0 } }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: NextRequest) {
