@@ -37,8 +37,8 @@ const structuredData = {
 };
 
 export const metadata: Metadata = {
-  title: "خِدمتي | منصة الوساطة",
-  description: "منصة خِدمتي لتنظيم طلبات الوساطة والتحويلات ومتابعة مراحلها وعمولاتها.",
+  title: "خِدمتي POS | نظام نقاط البيع",
+  description: "نظام نقاط بيع لإدارة الكاشير والفواتير والمنتجات والمخزون والمشتريات وتقارير المتجر.",
   applicationName: "Khedmty",
   metadataBase: new URL("https://khedmty-swart.vercel.app"),
   icons: {
@@ -46,8 +46,8 @@ export const metadata: Metadata = {
     apple: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],
   },
   openGraph: {
-    title: "خِدمتي | وسيطك المالي بخطوات أوضح",
-    description: "تجربة منظمة لطلبات الوساطة المالية مع مراجعة وخصوصية أوضح.",
+    title: "خِدمتي POS | إدارة متجرك بسهولة",
+    description: "كاشير ومخزون وفواتير ومشتريات وتقارير في نظام نقاط بيع واحد.",
     siteName: "خِدمتي",
     locale: "ar_EG",
     type: "website",
@@ -62,8 +62,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "خِدمتي | منصة الوساطة",
-    description: "منصة لتنظيم طلبات الوساطة والتحويلات.",
+    title: "خِدمتي POS | نظام نقاط البيع",
+    description: "إدارة المتاجر ونقاط البيع والمخزون.",
     images: [logoUrl],
   },
   verification: {
