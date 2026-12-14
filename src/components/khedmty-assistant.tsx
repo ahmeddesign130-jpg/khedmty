@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 type Message = { role: "user" | "assistant"; content: string };
 type Conversation = { id: string; title: string; messages: Message[]; updatedAt: number };
 const STORAGE_KEY = "khedmty-assistant-conversations-v1";
-const welcome: Message = { role: "assistant", content: "أهلًا بيك في خِدمتي POS 👋 اسألني عن الكاشير أو المخزون أو الفواتير أو إدارة المتجر." };
+const welcome: Message = { role: "assistant", content: "أهلًا بيك في خِدمتي POS 👋 اسألني عن الكاشير أو المخزون أو الفواتير أو المصروفات أو إدارة المتجر." };
 function makeConversation(): Conversation {
   return { id: crypto.randomUUID(), title: "محادثة جديدة", messages: [welcome], updatedAt: Date.now() };
 }
