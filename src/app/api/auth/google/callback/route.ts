@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createSession, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
+import { createSession, ensurePrimaryAdmin, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 export const dynamic = "force-dynamic";
@@ -78,12 +78,13 @@ export async function GET(req: NextRequest) {
       select: { id: true, email: true, role: true, status: true, emailVerifiedAt: true },
     });
     if (!account) return fail(req, "google_account_required");
-    if (account.status === "SUSPENDED") return fail(req, "google_disabled");
-    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(account.role)) return fail(req, "pos_access");
+    const authorizedAccount = await ensurePrimaryAdmin(account);
+    if (authorizedAccount.status === "SUSPENDED") return fail(req, "google_disabled");
+    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(authorizedAccount.role)) return fail(req, "pos_access");
 
     const verifiedAccount = !account.emailVerifiedAt
       ? await prisma.user.update({ where: { id: account.id }, data: { emailVerifiedAt: new Date() }, select: { id: true, role: true, status: true } })
-      : account;
+      : authorizedAccount;
     const destination = verifiedAccount.role === "CASHIER" ? "/pos/sales" : "/pos";
     const sessionToken = await createSession({ id: verifiedAccount.id, role: verifiedAccount.role, status: verifiedAccount.status });
     const response = NextResponse.redirect(new URL(destination, req.url));
