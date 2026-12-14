@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (user.role === "CASHIER") return redirect303(req, "/pos/sales");
     if (user.role === "PROVIDER" && user.status === "PENDING") return redirect303(req, "/register/provider-details");
     if (user.role === "PROVIDER") return redirect303(req, "/provider");
-    return redirect303(req, "/services");
+    return redirect303(req, "/login?error=pos_access");
   } catch (error) {
     console.error("Login error:", error);
     return redirect303(req, "/login?error=server");
