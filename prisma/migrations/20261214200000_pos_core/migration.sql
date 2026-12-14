@@ -184,3 +184,20 @@ CREATE INDEX "StockMovement_productId_createdAt_idx" ON "StockMovement"("product
 CREATE INDEX "StockMovement_actorId_createdAt_idx" ON "StockMovement"("actorId", "createdAt");
 ALTER TABLE "StockMovement" ADD CONSTRAINT "StockMovement_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "StockMovement" ADD CONSTRAINT "StockMovement_actorId_fkey" FOREIGN KEY ("actorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+CREATE TABLE "Expense" (
+  "id" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "category" TEXT NOT NULL DEFAULT 'عام',
+  "amount" INTEGER NOT NULL,
+  "paymentMethod" TEXT NOT NULL DEFAULT 'CASH',
+  "notes" TEXT,
+  "createdById" TEXT NOT NULL,
+  "cashSessionId" TEXT,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "Expense_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "Expense_createdAt_idx" ON "Expense"("createdAt");
+CREATE INDEX "Expense_cashSessionId_createdAt_idx" ON "Expense"("cashSessionId","createdAt");
+ALTER TABLE "Expense" ADD CONSTRAINT "Expense_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Expense" ADD CONSTRAINT "Expense_cashSessionId_fkey" FOREIGN KEY ("cashSessionId") REFERENCES "CashSession"("id") ON DELETE SET NULL ON UPDATE CASCADE;
