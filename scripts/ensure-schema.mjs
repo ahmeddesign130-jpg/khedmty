@@ -6,9 +6,36 @@ const prisma = new PrismaClient();
 async function ensurePosSchema() {
   await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'STORE_MANAGER\'');
   await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'CASHIER\'');
-  await prisma.$executeRawUnsafe(`DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SaleStatus') THEN CREATE TYPE "SaleStatus" AS ENUM ('COMPLETED','VOIDED','REFUNDED'); END IF; END $`);
-  await prisma.$executeRawUnsafe(`DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PurchaseStatus') THEN CREATE TYPE "PurchaseStatus" AS ENUM ('DRAFT','RECEIVED','CANCELLED'); END IF; END $`);
-  await prisma.$executeRawUnsafe(`DO $ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'StockMovementType') THEN CREATE TYPE "StockMovementType" AS ENUM ('PURCHASE','SALE','ADJUSTMENT_IN','ADJUSTMENT_OUT','RETURN_IN','RETURN_OUT'); END IF; END $`);
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SaleStatus') THEN CREATE TYPE "SaleStatus" AS ENUM ('COMPLETED','VOIDED','REFUNDED'); END IF; END $posimport { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+
+async function ensurePosSchema() {
+  await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'STORE_MANAGER\'');
+  await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'CASHIER\'');
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SaleStatus') THEN CREATE TYPE "SaleStatus" AS ENUM ('COMPLETED','VOIDED','REFUNDED'); );
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PurchaseStatus') THEN CREATE TYPE "PurchaseStatus" AS ENUM ('DRAFT','RECEIVED','CANCELLED'); END IF; END $posimport { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+
+async function ensurePosSchema() {
+  await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'STORE_MANAGER\'');
+  await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'CASHIER\'');
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SaleStatus') THEN CREATE TYPE "SaleStatus" AS ENUM ('COMPLETED','VOIDED','REFUNDED'); END IF; END $`);
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PurchaseStatus') THEN CREATE TYPE "PurchaseStatus" AS ENUM ('DRAFT','RECEIVED','CANCELLED'); );
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'StockMovementType') THEN CREATE TYPE "StockMovementType" AS ENUM ('PURCHASE','SALE','ADJUSTMENT_IN','ADJUSTMENT_OUT','RETURN_IN','RETURN_OUT'); END IF; END $posimport { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+
+async function ensurePosSchema() {
+  await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'STORE_MANAGER\'');
+  await prisma.$executeRawUnsafe('ALTER TYPE "UserRole" ADD VALUE IF NOT EXISTS \'CASHIER\'');
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SaleStatus') THEN CREATE TYPE "SaleStatus" AS ENUM ('COMPLETED','VOIDED','REFUNDED'); END IF; END $`);
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'PurchaseStatus') THEN CREATE TYPE "PurchaseStatus" AS ENUM ('DRAFT','RECEIVED','CANCELLED'); END IF; END $`);
+  await prisma.$executeRawUnsafe(`DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'StockMovementType') THEN CREATE TYPE "StockMovementType" AS ENUM ('PURCHASE','SALE','ADJUSTMENT_IN','ADJUSTMENT_OUT','RETURN_IN','RETURN_OUT'); );
 
   await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "StoreSettings" ("id" TEXT NOT NULL DEFAULT 'main',"storeName" TEXT NOT NULL DEFAULT 'متجري',"phone" TEXT,"address" TEXT,"currency" TEXT NOT NULL DEFAULT 'EGP',"taxRate" INTEGER NOT NULL DEFAULT 0,"receiptNote" TEXT,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "StoreSettings_pkey" PRIMARY KEY ("id"))`);
   await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS "Category" ("id" TEXT NOT NULL,"name" TEXT NOT NULL,"color" TEXT NOT NULL DEFAULT '#f47721',"isActive" BOOLEAN NOT NULL DEFAULT true,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Category_pkey" PRIMARY KEY ("id"))`);
@@ -58,8 +85,7 @@ async function main() {
 
   // Legacy production databases can retain a required Order.publicCode column
   // even though the current Prisma Order model no longer writes that field.
-  // Normalize it before either production schema path so every build mode can
-  // create mediation orders without changing or deleting existing values.
+  // Normalize legacy schema constraints before production builds without changing or deleting existing values.
   await prisma.$executeRawUnsafe(`
     DO $order_legacy_public_code$
     BEGIN
