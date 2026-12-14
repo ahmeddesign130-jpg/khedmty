@@ -1,2 +1,1 @@
-import { redirect } from "next/navigation";
-export default function LegacyAdminServicesRedirect() { redirect("/admin/orders"); }
+import {redirect} from "next/navigation";export default function LegacyAdminServicesRedirect(){redirect("/pos/products");}
