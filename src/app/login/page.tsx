@@ -4,6 +4,8 @@ import { PasskeyLoginButton } from "@/components/passkey-login-button";
 
 const errors: Record<string, string> = {
   missing: "اكتب البريد الإلكتروني وكلمة المرور.",
+  staff_only: "إنشاء حسابات الموظفين يتم من داخل لوحة المتجر بواسطة الإدارة.",
+  pos_access: "هذا الحساب ليس لديه صلاحية دخول نظام نقاط البيع. تواصل مع مدير المتجر.",
   invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   suspended: "هذا الحساب موقوف. تواصل مع إدارة خِدمتي.",
   server: "حصل خطأ أثناء تسجيل الدخول. حاول مرة أخرى بعد قليل.",
@@ -25,7 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main dir="rtl" className="auth-v7-page flex min-h-screen items-center justify-center px-5 py-10">
       <section className="auth-v7-card auth-readable glass-surface w-full max-w-md rounded-[30px] p-7 md:p-10">
         <h1 className="mt-3 text-center text-3xl font-black text-white">تسجيل الدخول</h1>
-        <p className="mt-3 text-center text-base leading-8 text-slate-300">كمّل من حيث توقفت: تابع طلباتك ومدفوعاتك وخدماتك من حسابك.</p>
+        <p className="mt-3 text-center text-base leading-8 text-slate-300">سجّل الدخول لإدارة المبيعات والمخزون والفواتير من نظام نقاط البيع.</p>
         {params.verified === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم تأكيد بريدك الإلكتروني بنجاح. سجّل الدخول الآن.</p>}
         {params.registered === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم إنشاء حسابك بنجاح. سجّل الدخول الآن.</p>}
         {params.reset === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم تغيير كلمة المرور بنجاح. سجّل الدخول بكلمة المرور الجديدة.</p>}
@@ -42,7 +44,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div><label htmlFor="password" className="mb-2 block text-sm font-bold text-slate-700">كلمة المرور</label><PasswordInput id="password" name="password" autoComplete="current-password" placeholder="أدخل كلمة المرور" className="w-full px-4 py-3.5"/><Link href="/forgot-password" prefetch={false} className="mt-2 inline-block text-sm font-semibold text-orange-600">نسيت كلمة المرور؟</Link></div>
           <button type="submit" className="w-full rounded-xl bg-orange-500 px-5 py-4 text-lg font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600">دخول</button>
         </form>
-        <p className="mt-7 text-center text-base text-slate-600">ليس لديك حساب؟ <Link href="/register" className="font-black text-orange-600">إنشاء حساب</Link></p>
+        <p className="mt-7 text-center text-base text-slate-600">تحتاج حساب موظف؟ تواصل مع مدير المتجر لإنشاء حسابك</p>
         <Link href="/" className="mt-5 block text-center text-base font-bold text-slate-600">العودة للرئيسية</Link>
       </section>
     </main>
