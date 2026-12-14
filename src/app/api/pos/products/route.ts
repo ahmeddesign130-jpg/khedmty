@@ -23,14 +23,17 @@ export async function GET(request: NextRequest) {
   if (!user) return NextResponse.json({ message: "يجب تسجيل الدخول." }, { status: 401 });
   if (!allowed.includes(user.role)) return NextResponse.json({ message: "غير مصرح." }, { status: 403 });
   const q = (request.nextUrl.searchParams.get("q") || "").trim().slice(0, 100);
+  const productSelect = { id: true, sku: true, barcode: true, name: true, unit: true, costPrice: true, salePrice: true, stockQuantity: true, minStock: true, category: { select: { name: true } } } as const;
+  const exactBarcodeProduct = q ? await prisma.product.findFirst({ where: { barcode: q, isActive: true }, select: productSelect }) : null;
   const products = await prisma.product.findMany({
     where: { isActive: true, ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { sku: { contains: q, mode: "insensitive" as const } }, { barcode: { contains: q } }] } : {}) },
-    select: { id: true, sku: true, barcode: true, name: true, unit: true, costPrice: true, salePrice: true, stockQuantity: true, minStock: true, category: { select: { name: true } } },
+    select: productSelect,
     orderBy: { name: "asc" },
     take: 150,
   });
+  const orderedProducts = exactBarcodeProduct ? [exactBarcodeProduct, ...products.filter((product) => product.id !== exactBarcodeProduct.id)] : products;
   const settings = await prisma.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true, storeName: true, phone: true, address: true, receiptNote: true } });
-  const safeProducts = user.role === "CASHIER" ? products.map((product) => ({ id: product.id, sku: product.sku, barcode: product.barcode, name: product.name, unit: product.unit, salePrice: product.salePrice, stockQuantity: product.stockQuantity, minStock: product.minStock, category: product.category })) : products;
+  const safeProducts = user.role === "CASHIER" ? orderedProducts.map((product) => ({ id: product.id, sku: product.sku, barcode: product.barcode, name: product.name, unit: product.unit, salePrice: product.salePrice, stockQuantity: product.stockQuantity, minStock: product.minStock, category: product.category })) : orderedProducts;
   return NextResponse.json({ products: safeProducts, settings: { taxRate: settings?.taxRate || 0, storeName: settings?.storeName || "خِدمتي POS", phone: settings?.phone || "", address: settings?.address || "", receiptNote: settings?.receiptNote || "" } }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
