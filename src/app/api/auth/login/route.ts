@@ -34,7 +34,8 @@ export async function POST(req: NextRequest) {
       if (activated.count === 1) user.status = "ACTIVE";
     }
     await createSession({ id: user.id, role: user.role, status: user.status });
-    if (user.role === "SUPER_ADMIN") return redirect303(req, "/admin");
+    if (user.role === "SUPER_ADMIN" || user.role === "STORE_MANAGER") return redirect303(req, "/pos");
+    if (user.role === "CASHIER") return redirect303(req, "/pos/sales");
     if (user.role === "PROVIDER" && user.status === "PENDING") return redirect303(req, "/register/provider-details");
     if (user.role === "PROVIDER") return redirect303(req, "/provider");
     return redirect303(req, "/services");
