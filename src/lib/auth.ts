@@ -8,7 +8,7 @@ const PRIMARY_ADMIN_EMAIL = (process.env.PRIMARY_ADMIN_EMAIL || "ahmeddesign130@
 
 type SessionUser = {
   id: string;
-  role: "CUSTOMER" | "PROVIDER" | "SUPER_ADMIN";
+  role: "CUSTOMER" | "PROVIDER" | "STORE_MANAGER" | "CASHIER" | "SUPER_ADMIN";
   status: "ACTIVE" | "PENDING" | "SUSPENDED";
   displayName?: string;
 };
