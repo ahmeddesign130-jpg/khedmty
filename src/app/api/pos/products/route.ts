@@ -29,9 +29,9 @@ export async function GET(request: NextRequest) {
     orderBy: { name: "asc" },
     take: 150,
   });
-  const settings = await prisma.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true } });
+  const settings = await prisma.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true, storeName: true, phone: true, address: true, receiptNote: true } });
   const safeProducts = user.role === "CASHIER" ? products.map(({ costPrice, ...product }) => product) : products;
-  return NextResponse.json({ products: safeProducts, settings: { taxRate: settings?.taxRate || 0 } }, { headers: { "Cache-Control": "private, no-store" } });
+  return NextResponse.json({ products: safeProducts, settings: { taxRate: settings?.taxRate || 0, storeName: settings?.storeName || "خِدمتي POS", phone: settings?.phone || "", address: settings?.address || "", receiptNote: settings?.receiptNote || "" } }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function POST(request: NextRequest) {
