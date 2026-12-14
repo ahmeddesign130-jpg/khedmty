@@ -1,12 +1,8 @@
 import type { MetadataRoute } from "next";
-
 const siteUrl = "https://khedmty-swart.vercel.app";
-
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: [
-      { userAgent: "*", allow: ["/", "/services"], disallow: ["/admin", "/api", "/account", "/provider", "/customer", "/pending", "/orders", "/checkout"] },
-    ],
+    rules: [{ userAgent: "*", allow: ["/"], disallow: ["/admin", "/api", "/pos", "/assistant", "/settings", "/login", "/register", "/account", "/provider", "/customer", "/pending", "/orders", "/checkout", "/services", "/search"] }],
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   };
