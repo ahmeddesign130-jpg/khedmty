@@ -94,6 +94,7 @@ model User {
   cashSessions     CashSession[] @relation("CashSessionUser")
   createdPurchases Purchase[] @relation("PurchaseCreator")
   stockMovements   StockMovement[] @relation("StockMovementActor")
+  expenses         Expense[] @relation("ExpenseCreator")
 }
 
 model EmailOtp {
@@ -440,5 +441,23 @@ model CashSession {
   closedAt       DateTime?
   user           User     @relation("CashSessionUser", fields: [userId], references: [id])
   sales          Sale[]
+  expenses       Expense[]
   @@index([userId, closedAt])
+}
+
+
+model Expense {
+  id            String      @id @default(cuid())
+  title         String
+  category      String      @default("عام")
+  amount        Int
+  paymentMethod String      @default("CASH")
+  notes         String?     @db.Text
+  createdById   String
+  createdBy     User        @relation("ExpenseCreator", fields: [createdById], references: [id])
+  cashSessionId String?
+  cashSession   CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+  createdAt     DateTime    @default(now())
+  @@index([createdAt])
+  @@index([cashSessionId, createdAt])
 }
