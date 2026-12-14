@@ -32,6 +32,7 @@ async function main() {
     "CREATE INDEX IF NOT EXISTS \"Product_stockQuantity_idx\" ON \"Product\"(\"stockQuantity\")",
     "CREATE INDEX IF NOT EXISTS \"Supplier_name_idx\" ON \"Supplier\"(\"name\")",
     "CREATE INDEX IF NOT EXISTS \"CashSession_userId_closedAt_idx\" ON \"CashSession\"(\"userId\",\"closedAt\")",
+    "CREATE UNIQUE INDEX IF NOT EXISTS \"CashSession_one_open_per_user_key\" ON \"CashSession\"(\"userId\") WHERE \"closedAt\" IS NULL",
     "CREATE UNIQUE INDEX IF NOT EXISTS \"Sale_invoiceNo_key\" ON \"Sale\"(\"invoiceNo\")",
     "CREATE INDEX IF NOT EXISTS \"Sale_createdAt_idx\" ON \"Sale\"(\"createdAt\")",
     "CREATE INDEX IF NOT EXISTS \"Sale_status_createdAt_idx\" ON \"Sale\"(\"status\",\"createdAt\")",
