@@ -17,8 +17,8 @@ const structuredData = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: "خِدمتي",
-      alternateName: "Khedmty",
+      name: "خِدمتي POS",
+      alternateName: "Khedmty POS",
       url: "https://khedmty-swart.vercel.app/",
     },
     {
@@ -39,7 +39,7 @@ const structuredData = {
 export const metadata: Metadata = {
   title: "خِدمتي POS | نظام نقاط البيع",
   description: "نظام نقاط بيع لإدارة الكاشير والفواتير والمنتجات والمخزون والمشتريات وتقارير المتجر.",
-  applicationName: "Khedmty",
+  applicationName: "Khedmty POS",
   metadataBase: new URL("https://khedmty-swart.vercel.app"),
   icons: {
     icon: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "خِدمتي POS | إدارة متجرك بسهولة",
     description: "كاشير ومخزون وفواتير ومشتريات وتقارير في نظام نقاط بيع واحد.",
-    siteName: "خِدمتي",
+    siteName: "خِدمتي POS",
     locale: "ar_EG",
     type: "website",
     images: [
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
         url: logoUrl,
         width: 1200,
         height: 630,
-        alt: "شعار خِدمتي",
+        alt: "شعار خِدمتي POS",
       },
     ],
   },
