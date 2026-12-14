@@ -15,6 +15,7 @@ const productSchema = z.object({
   salePrice: z.coerce.number().int().min(1).max(100000000),
   stockQuantity: z.coerce.number().int().min(0).max(10000000),
   minStock: z.coerce.number().int().min(0).max(10000000).default(0),
+  categoryId: z.string().optional(),
 });
 
 export async function GET(request: NextRequest) {
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
     const product = await prisma.$transaction(async (tx) => {
       const created = await tx.product.create({ data: {
         sku: data.sku, barcode: data.barcode || null, name: data.name, description: data.description || null,
-        unit: data.unit, costPrice: data.costPrice, salePrice: data.salePrice, stockQuantity: data.stockQuantity, minStock: data.minStock,
+        unit: data.unit, costPrice: data.costPrice, salePrice: data.salePrice, stockQuantity: data.stockQuantity, minStock: data.minStock, categoryId: data.categoryId || null,
       } });
       if (data.stockQuantity > 0) await tx.stockMovement.create({ data: { productId: created.id, actorId: user.id, type: "ADJUSTMENT_IN", quantity: data.stockQuantity, beforeQty: 0, afterQty: data.stockQuantity, note: "رصيد افتتاحي عند إنشاء المنتج" } });
       return created;
