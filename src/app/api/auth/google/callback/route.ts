@@ -79,20 +79,12 @@ export async function GET(req: NextRequest) {
     });
     if (!account) return fail(req, "google_account_required");
     if (account.status === "SUSPENDED") return fail(req, "google_disabled");
+    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(account.role)) return fail(req, "pos_access");
 
-    const verifiedAccount = !account.emailVerifiedAt || (account.role === "CUSTOMER" && account.status !== "ACTIVE")
-      ? await prisma.user.update({
-          where: { id: account.id },
-          data: {
-            emailVerifiedAt: account.emailVerifiedAt ?? new Date(),
-            status: account.role === "CUSTOMER" ? "ACTIVE" : account.status,
-          },
-          select: { id: true, role: true, status: true },
-        })
+    const verifiedAccount = !account.emailVerifiedAt
+      ? await prisma.user.update({ where: { id: account.id }, data: { emailVerifiedAt: new Date() }, select: { id: true, role: true, status: true } })
       : account;
-    const destination = verifiedAccount.role === "SUPER_ADMIN" ? "/admin"
-      : verifiedAccount.role === "PROVIDER" && verifiedAccount.status === "PENDING" ? "/register/provider-details"
-      : verifiedAccount.role === "PROVIDER" ? "/provider" : "/services";
+    const destination = verifiedAccount.role === "CASHIER" ? "/pos/sales" : "/pos";
     const sessionToken = await createSession({ id: verifiedAccount.id, role: verifiedAccount.role, status: verifiedAccount.status });
     const response = NextResponse.redirect(new URL(destination, req.url));
     response.cookies.set(SESSION_COOKIE_NAME, sessionToken, SESSION_COOKIE_OPTIONS);
