@@ -6,7 +6,8 @@ type CartLine = { product:Product; quantity:number };
 const money=(value:number)=>new Intl.NumberFormat("ar-EG",{style:"currency",currency:"EGP",maximumFractionDigits:0}).format(value);
 
 export function PosTerminal({hasOpenSession}:{hasOpenSession:boolean}){
- const [products,setProducts]=useState<Product[]>([]);\n const [taxRate,setTaxRate]=useState(0);
+ const [products,setProducts]=useState<Product[]>([]);
+ const [taxRate,setTaxRate]=useState(0);
  const [query,setQuery]=useState("");
  const [cart,setCart]=useState<CartLine[]>([]);
  const [discount,setDiscount]=useState("0");
@@ -21,7 +22,8 @@ export function PosTerminal({hasOpenSession}:{hasOpenSession:boolean}){
  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return products.filter(p=>!q||[p.name,p.sku,p.barcode||""].some(v=>v.toLowerCase().includes(q))).slice(0,30);},[products,query]);
  const subtotal=cart.reduce((sum,line)=>sum+line.product.salePrice*line.quantity,0);
  const discountValue=Math.max(0,Number(discount)||0);
- const tax=Math.round(Math.max(0,subtotal-discountValue)*taxRate/100);\n const total=Math.max(0,subtotal-discountValue)+tax;
+ const tax=Math.round(Math.max(0,subtotal-discountValue)*taxRate/100);
+ const total=Math.max(0,subtotal-discountValue)+tax;
  const paidValue=Math.max(0,Number(paid)||0);
  const change=Math.max(0,paidValue-total);
  function add(product:Product){if(product.stockQuantity<=0)return;setCart(current=>{const found=current.find(x=>x.product.id===product.id);if(found){if(found.quantity>=product.stockQuantity)return current;return current.map(x=>x.product.id===product.id?{...x,quantity:x.quantity+1}:x);}return [...current,{product,quantity:1}];});}
