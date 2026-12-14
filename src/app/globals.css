@@ -2638,3 +2638,11 @@ button[aria-disabled="true"][class*="bg-white"] {
   color: #475569 !important;
   border-color: #cbd5e1 !important;
 }
+
+
+@media print {
+  body * { visibility: hidden !important; }
+  .pos-print-receipt, .pos-print-receipt * { visibility: visible !important; }
+  .pos-print-receipt { position: absolute !important; inset: 0 auto auto 0 !important; width: 80mm !important; max-width: 80mm !important; margin: 0 !important; padding: 6mm !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+  .pos-print-actions { display: none !important; }
+}
