@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
       }
       return created;
     }, { isolationLevel: "Serializable" });
-    return NextResponse.json({ success: true, sale: { id: sale.id, invoiceNo: sale.invoiceNo, subtotal: sale.subtotal, discount: sale.discount, total: sale.total, paid: sale.paid, changeAmount: sale.changeAmount } }, { status: 201 });
+    return NextResponse.json({ success: true, sale: { id: sale.id, invoiceNo: sale.invoiceNo, subtotal: sale.subtotal, discount: sale.discount, tax: sale.tax, total: sale.total, paid: sale.paid, changeAmount: sale.changeAmount } }, { status: 201 });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     const messages: Record<string, string> = {
