@@ -47,7 +47,9 @@ export async function PATCH(
     }
 
     const newStatus = parsed.data.status as OrderStatus;
-    if (!canTransitionOrder(order.status as OrderStatus, newStatus, user.role)) {
+    // The ownership check above narrows this actor to the order's customer or provider.
+    const actorRole = order.customerId === user.id ? "CUSTOMER" : "PROVIDER";
+    if (!canTransitionOrder(order.status as OrderStatus, newStatus, actorRole)) {
       return NextResponse.json({ message: "لا يمكنك تغيير الطلب إلى هذه الحالة." }, { status: 403 });
     }
 
