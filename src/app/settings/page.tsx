@@ -83,13 +83,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   });
   if (!user) redirect("/login");
 
-  const roleLabel = user.role === "SUPER_ADMIN" ? "مدير المنصة" : user.role === "PROVIDER" ? "مقدم خدمة" : "عميل";
+  const roleLabel = user.role === "SUPER_ADMIN" ? "مدير النظام" : user.role === "STORE_MANAGER" ? "مدير متجر" : user.role === "CASHIER" ? "كاشير" : user.role === "PROVIDER" ? "مقدم خدمة" : "عميل";
 
   return <main dir="rtl" className="khedmty-settings-page min-h-screen bg-[#f7f8fa]">
     <header className="bg-white shadow-sm">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
         <Link href="/" className="text-2xl font-black text-orange-500">خِدمتي</Link>
-        <Link href={user.role === "SUPER_ADMIN" ? "/admin" : user.role === "PROVIDER" ? "/provider" : "/account"} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-bold text-[#14213d]"><UiIcon name="arrow-left" size={18}/> العودة للوحة التحكم</Link>
+        <Link href={["SUPER_ADMIN","STORE_MANAGER"].includes(user.role) ? "/pos" : user.role === "CASHIER" ? "/pos/sales" : "/login"} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-bold text-[#14213d]"><UiIcon name="arrow-left" size={18}/> العودة للوحة التحكم</Link>
       </div>
     </header>
     <section className="mx-auto max-w-4xl px-5 py-10">
