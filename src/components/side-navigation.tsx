@@ -9,17 +9,10 @@ type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
   CUSTOMER: [
-    { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
-    { href: "/notifications", label: "الإشعارات", icon: "bell" },
-    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
-    { href: "/settings", label: "الإعدادات", icon: "settings" },
+    { href: "/pos", label: "لوحة المتجر", icon: "grid" },
   ],
   PROVIDER: [
-    { href: "/provider", label: "الرئيسية", icon: "grid" },
-    { href: "/provider/orders", label: "طلبات الوساطة", icon: "clipboard-list" },
-    { href: "/notifications", label: "الإشعارات", icon: "bell" },
-    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
-    { href: "/settings", label: "الإعدادات", icon: "settings" },
+    { href: "/pos", label: "لوحة المتجر", icon: "grid" },
   ],
   STORE_MANAGER: [
     { href: "/pos", label: "لوحة المتجر", icon: "grid" },
@@ -27,6 +20,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/pos/products", label: "المنتجات والمخزون", icon: "briefcase" },
     { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
     { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
+    { href: "/pos/staff", label: "الموظفون", icon: "users" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
   CASHIER: [
@@ -40,6 +34,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/pos/products", label: "المنتجات والمخزون", icon: "briefcase" },
     { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
     { href: "/pos/suppliers", label: "الموردون", icon: "users" },
+    { href: "/pos/staff", label: "الموظفون", icon: "user-cog" },
     { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
     { href: "/admin", label: "إدارة النظام", icon: "shield" },
     { href: "/admin/providers", label: "الوسطاء", icon: "users" },
@@ -114,8 +109,6 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
   const links = role ? items[role] : [
     { href: "/", label: "الرئيسية", icon: "grid" as const },
     { href: "/login", label: "تسجيل الدخول", icon: "users" as const },
-    { href: "/register", label: "إنشاء حساب", icon: "badge-check" as const },
-    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" as const },
   ];
   const englishLabels: Record<string, string> = {
     "طلباتي": "My orders",
