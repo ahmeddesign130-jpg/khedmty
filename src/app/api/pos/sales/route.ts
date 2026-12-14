@@ -20,6 +20,8 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ message: "بيانات الفاتورة غير صحيحة." }, { status: 400 });
   try {
     const sale = await prisma.$transaction(async (tx) => {
+      const activeSession = await tx.cashSession.findFirst({ where: { userId: user.id, closedAt: null }, select: { id: true } });
+      if (!activeSession) throw new Error("CASH_SESSION_REQUIRED");
       const ids = [...new Set(parsed.data.items.map((item) => item.productId))];
       const products = await tx.product.findMany({ where: { id: { in: ids }, isActive: true } });
       if (products.length !== ids.length) throw new Error("PRODUCT_UNAVAILABLE");
@@ -31,16 +33,18 @@ export async function POST(request: NextRequest) {
       });
       const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
       if (parsed.data.discount > subtotal) throw new Error("INVALID_DISCOUNT");
-      const total = subtotal - parsed.data.discount;
+      const settings = await tx.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true } });
+      const tax = Math.round((subtotal - parsed.data.discount) * (settings?.taxRate || 0) / 100);
+      const total = subtotal - parsed.data.discount + tax;
       if (parsed.data.paid < total) throw new Error("INSUFFICIENT_PAYMENT");
       const invoiceNo = `POS-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`;
-      const cashSession = await tx.cashSession.findFirst({ where: { userId: user.id, closedAt: null }, orderBy: { openedAt: "desc" }, select: { id: true } });
+      const cashSession = activeSession;
       const created = await tx.sale.create({ data: {
         invoiceNo, customerName: parsed.data.customerName || null, customerPhone: parsed.data.customerPhone || null,
-        subtotal, discount: parsed.data.discount, tax: 0, total, paid: parsed.data.paid, changeAmount: parsed.data.paid - total,
+        subtotal, discount: parsed.data.discount, tax, total, paid: parsed.data.paid, changeAmount: parsed.data.paid - total,
         createdById: user.id, cashSessionId: cashSession?.id || null,
         items: { create: lines.map(({ product, quantity, lineTotal }) => ({ productId: product.id, productName: product.name, sku: product.sku, quantity, unitPrice: product.salePrice, unitCost: product.costPrice, lineTotal })) },
-        payments: { create: { method: parsed.data.method, amount: parsed.data.paid } },
+        payments: { create: { method: parsed.data.method, amount: total } },
       } });
       for (const { product, quantity } of lines) {
         const update = await tx.product.updateMany({ where: { id: product.id, stockQuantity: { gte: quantity } }, data: { stockQuantity: { decrement: quantity } } });
@@ -53,6 +57,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     const messages: Record<string, string> = {
+      CASH_SESSION_REQUIRED: "افتح وردية الكاشير أولًا قبل تسجيل البيع.",
       PRODUCT_UNAVAILABLE: "أحد المنتجات لم يعد متاحًا.",
       INSUFFICIENT_STOCK: "الكمية المتاحة في المخزون لا تكفي.",
       INVALID_DISCOUNT: "الخصم أكبر من قيمة الفاتورة.",
