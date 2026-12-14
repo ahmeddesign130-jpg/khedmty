@@ -78,6 +78,7 @@ CREATE TABLE "CashSession" (
   CONSTRAINT "CashSession_pkey" PRIMARY KEY ("id")
 );
 CREATE INDEX "CashSession_userId_closedAt_idx" ON "CashSession"("userId", "closedAt");
+CREATE UNIQUE INDEX "CashSession_one_open_per_user_key" ON "CashSession"("userId") WHERE "closedAt" IS NULL;
 ALTER TABLE "CashSession" ADD CONSTRAINT "CashSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 CREATE TABLE "Sale" (
