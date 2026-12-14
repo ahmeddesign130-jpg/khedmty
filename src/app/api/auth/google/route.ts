@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return NextResponse.redirect(new URL("/login?error=google_not_configured", req.url));
 
-  // Google sign-in is available to customers/providers only, never to the primary admin.
+  // Google sign-in is restricted by the callback to existing POS employee accounts.
   const state = randomBytes(32).toString("hex");
   const verifier = randomBytes(48).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
