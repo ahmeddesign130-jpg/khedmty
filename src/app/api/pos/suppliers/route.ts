@@ -1,0 +1,7 @@
+import { NextRequest,NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+export const dynamic="force-dynamic";
+export async function GET(){const user=await getCurrentUser();if(!user)return NextResponse.json({message:"يجب تسجيل الدخول."},{status:401});if(!["SUPER_ADMIN","STORE_MANAGER"].includes(user.role))return NextResponse.json({message:"غير مصرح."},{status:403});const suppliers=await prisma.supplier.findMany({orderBy:{name:"asc"}});return NextResponse.json({suppliers});}
+export async function POST(request:NextRequest){const user=await getCurrentUser();if(!user)return NextResponse.json({message:"يجب تسجيل الدخول."},{status:401});if(!["SUPER_ADMIN","STORE_MANAGER"].includes(user.role))return NextResponse.json({message:"غير مصرح."},{status:403});const schema=z.object({name:z.string().trim().min(2).max(120),phone:z.string().trim().max(30).optional(),email:z.string().trim().email().optional().or(z.literal("")),address:z.string().trim().max(500).optional(),notes:z.string().trim().max(1000).optional()});const parsed=schema.safeParse(await request.json().catch(()=>null));if(!parsed.success)return NextResponse.json({message:"اكتب اسم المورد بشكل صحيح."},{status:400});const supplier=await prisma.supplier.create({data:{...parsed.data,email:parsed.data.email||null,phone:parsed.data.phone||null,address:parsed.data.address||null,notes:parsed.data.notes||null}});return NextResponse.json({supplier},{status:201});}
