@@ -7,7 +7,8 @@ const money=(value:number)=>new Intl.NumberFormat("ar-EG",{style:"currency",curr
 
 export function PosTerminal({hasOpenSession}:{hasOpenSession:boolean}){
  const [products,setProducts]=useState<Product[]>([]);
- const [taxRate,setTaxRate]=useState(0);\n const [storeInfo,setStoreInfo]=useState({storeName:"خِدمتي POS",phone:"",address:"",receiptNote:""});
+ const [taxRate,setTaxRate]=useState(0);
+ const [storeInfo,setStoreInfo]=useState({storeName:"خِدمتي POS",phone:"",address:"",receiptNote:""});
  const [query,setQuery]=useState("");
  const [cart,setCart]=useState<CartLine[]>([]);
  const [discount,setDiscount]=useState("0");
