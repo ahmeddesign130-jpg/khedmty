@@ -16,7 +16,8 @@ const sections = [
 export default async function AdminPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (user.role !== "SUPER_ADMIN") redirect("/account");
+  if (user.role !== "SUPER_ADMIN") redirect("/pos");
+  redirect("/pos");
 
   return (
     <main dir="rtl" className="min-h-screen bg-[#f3f5f9] text-[#14213d]">
