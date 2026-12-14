@@ -40,6 +40,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/pos/categories", label: "أقسام المنتجات", icon: "grid" },
     { href: "/pos/inventory", label: "حركة المخزون", icon: "clipboard-list" },
     { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
+    { href: "/pos/expenses", label: "المصروفات", icon: "wallet" },
     { href: "/pos/suppliers", label: "الموردون", icon: "users" },
     { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
     { href: "/pos/staff", label: "الموظفون", icon: "user-cog" },
