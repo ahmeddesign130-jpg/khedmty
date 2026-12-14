@@ -37,11 +37,12 @@ export async function POST(request: NextRequest) {
       const tax = Math.round((subtotal - parsed.data.discount) * (settings?.taxRate || 0) / 100);
       const total = subtotal - parsed.data.discount + tax;
       if (parsed.data.paid < total) throw new Error("INSUFFICIENT_PAYMENT");
+      if (parsed.data.method !== "CASH" && parsed.data.paid !== total) throw new Error("NON_CASH_EXACT");
       const invoiceNo = `POS-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`;
       const cashSession = activeSession;
       const created = await tx.sale.create({ data: {
         invoiceNo, customerName: parsed.data.customerName || null, customerPhone: parsed.data.customerPhone || null,
-        subtotal, discount: parsed.data.discount, tax, total, paid: parsed.data.paid, changeAmount: parsed.data.paid - total,
+        subtotal, discount: parsed.data.discount, tax, total, paid: parsed.data.paid, changeAmount: parsed.data.method === "CASH" ? parsed.data.paid - total : 0,
         createdById: user.id, cashSessionId: cashSession?.id || null,
         items: { create: lines.map(({ product, quantity, lineTotal }) => ({ productId: product.id, productName: product.name, sku: product.sku, quantity, unitPrice: product.salePrice, unitCost: product.costPrice, lineTotal })) },
         payments: { create: { method: parsed.data.method, amount: total } },
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest) {
       INSUFFICIENT_STOCK: "الكمية المتاحة في المخزون لا تكفي.",
       INVALID_DISCOUNT: "الخصم أكبر من قيمة الفاتورة.",
       INSUFFICIENT_PAYMENT: "المبلغ المدفوع أقل من إجمالي الفاتورة.",
+      NON_CASH_EXACT: "في الدفع الإلكتروني أدخل قيمة الفاتورة بالضبط؛ لا يوجد باقي نقدي.",
     };
     if (messages[code]) return NextResponse.json({ message: messages[code] }, { status: 409 });
     console.error("POS_CREATE_SALE_ERROR", error);
