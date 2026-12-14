@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
     take: 150,
   });
   const settings = await prisma.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true, storeName: true, phone: true, address: true, receiptNote: true } });
-  const safeProducts = user.role === "CASHIER" ? products.map(({ costPrice, ...product }) => product) : products;
+  const safeProducts = user.role === "CASHIER" ? products.map((product) => ({ id: product.id, sku: product.sku, barcode: product.barcode, name: product.name, unit: product.unit, salePrice: product.salePrice, stockQuantity: product.stockQuantity, minStock: product.minStock, category: product.category })) : products;
   return NextResponse.json({ products: safeProducts, settings: { taxRate: settings?.taxRate || 0, storeName: settings?.storeName || "خِدمتي POS", phone: settings?.phone || "", address: settings?.address || "", receiptNote: settings?.receiptNote || "" } }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
