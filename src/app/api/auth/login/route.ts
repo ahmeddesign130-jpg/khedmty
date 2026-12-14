@@ -26,6 +26,7 @@ export async function POST(req: NextRequest) {
     }
 
     const user = await ensurePrimaryAdmin(account);
+    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(user.role)) return redirect303(req, "/login?error=pos_access");
     if (user.role === "CUSTOMER" && user.status === "PENDING" && account.emailVerifiedAt) {
       const activated = await prisma.user.updateMany({
         where: { id: user.id, role: "CUSTOMER", status: "PENDING", emailVerifiedAt: { not: null } },
