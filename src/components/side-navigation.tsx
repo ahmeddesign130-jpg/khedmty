@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { UiIcon } from "@/components/ui-icon";
 
-type Role = "CUSTOMER" | "PROVIDER" | "SUPER_ADMIN";
+type Role = "CUSTOMER" | "PROVIDER" | "STORE_MANAGER" | "CASHIER" | "SUPER_ADMIN";
 type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
@@ -21,8 +21,27 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
     { href: "/settings", label: "الإعدادات", icon: "settings" },
   ],
+  STORE_MANAGER: [
+    { href: "/pos", label: "لوحة المتجر", icon: "grid" },
+    { href: "/pos/sales", label: "الكاشير والبيع", icon: "wallet" },
+    { href: "/pos/products", label: "المنتجات والمخزون", icon: "briefcase" },
+    { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
+    { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
+    { href: "/settings", label: "الإعدادات", icon: "settings" },
+  ],
+  CASHIER: [
+    { href: "/pos/sales", label: "الكاشير والبيع", icon: "wallet" },
+    { href: "/pos/sales/history", label: "فواتير البيع", icon: "clipboard-list" },
+    { href: "/settings", label: "الإعدادات", icon: "settings" },
+  ],
   SUPER_ADMIN: [
-    { href: "/admin", label: "لوحة الإدارة", icon: "grid" },
+    { href: "/pos", label: "لوحة المتجر", icon: "grid" },
+    { href: "/pos/sales", label: "الكاشير والبيع", icon: "wallet" },
+    { href: "/pos/products", label: "المنتجات والمخزون", icon: "briefcase" },
+    { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
+    { href: "/pos/suppliers", label: "الموردون", icon: "users" },
+    { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
+    { href: "/admin", label: "إدارة النظام", icon: "shield" },
     { href: "/admin/providers", label: "الوسطاء", icon: "users" },
     { href: "/admin/users", label: "إدارة المستخدمين", icon: "user-cog" },
     { href: "/admin/orders", label: "مراجعة العمليات", icon: "badge-check" },
@@ -119,6 +138,14 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     "مركز الأمن السيبراني": "Security center",
     "طلبات الوساطة": "Transfer requests",
     "لوحة الإدارة": "Admin panel",
+    "لوحة المتجر": "Store dashboard",
+    "الكاشير والبيع": "POS checkout",
+    "المنتجات والمخزون": "Products & inventory",
+    "المشتريات": "Purchases",
+    "الموردون": "Suppliers",
+    "التقارير": "Reports",
+    "فواتير البيع": "Sales invoices",
+    "إدارة النظام": "System administration",
     "الرئيسية": "Home",
     "تسجيل الدخول": "Log in",
     "إنشاء حساب": "Create account",
