@@ -14,14 +14,14 @@ CREATE TABLE IF NOT EXISTS "Complaint" (
   "evidencePath" TEXT,
   "status" TEXT NOT NULL DEFAULT 'OPEN',
   "decidedById" TEXT,
-  "decidedAt" TIMESTAMPTZ,
+  "decidedAt" TIMESTAMP(3),
   "decisionNote" TEXT,
   "releasedFront" BOOLEAN NOT NULL DEFAULT false,
   "releasedBack" BOOLEAN NOT NULL DEFAULT false,
-  "releasedAt" TIMESTAMPTZ,
+  "releasedAt" TIMESTAMP(3),
   "releasedById" TEXT,
-  "merchantNotifiedAt" TIMESTAMPTZ,
-  "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  "merchantNotifiedAt" TIMESTAMP(3),
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT "Complaint_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "Complaint_storeId_fkey" FOREIGN KEY ("storeId") REFERENCES "Store"("id") ON DELETE CASCADE ON UPDATE CASCADE
 );

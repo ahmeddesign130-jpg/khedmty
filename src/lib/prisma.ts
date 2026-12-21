@@ -56,7 +56,7 @@ async function ensureCompatibilitySchema() {
           "attempts" INTEGER NOT NULL DEFAULT 0,
           "consumedAt" TIMESTAMPTZ,
           "lastSentAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
         )`
       );
       await basePrisma.$executeRawUnsafe(
@@ -72,7 +72,7 @@ async function ensureCompatibilitySchema() {
           "transports" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[],
           "deviceType" TEXT,
           "backedUp" BOOLEAN NOT NULL DEFAULT FALSE,
-          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
           "lastUsedAt" TIMESTAMPTZ
         )
       `);
@@ -87,7 +87,7 @@ async function ensureCompatibilitySchema() {
           "userId" TEXT,
           "purpose" TEXT NOT NULL,
           "expiresAt" TIMESTAMPTZ NOT NULL,
-          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
       `);
       await basePrisma.$executeRawUnsafe(
@@ -170,14 +170,14 @@ async function ensureCompatibilitySchema() {
           "evidencePath" TEXT,
           "status" TEXT NOT NULL DEFAULT 'OPEN',
           "decidedById" TEXT,
-          "decidedAt" TIMESTAMPTZ,
+          "decidedAt" TIMESTAMP(3),
           "decisionNote" TEXT,
           "releasedFront" BOOLEAN NOT NULL DEFAULT false,
           "releasedBack" BOOLEAN NOT NULL DEFAULT false,
-          "releasedAt" TIMESTAMPTZ,
+          "releasedAt" TIMESTAMP(3),
           "releasedById" TEXT,
-          "merchantNotifiedAt" TIMESTAMPTZ,
-          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          "merchantNotifiedAt" TIMESTAMP(3),
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
           CONSTRAINT "Complaint_pkey" PRIMARY KEY ("id")
         )`
       );
@@ -186,7 +186,7 @@ async function ensureCompatibilitySchema() {
         `ALTER TABLE IF EXISTS public."Store"
          ADD COLUMN IF NOT EXISTS "idFrontPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
-         ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMPTZ`
+         ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
       // The platform owner address, so it can be changed without a redeploy.
       // Recorded as a written migration with a rollback; this keeps existing
