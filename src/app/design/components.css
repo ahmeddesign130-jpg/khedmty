@@ -7,7 +7,7 @@
     radial-gradient(1200px 700px at 88% -10%, var(--backdrop-3), transparent 62%),
     radial-gradient(900px 620px at -12% 8%, rgba(46, 92, 170, 0.22), transparent 58%),
     linear-gradient(168deg, var(--backdrop-1), var(--backdrop-2));
-  background-attachment: fixed; }
+  background-repeat: no-repeat; }
 .gx-mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .gx-mesh::before, .gx-mesh::after { content: ""; position: absolute; border-radius: 50%; filter: blur(40px); }
 .gx-mesh::before { width: 520px; height: 520px; top: -160px; inset-inline-start: -140px; background: radial-gradient(circle, var(--mesh-1), transparent 70%); }
