@@ -22,6 +22,24 @@ export const PRODUCT = Object.freeze({
   /** The product line, used next to the name where a second line is wanted. */
   lineAr: "منصة المتاجر",
   line: "Stores",
+  /**
+   * The mark and its sizes. The geometry lives in scripts/brand/generate.py, so
+   * the SVG and the PNGs are always drawn from the same two shapes.
+   */
+  logo: Object.freeze({
+    mark: "/brand/mark.svg",
+    markMonoWhite: "/brand/mark-mono-white.svg",
+    markMonoGreen: "/brand/mark-mono-green.svg",
+    wordmarkAr: "/brand/wordmark-ar.svg",
+    wordmarkEn: "/brand/wordmark-en.svg",
+    icon16: "/brand/icon-16.png",
+    icon24: "/brand/icon-24.png",
+    icon32: "/brand/icon-32.png",
+    icon48: "/brand/icon-48.png",
+    icon180: "/brand/icon-180.png",
+    icon192: "/brand/icon-192.png",
+    icon512: "/brand/icon-512.png",
+  }),
 });
 
 function withoutSlash(value) {
