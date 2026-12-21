@@ -41,7 +41,7 @@ export function PosVoidSaleButton({ saleId }: { saleId: string }) {
 
   return (
     <span className="inline-flex flex-wrap items-end justify-end gap-2">
-      <button onClick={() => reverse("REFUND")} disabled={busy} className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-bold text-orange-800 disabled:opacity-50">
+      <button onClick={() => reverse("REFUND")} disabled={busy} className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-800 disabled:opacity-50">
         {busy ? "جارٍ التنفيذ..." : "مرتجع كامل"}
       </button>
       <button onClick={() => reverse("VOID")} disabled={busy} className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 disabled:opacity-50">

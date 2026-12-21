@@ -38,7 +38,7 @@ export default async function ProviderVerificationReviewPage({ params }: { param
 
   return <main dir="rtl" className="min-h-screen bg-slate-50 p-5 md:p-8">
     <section className="mx-auto max-w-4xl">
-      <Link href="/admin/providers" className="font-bold text-orange-600">← العودة لمراجعة مقدمي الخدمات</Link>
+      <Link href="/admin/providers" className="font-bold text-brand-600">← العودة لمراجعة مقدمي الخدمات</Link>
       <h1 className="mt-5 text-3xl font-black text-[#14213d]">ملف مقدم الخدمة</h1>
       <p className="mt-2 text-sm leading-7 text-slate-600">مراجعة بيانات الحساب وصور الهوية. الروابط مؤقتة ولا تظهر إلا لمسؤول الإدارة المخوّل. لا يتم الاحتفاظ بالرقم القومي الكامل.</p>
       <article className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
@@ -60,7 +60,7 @@ export default async function ProviderVerificationReviewPage({ params }: { param
         <p className="mt-4 text-xs leading-6 text-slate-500">الصور محفوظة في مخزن خاص وتُعرض بروابط مؤقتة لمسؤول الإدارة فقط.</p>
       </section>
       <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-amber-900">قرار القبول أو الرفض يتم من صفحة مراجعة مقدمي الخدمات. اكتب سبب الرفض عند اختيار الرفض حتى يعرف المتقدم ما الذي يحتاج إلى تعديله.</div>
-      <Link href="/admin/providers" className="mt-5 inline-flex rounded-xl bg-orange-500 px-6 py-3 font-black text-white">العودة إلى قائمة الطلبات</Link>
+      <Link href="/admin/providers" className="mt-5 inline-flex rounded-xl bg-brand-500 px-6 py-3 font-black text-white">العودة إلى قائمة الطلبات</Link>
     </section>
   </main>;
 }

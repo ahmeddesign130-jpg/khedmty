@@ -32,11 +32,11 @@ export function PasskeyManager() {
       setBusy(false);
     }
   }
-  return <section className="mt-7 rounded-2xl border border-orange-200 bg-white p-6 shadow-sm">
+  return <section className="mt-7 rounded-2xl border border-brand-200 bg-white p-6 shadow-sm">
     <div className="text-2xl" aria-hidden="true">🔐</div>
     <h2 className="mt-3 text-xl font-black text-[#14213d]">الدخول بالبصمة أو قفل الشاشة</h2>
     <p className="mt-2 text-sm leading-7 text-slate-600">سجّل هذا الجهاز مرة واحدة. بعد ذلك يمكنك الدخول باستخدام بصمة الإصبع أو التعرّف على الوجه أو رمز قفل الجهاز، حسب ما يدعمه جهازك ومتصفحك.</p>
-    <button type="button" onClick={register} disabled={busy || !supported} className="mt-4 min-h-12 w-full rounded-xl bg-orange-500 px-5 py-3 font-black text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50">
+    <button type="button" onClick={register} disabled={busy || !supported} className="mt-4 min-h-12 w-full rounded-xl bg-brand-500 px-5 py-3 font-black text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50">
       {busy ? "جارٍ إعداد مفتاح الدخول..." : "تسجيل هذا الجهاز"}
     </button>
     {!supported && <p className="mt-2 text-xs text-slate-500">افتح الموقع من متصفح حديث يدعم مفاتيح الدخول.</p>}

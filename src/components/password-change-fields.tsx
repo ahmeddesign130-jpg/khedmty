@@ -54,7 +54,7 @@ export function PasswordChangeFields({ action }: PasswordChangeFieldsProps) {
       <span className="relative mt-2 block">
         <input ref={inputRef} id={name} name={name} type={visible ? "text" : "password"} autoComplete={autoComplete} required maxLength={72}
           value={value} onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-          className="w-full rounded-xl border border-slate-200 p-3 pe-12 text-left outline-none focus:border-orange-500" dir="ltr"/>
+          className="w-full rounded-xl border border-slate-200 p-3 pe-12 text-left outline-none focus:border-brand-500" dir="ltr"/>
         <button type="button" onPointerDown={(event) => toggleVisibility(event, inputRef, setVisible, visible)}
           aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
           className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
@@ -80,7 +80,7 @@ export function PasswordChangeFields({ action }: PasswordChangeFieldsProps) {
         <EyeField label="تأكيد كلمة المرور الجديدة" name="confirmPassword" value={confirmPassword} onChange={setConfirmPassword} visible={showConfirm} setVisible={setShowConfirm} autoComplete="new-password" inputRef={confirmRef}/>
         {confirmPassword.length > 0 && <p className={matches ? "mt-2 text-xs text-emerald-600" : "mt-2 text-xs text-red-600"}>{matches ? "✓ كلمتا المرور متطابقتان" : "كلمتا المرور غير متطابقتين"}</p>}
       </div>
-      <button type="submit" disabled={!valid || !matches} className="rounded-xl bg-[#14213d] px-5 py-3.5 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2">تحديث كلمة المرور</button>
+      <button type="submit" disabled={!valid || !matches} className="rounded-xl bg-[#14213d] px-5 py-3.5 font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2">تحديث كلمة المرور</button>
     </form>
   );
 }

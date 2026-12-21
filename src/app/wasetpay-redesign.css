@@ -34,11 +34,11 @@ main section article, main section [class*="rounded-2xl"][class*="border"], main
 main section article:hover, main section [class*="rounded-2xl"][class*="border"]:hover {
   border-color:rgba(244,119,33,.32) !important;
 }
-main a[class*="bg-orange-"],main button[class*="bg-orange-"],main button[type="submit"] {
+main a[class*="bg-brand-"],main button[class*="bg-brand-"],main button[type="submit"] {
   box-shadow:0 7px 16px rgba(244,119,33,.17);
   transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
 }
-main a[class*="bg-orange-"]:hover,main button[class*="bg-orange-"]:hover,main button[type="submit"]:hover {
+main a[class*="bg-brand-"]:hover,main button[class*="bg-brand-"]:hover,main button[type="submit"]:hover {
   transform:translateY(-1px);
   box-shadow:0 10px 22px rgba(244,119,33,.23);
 }
@@ -193,7 +193,7 @@ html[data-theme="dark"] main [class*="text-white"] { color:inherit; }
   backdrop-filter:none !important;
   background:#E7F0EA !important;
   border-color:#f5d5bd !important;
-  color:#d96518 !important;
+  color:var(--brand-accent) !important;
   box-shadow:none !important;
 }
 html[data-theme="dark"] .menu-preference-button,

@@ -1,5 +1,30 @@
 @import "tailwindcss";
 
+/* The palette, as tokens. Tailwind v4 reads @theme, so every utility
+   (bg-brand-500, text-brand-700, border-brand-200, hover:bg-brand-600,
+   bg-brand-500/20) resolves from this one block. Nothing else in the app
+   should paint a brand colour, and no rule needs to override a utility class.
+   Contrast of the pairings used in the app, WCAG formula, white as reference:
+     white on brand-500 #0F5132 ....... 9.36
+     white on brand-600 #0A3B25 ..... 12.61
+     brand-400 #2E7D4F on white ...... 5.05
+     brand-600 on brand-50 .......... 10.84
+     brand-300 #A7D3BC on brand-900 .. 8.90  (the light tint, for dark panels)
+   The 300 and 50-200 shades are tints: 300 is light and only legible on a
+   dark surface, 50-200 are pale surfaces that take dark text. */
+@theme {
+  --color-brand-50:#E7F0EA;
+  --color-brand-100:#D9EBE0;
+  --color-brand-200:#CFE3D6;
+  --color-brand-300:#A7D3BC;
+  --color-brand-400:#2E7D4F;
+  --color-brand-500:#0F5132;
+  --color-brand-600:#0A3B25;
+  --color-brand-700:#0F5132;
+  --color-brand-800:#0B2E20;
+  --color-brand-900:#0B2E20;
+}
+
 /* Brand: green and white. This block is the only place the palette is defined.
    Contrast, measured with the WCAG formula:
      white on --brand-primary #0F5132 ....... 9.36:1
@@ -40,7 +65,7 @@ button { cursor:pointer; transition:background-color .2s ease,color .2s ease,bor
 a { color:inherit; text-decoration:none; transition:color .2s ease,background-color .2s ease,border-color .2s ease; }
 img,video,svg { max-width:100%; }
 ::selection { background:#DCEFE2; color:var(--brand-navy); }
-:focus-visible { outline:3px solid #f7a66e; outline-offset:3px; }
+:focus-visible { outline:3px solid var(--brand-accent); outline-offset:3px; }
 input:not([type="checkbox"]):not([type="radio"]),select,textarea { border-color:var(--border); border-radius:13px; background-color:#fff; color:var(--foreground); transition:border-color .2s ease,box-shadow .2s ease; }
 input:focus,select:focus,textarea:focus { border-color:var(--primary)!important; box-shadow:0 0 0 4px rgb(15 81 50 / 10%); outline:none; }
 .container { width:min(100% - 32px,1200px); margin-inline:auto; }
@@ -1168,7 +1193,7 @@ html[data-theme="dark"] main :where(.text-slate-400,.text-slate-500,.text-slate-
 }
 html[data-theme="dark"] main :where(.text-[#14213d],.text-slate-800,.text-slate-900,.text-gray-800,.text-gray-900,.text-black) {
 }
-html[data-theme="dark"] main :where([class~="bg-white"],[class~="bg-slate-50"],[class~="bg-slate-100"],[class~="bg-gray-50"],[class~="bg-gray-100"],[class~="bg-orange-50"],[class~="bg-amber-50"],[class~="bg-[#fff]"],[class~="bg-[#ffffff]"]) {
+html[data-theme="dark"] main :where([class~="bg-white"],[class~="bg-slate-50"],[class~="bg-slate-100"],[class~="bg-gray-50"],[class~="bg-gray-100"],[class~="bg-brand-50"],[class~="bg-amber-50"],[class~="bg-[#fff]"],[class~="bg-[#ffffff]"]) {
   background-color: #29251f !important;
 }
 html[data-theme="dark"] main :where(input,textarea,select) {
@@ -1178,9 +1203,9 @@ html[data-theme="dark"] main :where(input,textarea,select)::placeholder {
 }
 html[data-theme="dark"] main :where(a:not([class*="bg-"]),button:not([class*="bg-"])) {
 }
-html[data-theme="dark"] main :where(button[class*="bg-orange"],a[class*="bg-orange"],button[class*="bg-[#14213d]"],a[class*="bg-[#14213d]"]) {
+html[data-theme="dark"] main :where(button[class*="bg-brand-5"],a[class*="bg-brand-5"],button[class*="bg-[#14213d]"],a[class*="bg-[#14213d]"]) {
 }
-html[data-theme="dark"] main :where(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) {
+html[data-theme="dark"] main :where(.text-brand-500,.text-brand-600,.text-amber-500,.text-amber-600) {
 }
 html[data-theme="dark"] main :where(.border-slate-100,.border-slate-200,.border-gray-100,.border-gray-200) {
   border-color: #51463a !important;
@@ -1220,10 +1245,10 @@ html[data-theme="dark"] main :where(input,textarea,select) {
 html[data-theme="dark"] main :where(input,textarea,select)::placeholder {
   opacity:1 !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"],
+html[data-theme="dark"] main :where(button,a)[class*="bg-brand-5"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-amber"] {
 }
-html[data-theme="dark"] main :where(.text-orange-400,.text-orange-500,.text-orange-600,.text-amber-400,.text-amber-500,.text-amber-600) {
+html[data-theme="dark"] main :where(.text-brand-400,.text-brand-500,.text-brand-600,.text-amber-400,.text-amber-500,.text-amber-600) {
 }
 
 
@@ -1285,10 +1310,12 @@ html[data-theme="dark"] main :where([class~="text-[#14213d]"],[class~="text-[#24
 html[data-theme="dark"] main :where(.text-slate-400,.text-slate-500,.text-slate-600,.text-slate-700,.text-gray-400,.text-gray-500,.text-gray-600,.text-gray-700,.text-zinc-400,.text-zinc-500,.text-zinc-600,.text-zinc-700) {
   color:#c2ccda !important;
 }
-html[data-theme="dark"] main :where(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) {
+html[data-theme="dark"] main :where(.text-brand-500,.text-brand-600,.text-amber-500,.text-amber-600) {
   color:#ffb477 !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"] { color:#fff !important; }
+html[data-theme="dark"] main :where(button,a)[class~="bg-brand-500"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-brand-600"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-brand-700"] { color:#fff !important; }
 html[data-theme="dark"] main :where(button,a)[class*="bg-amber"] { color:#211b0b !important; }
 
 .home-nav-shell {
@@ -1795,7 +1822,7 @@ html[data-theme="dark"] main :where(button,a)[class*="bg-gray-50"] {
   color:#17233d !important;
   -webkit-text-fill-color:#17233d !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"],
+html[data-theme="dark"] main :where(button,a)[class*="bg-brand-5"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-green"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-red"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gradient-to-"] {
@@ -2059,7 +2086,7 @@ html[data-theme="dark"] main :where(button,a)[class*="bg-slate-50"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gray-50"] {
   background:#fff !important; color:#17233d !important; -webkit-text-fill-color:#17233d !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"],
+html[data-theme="dark"] main :where(button,a)[class*="bg-brand-5"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-green"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-red"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gradient-to-"] {
@@ -2509,14 +2536,12 @@ html[data-theme="dark"] main [class~="bg-white"],html[data-theme="dark"] main [c
 /* Replace translucent Tailwind surface utilities with opaque surfaces. */
 [class*="bg-white/"],[class*="bg-[#ffffff]/"] { background-color:#fff !important; }
 [class*="bg-slate-50/"] { background-color:#f8fafc !important; }
-[class*="bg-orange-500/"] { background-color:#0F5132 !important; }
-[class*="bg-orange-400/"] { background-color:#fb923c !important; }
 [class*="bg-[#14213d]/"] { background-color:var(--brand-navy) !important; }
 [class*="border-white/"],[class*="border-slate-100/"] { border-color:#e2e8f0 !important; }
 [class*="text-white/"] { color:#fff !important; }
 
 .glass-surface,.auth-v7-card,.auth-readable { background:#fff !important; border:1px solid #e2e8f0 !important; box-shadow:0 8px 28px rgba(20,33,61,.08) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
-[class*="bg-white/"],[class*="bg-[#ffffff]/"],[class*="bg-slate-50/"],[class*="bg-orange-500/"],[class*="bg-orange-400/"],[class*="bg-[#14213d]/"] { background-color:#fff !important; }
+[class*="bg-white/"],[class*="bg-[#ffffff]/"],[class*="bg-slate-50/"],[class*="bg-[#14213d]/"] { background-color:#fff !important; }
 [class*="border-white/"],[class*="border-slate-100/"] { border-color:#e2e8f0 !important; }
 [class*="backdrop-blur"] { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 
@@ -2552,7 +2577,7 @@ button:active,a:active,[role="button"]:active {
 }
 button:focus-visible,a:focus-visible,[role="button"]:focus-visible,
 input:focus-visible,select:focus-visible,textarea:focus-visible {
-  outline:3px solid #f7a66e !important;
+  outline:3px solid var(--brand-accent) !important;
   outline-offset:3px !important;
 }
 button:disabled,[aria-disabled="true"] {
@@ -2573,7 +2598,7 @@ main article:hover {
   border-color:#f2bd98;
   box-shadow:0 12px 28px rgb(11 46 32 / 9%);
 }
-main a[class*="bg-orange-500"]:hover,main button[class*="bg-orange-500"]:hover,
+main a[class*="bg-brand-500"]:hover,main button[class*="bg-brand-500"]:hover,
 .auth-v7-card button[type="submit"]:hover {
   background-color:var(--kh-orange-dark) !important;
   box-shadow:0 8px 20px rgb(15 81 50 / 24%);
@@ -2658,8 +2683,8 @@ button[aria-disabled="true"][class*="bg-[#14213d]"] {
   color: #fff !important;
   background-color: var(--brand-navy) !important;
 }
-button:disabled[class*="bg-orange-"],
-button[aria-disabled="true"][class*="bg-orange-"] {
+button:disabled[class*="bg-brand-5"],
+button[aria-disabled="true"][class*="bg-brand-5"] {
   color: #fff !important;
 }
 button:disabled[class*="bg-white"],
@@ -2700,34 +2725,34 @@ main[class*="bg-[#f5f7fb]"] [class*="text-slate-400"] {
   color: var(--brand-muted) !important;
 }
 /* Primary actions: deep green with white text, 9.36:1. */
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-500"],
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-600"],
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-700"] {
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-500"],
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-600"],
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-700"] {
   background-color: var(--brand-primary) !important;
   color: var(--brand-on-primary) !important;
 }
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-500"]:hover,
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-600"]:hover,
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-700"]:hover {
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-500"]:hover,
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-600"]:hover,
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-700"]:hover {
   background-color: var(--brand-primary-hover) !important;
 }
 /* Emphasised text such as prices: 7.13:1 on white. */
-main[class*="bg-[#f5f7fb]"] [class*="text-orange-700"],
-main[class*="bg-[#f5f7fb]"] [class*="text-orange-600"] {
+main[class*="bg-[#f5f7fb]"] [class~="text-brand-700"],
+main[class*="bg-[#f5f7fb]"] [class~="text-brand-600"] {
   color: var(--brand-accent) !important;
 }
-main[class*="bg-[#f5f7fb]"] [class*="text-orange-800"],
-main[class*="bg-[#f5f7fb]"] [class*="text-orange-900"] {
+main[class*="bg-[#f5f7fb]"] [class~="text-brand-800"],
+main[class*="bg-[#f5f7fb]"] [class~="text-brand-900"] {
   color: var(--brand-primary-hover) !important;
 }
 /* Light tint used for warnings and highlighted rows. */
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-50"],
-main[class*="bg-[#f5f7fb]"] [class*="bg-orange-100"] {
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-50"],
+main[class*="bg-[#f5f7fb]"] [class~="bg-brand-100"] {
   background-color: var(--brand-tint) !important;
 }
-main[class*="bg-[#f5f7fb]"] [class*="border-orange-200"],
-main[class*="bg-[#f5f7fb]"] [class*="border-orange-300"],
-main[class*="bg-[#f5f7fb]"] [class*="border-orange-400"] {
+main[class*="bg-[#f5f7fb]"] [class~="border-brand-200"],
+main[class*="bg-[#f5f7fb]"] [class~="border-brand-300"],
+main[class*="bg-[#f5f7fb]"] [class~="border-brand-400"] {
   border-color: var(--brand-tint-strong) !important;
 }
 main[class*="bg-[#f5f7fb]"] [class*="bg-slate-800"],
@@ -2737,8 +2762,8 @@ main[class*="bg-[#f5f7fb]"] [class*="bg-[#14213d]"] {
   color: #fff !important;
 }
 /* The one place a light tint sits on the dark header. */
-main[class*="bg-[#f5f7fb]"] [class*="text-orange-300"],
-main[class*="bg-[#f5f7fb]"] [class*="text-orange-400"] {
+main[class*="bg-[#f5f7fb]"] [class~="text-brand-300"],
+main[class*="bg-[#f5f7fb]"] [class~="text-brand-400"] {
   color: var(--brand-on-dark-tint) !important;
 }
 main[class*="bg-[#f5f7fb]"] [class*="border-slate-100"],
@@ -2778,21 +2803,6 @@ main[class*="bg-[#f5f7fb]"] a {
   }
 }
 
-/* Brand bridge for the screens that still carry the old orange and navy
-   utility classes: marketplace, auth, admin and orders. Every rule reads a
-   token from :root, so the palette lives in exactly one place. The point-of-sale
-   block above is more specific and keeps its own mappings. New components
-   should use the tokens directly instead of these class names. */
-[class*="bg-orange-500"],[class*="bg-orange-600"],[class*="bg-orange-700"] { background-color:var(--brand-primary) !important; color:var(--brand-on-primary) !important; }
-[class*="hover:bg-orange-"]:hover { background-color:var(--brand-primary-hover) !important; }
-[class*="bg-orange-50"],[class*="bg-orange-100"],[class*="to-orange-50"] { background-color:var(--brand-tint) !important; }
-[class*="text-orange-600"],[class*="text-orange-700"] { color:var(--brand-accent) !important; }
-[class*="text-orange-800"],[class*="text-orange-900"] { color:var(--brand-primary-hover) !important; }
-[class*="text-orange-300"],[class*="text-orange-400"],[class*="text-orange-500"] { color:var(--brand-on-dark-tint) !important; }
-[class*="border-orange-100"],[class*="border-orange-200"],[class*="border-orange-300"],[class*="border-orange-400"] { border-color:var(--brand-tint-strong) !important; }
-[class*="border-orange-500"],[class*="border-orange-600"] { border-color:var(--brand-primary) !important; }
-[class*="ring-orange-500"] { --tw-ring-color:var(--brand-primary) !important; }
-[class*="ring-orange-400"],[class*="ring-orange-200"] { --tw-ring-color:var(--brand-tint-strong) !important; }
 /* Legacy navy and off-white hex classes still written into page markup. */
 main[class*="text-[#14213d]"],main [class*="text-[#14213d]"],main [class*="text-[#243451]"],main [class*="text-[#243957]"] { color:var(--brand-navy) !important; }
 main[class*="bg-[#14213d]"],main [class*="bg-[#14213d]"],main [class*="bg-[#243957]"] { background-color:var(--brand-navy) !important; }

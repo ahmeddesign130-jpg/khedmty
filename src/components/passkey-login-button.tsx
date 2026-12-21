@@ -31,7 +31,7 @@ export function PasskeyLoginButton() {
     }
   }
   return <div className="mt-3">
-    <button type="button" onClick={signIn} disabled={busy} className="flex w-full items-center justify-center gap-3 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3.5 text-[15px] font-bold text-[#14213d] transition hover:bg-orange-100 disabled:opacity-60">
+    <button type="button" onClick={signIn} disabled={busy} className="flex w-full items-center justify-center gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3.5 text-[15px] font-bold text-[#14213d] transition hover:bg-brand-100 disabled:opacity-60">
       <span aria-hidden="true">🔐</span>{busy ? "جارٍ التحقق من الجهاز..." : "الدخول بالبصمة أو قفل الشاشة"}
     </button>
     {error && <p role="alert" className="mt-2 rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{error}</p>}

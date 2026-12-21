@@ -17,6 +17,6 @@ export default function WalletSettings(){
  <p className="rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-900">الرصيد الذي تدخله إقرار منك بالمبلغ المتاح، ولا يتم قراءته أو التحقق منه تلقائيًا من شركة المحفظة.</p>
  <div className="rounded-xl bg-slate-50 p-4 text-sm"><p>المبلغ المحجوز للطلبات المقبولة: <b>{reserved.toLocaleString("en-US")} جنيه</b></p><p className="mt-1">المتاح حاليًا للبحث: <b>{Math.max(0,Number(balance||0)-reserved).toLocaleString("en-US")} جنيه</b></p></div>
  {message&&<p role="status" className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">{message}</p>}
- <button disabled={busy} className="w-full rounded-xl bg-orange-500 px-5 py-3 font-black text-white disabled:opacity-50">{busy?"جاري الحفظ...":"حفظ البيانات"}</button>
+ <button disabled={busy} className="w-full rounded-xl bg-brand-500 px-5 py-3 font-black text-white disabled:opacity-50">{busy?"جاري الحفظ...":"حفظ البيانات"}</button>
  </form>;
 }

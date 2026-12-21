@@ -13,9 +13,9 @@ export default async function AdminSecurityPage() {
   return (
     <main dir="rtl" className="min-h-screen bg-[#f3f5f9] px-4 py-6 text-[#14213d] sm:px-6">
       <div className="mx-auto max-w-5xl">
-        <Link href="/admin" className="text-sm font-bold text-orange-700">← العودة إلى لوحة الإدارة</Link>
+        <Link href="/admin" className="text-sm font-bold text-brand-700">← العودة إلى لوحة الإدارة</Link>
         <header className="mt-5 rounded-3xl bg-[#14213d] p-6 text-white sm:p-8">
-          <p className="text-sm font-bold text-orange-300">للإدارة العليا فقط</p>
+          <p className="text-sm font-bold text-brand-300">للإدارة العليا فقط</p>
           <h1 className="mt-2 text-2xl font-black sm:text-3xl">مركز الأمن السيبراني</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-200">فحص أمني آمن لتجاري، مع تقرير واضح بالملاحظات ومستويات الخطورة وخطوات المعالجة.</p>
         </header>

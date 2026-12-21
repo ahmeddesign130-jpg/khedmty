@@ -53,7 +53,7 @@ export default function ServiceCreateForm() {
   {files.length>0&&<p className="text-sm font-bold text-slate-600">تم اختيار {files.length} ملف</p>}
   {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">{error}</p>}
   {progress&&<p role="status" aria-live="polite" className="rounded-xl bg-blue-50 p-3 text-sm font-bold text-blue-700">{progress}</p>}
-  <button type="submit" disabled={busy||files.length>8} className="w-full rounded-xl bg-orange-500 p-4 font-black text-white disabled:opacity-50">{busy?"يرجى الانتظار...":"إرسال الخدمة للمراجعة"}</button>
+  <button type="submit" disabled={busy||files.length>8} className="w-full rounded-xl bg-brand-500 p-4 font-black text-white disabled:opacity-50">{busy?"يرجى الانتظار...":"إرسال الخدمة للمراجعة"}</button>
   <p className="text-xs leading-6 text-slate-500">هذا سعر مقترح للمراجعة فقط؛ الأدمن يحدد السعر النهائي للعميل عند اعتماد الخدمة.</p>
  </form>;
 }

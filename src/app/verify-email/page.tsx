@@ -22,7 +22,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
       <section className="auth-v7-card auth-readable glass-surface w-full max-w-md rounded-[30px] p-7 md:p-10">
         {isProvider && <div className="mb-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold sm:text-xs">
           <div className="rounded-xl bg-emerald-100 p-2 text-emerald-800">1<br/>إنشاء الحساب</div>
-          <div className="rounded-xl bg-orange-100 p-2 text-orange-800">2<br/>كود البريد</div>
+          <div className="rounded-xl bg-brand-100 p-2 text-brand-800">2<br/>كود البريد</div>
           <div className="rounded-xl bg-slate-200 p-2 text-slate-500">3<br/>بياناتك</div>
           <div className="rounded-xl bg-slate-200 p-2 text-slate-500">4<br/>قرار الإدارة</div>
         </div>}
@@ -33,11 +33,11 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
         <form action="/api/auth/verify-email" method="POST" className="mt-7 space-y-5">
           <div><label htmlFor="email" className="mb-2 block text-base font-bold text-slate-700">البريد الإلكتروني</label><input id="email" name="email" type="email" required defaultValue={email} dir="ltr" className="w-full px-4 py-4 text-base text-left"/></div>
           <div><label htmlFor="code" className="mb-2 block text-base font-bold text-slate-700">كود التأكيد</label><input id="code" name="code" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} required placeholder="000000" dir="ltr" className="w-full px-4 py-4 text-center text-2xl font-black tracking-[0.4em]"/></div>
-          <button type="submit" className="w-full rounded-xl bg-orange-500 px-5 py-4 text-lg font-black text-white shadow-lg hover:bg-orange-600">{isProvider ? "تأكيد الكود والانتقال للخطوة التالية" : "تأكيد البريد"}</button>
+          <button type="submit" className="w-full rounded-xl bg-brand-500 px-5 py-4 text-lg font-black text-white shadow-lg hover:bg-brand-600">{isProvider ? "تأكيد الكود والانتقال للخطوة التالية" : "تأكيد البريد"}</button>
         </form>
         <form action="/api/auth/resend-otp" method="POST" className="mt-4">
           <input type="hidden" name="email" value={email}/>
-          <button type="submit" className="w-full rounded-xl border border-orange-300 px-5 py-3.5 text-base font-bold text-orange-700">إعادة إرسال الكود</button>
+          <button type="submit" className="w-full rounded-xl border border-brand-300 px-5 py-3.5 text-base font-bold text-brand-700">إعادة إرسال الكود</button>
         </form>
         <Link href="/register" className="mt-6 block text-center text-base font-bold text-slate-600">العودة لإنشاء الحساب</Link>
       </section>

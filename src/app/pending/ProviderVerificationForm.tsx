@@ -118,9 +118,9 @@ export default function ProviderVerificationForm() {
   </section>;
 
   return <form id="provider-verification-form" onSubmit={submit} onChange={scheduleSave} className="mt-6 space-y-5">
-    <section className="rounded-2xl border border-orange-100 bg-orange-50 p-4">
-      <h2 className="font-black text-orange-900">استكمال طلب الانضمام كمقدم خدمة</h2>
-      <p className="mt-2 text-sm leading-7 text-orange-800">المطلوب بيانات التواصل وصورتا البطاقة فقط. الصور محفوظة في مساحة خاصة ولا يطلع عليها إلا مسؤولو الإدارة المخوّلون.</p>
+    <section className="rounded-2xl border border-brand-100 bg-brand-50 p-4">
+      <h2 className="font-black text-brand-900">استكمال طلب الانضمام كمقدم خدمة</h2>
+      <p className="mt-2 text-sm leading-7 text-brand-800">المطلوب بيانات التواصل وصورتا البطاقة فقط. الصور محفوظة في مساحة خاصة ولا يطلع عليها إلا مسؤولو الإدارة المخوّلون.</p>
     </section>
     <section className="grid gap-4 rounded-2xl border border-slate-100 bg-white p-4 sm:p-5">
       <label className="text-sm font-bold text-slate-700">الاسم بالكامل
@@ -164,6 +164,6 @@ export default function ProviderVerificationForm() {
     </section>
     <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 p-3 text-sm text-blue-800">{notice}</p>
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">{error}</p>}
-    <button type="submit" disabled={busy||!!uploading||!frontPath||!backPath} className="min-h-12 w-full rounded-xl bg-orange-500 px-6 py-3 font-black text-white disabled:opacity-50">{busy?"جاري إرسال الطلب...":"إرسال للمراجعة"}</button>
+    <button type="submit" disabled={busy||!!uploading||!frontPath||!backPath} className="min-h-12 w-full rounded-xl bg-brand-500 px-6 py-3 font-black text-white disabled:opacity-50">{busy?"جاري إرسال الطلب...":"إرسال للمراجعة"}</button>
   </form>;
 }

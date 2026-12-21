@@ -33,13 +33,13 @@ export function RegisterForm({ error }: { error?: string }) {
 
   return (
     <form action="/api/auth/register" method="POST" className="mt-6 space-y-4">
-      {role === "PROVIDER" && <div className="rounded-2xl bg-orange-50 p-4">
-        <p className="text-sm font-black text-orange-900">إنشاء حساب بائع/وسيط — الخطوة 1 من 4</p>
-        <p className="mt-1 text-xs leading-6 text-orange-800">1) إنشاء الحساب، 2) تأكيد البريد الإلكتروني، 3) إكمال بياناتك وإرسال الطلب للإدارة. كل الخطوات هتكملها وراء بعض من غير تسجيل دخول مرة ثانية.</p>
+      {role === "PROVIDER" && <div className="rounded-2xl bg-brand-50 p-4">
+        <p className="text-sm font-black text-brand-900">إنشاء حساب بائع/وسيط — الخطوة 1 من 4</p>
+        <p className="mt-1 text-xs leading-6 text-brand-800">1) إنشاء الحساب، 2) تأكيد البريد الإلكتروني، 3) إكمال بياناتك وإرسال الطلب للإدارة. كل الخطوات هتكملها وراء بعض من غير تسجيل دخول مرة ثانية.</p>
       </div>}
       <label className="terms-acceptance rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-7 text-slate-700">
-        <input type="checkbox" name="termsAccepted" value="yes" required className="mt-2 h-5 w-5 shrink-0 accent-orange-500"/>
-        <span>قرأت وأوافق على <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 underline">شروط الخدمة</a> وسياسة الاستخدام.</span>
+        <input type="checkbox" name="termsAccepted" value="yes" required className="mt-2 h-5 w-5 shrink-0 accent-brand-500"/>
+        <span>قرأت وأوافق على <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline">شروط الخدمة</a> وسياسة الاستخدام.</span>
       </label>
       <div>
         <label htmlFor="displayName" className="mb-1.5 block text-sm font-semibold text-slate-700">الاسم</label>
@@ -85,7 +85,7 @@ export function RegisterForm({ error }: { error?: string }) {
         </select>
       </div>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{messages[error] || messages.email_send}</p>}
-      <button type="submit" disabled={!validPassword} className="w-full rounded-xl bg-orange-500 px-5 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/15 disabled:cursor-wait disabled:opacity-70">
+      <button type="submit" disabled={!validPassword} className="w-full rounded-xl bg-brand-500 px-5 py-3.5 text-base font-semibold text-white shadow-md shadow-brand-500/15 disabled:cursor-wait disabled:opacity-70">
         إرسال كود التأكيد إلى البريد الإلكتروني
       </button>
     </form>

@@ -123,7 +123,7 @@ export default async function ServiceDetailsPage({
     <main dir="rtl" className="min-h-screen bg-[#f5f6f8]">
       <header className="bg-[#14213d] px-5 py-5 text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Link href="/" className="text-2xl font-black text-orange-400">
+          <Link href="/" className="text-2xl font-black text-brand-400">
             تجاري
           </Link>
           <Link href="/services" className="font-bold">
@@ -135,7 +135,7 @@ export default async function ServiceDetailsPage({
       <section className="mx-auto max-w-5xl px-5 py-10">
         <Link
           href="/services"
-          className="font-bold text-orange-600"
+          className="font-bold text-brand-600"
         >
           ← العودة للخدمات
         </Link>
@@ -160,7 +160,7 @@ export default async function ServiceDetailsPage({
               </p>
             </div>
 
-            {service.requirements.length > 0 && <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/50 p-5"><h2 className="font-black text-[#14213d]">المعلومات المطلوبة لتنفيذ الخدمة</h2><ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-7 text-slate-600">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+            {service.requirements.length > 0 && <div className="mt-6 rounded-2xl border border-brand-100 bg-brand-50/50 p-5"><h2 className="font-black text-[#14213d]">المعلومات المطلوبة لتنفيذ الخدمة</h2><ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-7 text-slate-600">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>}
             <div className="mt-6 rounded-2xl border border-slate-100 p-5"><p className="text-sm text-slate-500">مقدم الخدمة</p><p className="mt-2 text-lg font-black text-[#14213d]">{service.provider.displayName}</p></div>
 
             <div className="mt-6 rounded-2xl bg-[#14213d] p-6 text-white">
@@ -172,7 +172,7 @@ export default async function ServiceDetailsPage({
                 <div className="border-t border-white/20 pt-4">
                   <div className="flex justify-between gap-3">
                     <span className="font-bold">الإجمالي المطلوب</span>
-                    <span className="text-2xl font-black text-orange-400">
+                    <span className="text-2xl font-black text-brand-400">
                       {total.toLocaleString("en-US")} EG
                     </span>
                   </div>
@@ -189,7 +189,7 @@ export default async function ServiceDetailsPage({
                 </label>
                 <button
                   type="submit"
-                  className="mt-7 w-full rounded-xl bg-orange-500 px-6 py-4 font-black text-white transition hover:bg-orange-600"
+                  className="mt-7 w-full rounded-xl bg-brand-500 px-6 py-4 font-black text-white transition hover:bg-brand-600"
                 >
                   اطلب الخدمة الآن
                 </button>

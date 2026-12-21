@@ -20,7 +20,7 @@ export default async function ProviderApplyPage() {
   const rejected = latest?.action === "PROVIDER_APPLICATION_REJECTED" ? latest.details : null;
   return <main dir="rtl" className="min-h-screen bg-slate-50 px-4 py-10">
     <section className="mx-auto max-w-2xl rounded-3xl bg-white p-6 shadow-lg sm:p-9">
-      <Link href="/account" className="font-bold text-orange-600">← العودة لحساب العميل</Link>
+      <Link href="/account" className="font-bold text-brand-600">← العودة لحساب العميل</Link>
       <h1 className="mt-6 text-2xl font-black text-[#14213d]">طلب الانضمام كمقدم خدمة</h1>
       <p className="mt-3 leading-8 text-slate-600">بيانات التحقق وصور البطاقة خاصة ولا تظهر للعملاء. لن يتحول حسابك إلى مقدم خدمة إلا بعد مراجعة الإدارة.</p>
       {pending ? <div role="status" className="mt-6 rounded-xl bg-amber-50 p-5 font-bold leading-8 text-amber-900">تم استلام طلبك وهو قيد المراجعة. لا تحتاج إلى إرسال طلب آخر.</div> : <>

@@ -50,7 +50,7 @@ export default function DeliveryUploadForm({ orderId }: { orderId: string }) {
       setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
     } finally { setBusy(false); }
   }
-  return <form onSubmit={submit} className="mt-4 rounded-xl border border-orange-100 bg-orange-50/50 p-4 space-y-3">
+  return <form onSubmit={submit} className="mt-4 rounded-xl border border-brand-100 bg-brand-50/50 p-4 space-y-3">
     <label className="block text-sm font-bold text-slate-800">ملفات العمل النهائي
       <input type="file" multiple onChange={choose} accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,application/pdf,application/zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="mt-2 block w-full rounded-xl border border-slate-200 bg-white p-3 text-sm" />
     </label>

@@ -59,3 +59,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Contrast guard (axe colour-contrast and a pixel check on primary controls)
+        run: |
+          npx playwright install --with-deps chromium
+          npx next start -p 3100 > /tmp/next.log 2>&1 &
+          node scripts/contrast/guard.mjs
+          kill %1 || true

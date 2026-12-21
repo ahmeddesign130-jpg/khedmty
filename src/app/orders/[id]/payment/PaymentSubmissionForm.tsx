@@ -72,11 +72,11 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
               const selected = method === code;
               return (
                 <button key={code} type="button" aria-pressed={selected} aria-label={`اختيار ${label}`} onClick={() => setMethod(code)}
-                  className={`group flex min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-2xl p-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 ${position}`}>
-                  <span className={`rounded-full p-1 transition ${selected ? "bg-orange-100 ring-2 ring-orange-500 ring-offset-2" : "group-hover:bg-slate-100"}`}>
+                  className={`group flex min-h-[112px] w-full flex-col items-center justify-center gap-2 rounded-2xl p-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${position}`}>
+                  <span className={`rounded-full p-1 transition ${selected ? "bg-brand-100 ring-2 ring-brand-500 ring-offset-2" : "group-hover:bg-slate-100"}`}>
                     <NetworkLogo code={code} size={index === 0 ? 96 : 104}/>
                   </span>
-                  <span className={`text-[11px] font-bold ${selected ? "text-orange-700" : "text-slate-700"}`}>{label}</span>
+                  <span className={`text-[11px] font-bold ${selected ? "text-brand-700" : "text-slate-700"}`}>{label}</span>
                 </button>
               );
             })}
@@ -103,7 +103,7 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">{error}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <button type="button" onClick={() => router.push(`/orders/${orderId}`)} disabled={busy} className="rounded-xl border border-slate-200 px-5 py-4 font-bold text-slate-600 disabled:opacity-50">إلغاء</button>
-        <button type="submit" disabled={busy || !file} className="rounded-xl bg-orange-500 px-5 py-4 font-black text-white shadow-lg shadow-orange-500/20 disabled:cursor-not-allowed disabled:opacity-50">{busy ? "جاري إرسال الإيصال..." : "إرسال الطلب للإدارة"}</button>
+        <button type="submit" disabled={busy || !file} className="rounded-xl bg-brand-500 px-5 py-4 font-black text-white shadow-lg shadow-brand-500/20 disabled:cursor-not-allowed disabled:opacity-50">{busy ? "جاري إرسال الإيصال..." : "إرسال الطلب للإدارة"}</button>
       </div>
       <p className="text-center text-xs leading-6 text-slate-500">إرسال الصورة لا يعني اعتماد الدفع. الإدارة تتحقق من وصول المبلغ الفعلي قبل قبول الطلب.</p>
     </form>

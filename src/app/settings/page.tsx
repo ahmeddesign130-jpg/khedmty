@@ -88,7 +88,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   return <main dir="rtl" className="khedmty-settings-page min-h-screen bg-[#f7f8fa]">
     <header className="bg-white shadow-sm">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
-        <Link href="/" className="text-2xl font-black text-orange-500">تجاري</Link>
+        <Link href="/" className="text-2xl font-black text-brand-500">تجاري</Link>
         <Link href={["SUPER_ADMIN","STORE_MANAGER"].includes(user.role) ? "/pos" : user.role === "CASHIER" ? "/pos/sales" : "/login"} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-bold text-[#14213d]"><UiIcon name="arrow-left" size={18}/> العودة للوحة التحكم</Link>
       </div>
     </header>
@@ -103,7 +103,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {params.success === "delete_pending" && <p role="status" className="mb-5 rounded-xl bg-amber-50 p-4 font-bold text-amber-900">تم تسجيل طلب حذف حسابك للمراجعة الإدارية. سيظل الحساب موجودًا حتى تراجع الإدارة الطلب وتتأكد من تسوية الالتزامات.</p>}
       <div className="rounded-3xl bg-[#14213d] p-7 text-white shadow-lg">
         <span className="ui-icon-tile ui-icon-tile-dark"><UiIcon name="settings" size={28}/></span>
-        <p className="mt-4 text-orange-300">تحكم في تفضيلاتك</p>
+        <p className="mt-4 text-brand-300">تحكم في تفضيلاتك</p>
         <h1 className="mt-2 text-3xl font-black">الإعدادات</h1>
         <p className="mt-3 leading-8 text-slate-300">إعدادات الحساب ولغة الموقع في مكان واحد.</p>
       </div>
@@ -125,18 +125,18 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <p className="mt-2 text-sm leading-7 text-slate-500">حدّث اسم العرض ووسيلة التواصل والنبذة والمهارات.</p>
         <form action={updateProfile} className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-bold text-slate-700">الاسم الظاهر
-            <input name="displayName" required minLength={2} maxLength={70} defaultValue={user.displayName} className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-orange-500"/>
+            <input name="displayName" required minLength={2} maxLength={70} defaultValue={user.displayName} className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-brand-500"/>
           </label>
           <label className="block text-sm font-bold text-slate-700">رقم الهاتف أو وسيلة التواصل
-            <input name="phone" maxLength={30} defaultValue={user.profile?.phone || ""} dir="ltr" className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-left outline-none focus:border-orange-500"/>
+            <input name="phone" maxLength={30} defaultValue={user.profile?.phone || ""} dir="ltr" className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-left outline-none focus:border-brand-500"/>
           </label>
           <label className="block text-sm font-bold text-slate-700 sm:col-span-2">نبذة عنك
-            <textarea name="bio" maxLength={600} rows={3} defaultValue={user.profile?.bio || ""} className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-orange-500"/>
+            <textarea name="bio" maxLength={600} rows={3} defaultValue={user.profile?.bio || ""} className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-brand-500"/>
           </label>
           <label className="block text-sm font-bold text-slate-700 sm:col-span-2">المهارات (افصل بينها بفاصلة)
-            <input name="skills" maxLength={400} defaultValue={user.profile?.skills.join(", ") || ""} className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-orange-500"/>
+            <input name="skills" maxLength={400} defaultValue={user.profile?.skills.join(", ") || ""} className="mt-2 w-full rounded-xl border border-slate-200 p-3 outline-none focus:border-brand-500"/>
           </label>
-          <button type="submit" className="rounded-xl bg-orange-500 px-5 py-3.5 font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 sm:col-span-2">حفظ بيانات الحساب</button>
+          <button type="submit" className="rounded-xl bg-brand-500 px-5 py-3.5 font-black text-white shadow-lg shadow-brand-500/20 transition hover:bg-brand-600 sm:col-span-2">حفظ بيانات الحساب</button>
         </form>
       </section>
       <section className="mt-7 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
@@ -146,11 +146,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <PasswordChangeFields action={changePassword}/>
       </section>
 
-      {user.role === "CUSTOMER" && <section className="mt-7 rounded-2xl border border-orange-200 bg-white p-6 shadow-sm">
+      {user.role === "CUSTOMER" && <section className="mt-7 rounded-2xl border border-brand-200 bg-white p-6 shadow-sm">
         <span className="ui-icon-tile"><UiIcon name="briefcase" size={26}/></span>
         <h2 className="mt-4 text-xl font-black text-[#14213d]">تغيير نوع الحساب</h2>
         <p className="mt-2 text-base font-semibold leading-8 text-slate-700">تقدر تقدم طلب للانضمام كمقدم خدمة وعرض خدماتك على المنصة. حسابك هيفضل حساب عميل لحد ما الإدارة تراجع طلبك وتوافق عليه.</p>
-        <Link href="/account#provider-application" className="settings-provider-cta mt-5 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-orange-500 px-6 py-4 text-lg font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 sm:w-auto"><UiIcon name="briefcase" size={22}/> أريد أن أصبح مقدم خدمة <UiIcon name="arrow-left" size={20}/></Link>
+        <Link href="/account#provider-application" className="settings-provider-cta mt-5 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-brand-500 px-6 py-4 text-lg font-black text-white shadow-lg shadow-brand-500/20 transition hover:bg-brand-600 sm:w-auto"><UiIcon name="briefcase" size={22}/> أريد أن أصبح مقدم خدمة <UiIcon name="arrow-left" size={20}/></Link>
       </section>}
       {user.role === "CUSTOMER" && <section className="mt-7 rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
         <span className="ui-icon-tile"><UiIcon name="user" size={26}/></span>

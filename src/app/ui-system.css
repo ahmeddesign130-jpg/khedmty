@@ -7,7 +7,7 @@
   --muted: var(--brand-muted);
   --border: #e5eaf1;
   --brand: #0F5132;
-  --brand-strong: #d96518;
+  --brand-strong: var(--brand-accent);
   --navy: var(--brand-navy);
   --radius-card: 18px;
 }
@@ -99,13 +99,13 @@ main button:focus-visible, main a:focus-visible, #khedmty-side-menu button:focus
   outline: 3px solid rgb(15 81 50 / 55%) !important;
   outline-offset: 3px !important;
 }
-main button[type="submit"], main button[class*="bg-orange-"], main a[class*="bg-orange-"] {
+main button[type="submit"], main button[class*="bg-brand-"], main a[class*="bg-brand-"] {
   min-height: 44px;
   font-weight: 650;
   box-shadow: none !important;
   transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
-main button[type="submit"]:hover, main button[class*="bg-orange-"]:hover, main a[class*="bg-orange-"]:hover {
+main button[type="submit"]:hover, main button[class*="bg-brand-"]:hover, main a[class*="bg-brand-"]:hover {
   box-shadow: none !important;
 }
 
@@ -184,7 +184,7 @@ body:has(.khedmty-home) > a.khedmty-global-brand { display: none !important; }
   border: 1px solid #f4dfd0 !important;
   border-radius: 12px !important;
   background: #fff5ed !important;
-  color: #d96518 !important;
+  color: var(--brand-accent) !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -271,7 +271,8 @@ html[data-theme="dark"] main [class*="bg-[#14213d]"],
 html[data-theme="dark"] main [class*="bg-[#14213d]"],
 html[data-theme="dark"] main [class*="bg-slate-900"],
 html[data-theme="dark"] main [class*="bg-blue-950"] { background-color: var(--brand-navy) !important; }
-html[data-theme="dark"] main [class*="text-orange-"] { color: #d96518 !important; }
+html[data-theme="dark"] main [class~="text-brand-300"],
+html[data-theme="dark"] main [class~="text-brand-400"] { color: #A7D3BC !important; }
 html[data-theme="dark"] .auth-readable :where(h1,h2,h3,p,label,span) { color: #17243d !important; }
 
 /* Keep role dashboards and admin workspaces comfortable on narrow screens. */
@@ -419,7 +420,7 @@ main :where(input, select, textarea):focus {
   border-color: var(--kh-brand) !important;
   box-shadow: 0 0 0 4px rgb(15 81 50 / 11%) !important;
 }
-main :where(button[class*="bg-orange"], a[class*="bg-orange"], button[class*="bg-[#0F5132]"], a[class*="bg-[#0F5132]"]) {
+main :where(button[class*="bg-brand"], a[class*="bg-brand"], button[class*="bg-[#0F5132]"], a[class*="bg-[#0F5132]"]) {
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
@@ -445,7 +446,7 @@ main :where(.text-slate-900, .text-gray-900) { color: #17243d !important; }
 .ios-icon-glass {
   background: #fff5ed !important;
   border: 1px solid #f3ddcd !important;
-  color: #d96518 !important;
+  color: var(--brand-accent) !important;
   box-shadow: none !important;
 }
 .glassy-nav-tab {
@@ -461,7 +462,7 @@ main :where(.text-slate-900, .text-gray-900) { color: #17243d !important; }
 .glassy-nav-icon {
   background: #fff3e8 !important;
   border: 1px solid #f3dfd0 !important;
-  color: #d96518 !important;
+  color: var(--brand-accent) !important;
 }
 .khedmty-side-drawer {
   border-inline-start: 1px solid var(--kh-line) !important;
