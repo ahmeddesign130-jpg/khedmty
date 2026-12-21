@@ -1,3 +1,4 @@
+import { formatMoney as money, formatDateTime, formatNumber, startOfDay } from "@/lib/pos-time.mjs";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -5,7 +6,6 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const money = (value: number) => new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(value);
 
 export default async function PosDashboard() {
   const user = await getCurrentUser();
@@ -13,8 +13,7 @@ export default async function PosDashboard() {
   if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(user.role)) redirect("/account");
   if (user.role === "CASHIER") redirect("/pos/sales");
 
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
+  const start = startOfDay();
   const [settings, productsCount, stockRows, salesToday, salesCount, recentSales, activeSuppliers] = await Promise.all([
     prisma.storeSettings.findUnique({ where: { id: "main" } }),
     prisma.product.count({ where: { isActive: true } }),
@@ -27,9 +26,9 @@ export default async function PosDashboard() {
   const lowStock = stockRows.filter((item) => item.stockQuantity <= item.minStock).length;
   const cards = [
     { label: "مبيعات اليوم", value: money(salesToday._sum.total || 0), detail: `${salesCount} فاتورة اليوم`, href: "/pos/reports", icon: "💰" },
-    { label: "المنتجات", value: productsCount.toLocaleString("en-US"), detail: "منتج نشط في المخزون", href: "/pos/products", icon: "📦" },
-    { label: "نواقص المخزون", value: lowStock.toLocaleString("en-US"), detail: "منتج عند حد التنبيه أو أقل", href: "/pos/products?filter=low", icon: "⚠️" },
-    { label: "الموردون", value: activeSuppliers.toLocaleString("en-US"), detail: "مورد مسجل", href: "/pos/suppliers", icon: "🚚" },
+    { label: "المنتجات", value: formatNumber(productsCount), detail: "منتج نشط في المخزون", href: "/pos/products", icon: "📦" },
+    { label: "نواقص المخزون", value: formatNumber(lowStock), detail: "منتج عند حد التنبيه أو أقل", href: "/pos/products?filter=low", icon: "⚠️" },
+    { label: "الموردون", value: formatNumber(activeSuppliers), detail: "مورد مسجل", href: "/pos/suppliers", icon: "🚚" },
   ];
   return <main dir="rtl" className="min-h-screen bg-[#f5f7fb] px-4 pb-10 pt-20 text-[#14213d] sm:px-6 sm:pt-24">
     <div className="mx-auto w-full max-w-7xl">
@@ -45,7 +44,7 @@ export default async function PosDashboard() {
       <section className="mt-5 grid gap-4 lg:grid-cols-[1.1fr_.9fr]">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3"><div><h2 className="font-black">آخر فواتير البيع</h2><p className="mt-1 text-xs text-slate-500">أحدث العمليات المسجلة</p></div><Link href="/pos/reports" className="text-xs font-bold text-orange-700">كل التقارير</Link></div>
-          {recentSales.length ? <div className="mt-4 divide-y divide-slate-100">{recentSales.map((sale) => <div key={sale.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-bold">{sale.invoiceNo}</p><p className="mt-1 text-xs text-slate-500">{sale.customerName || "عميل نقدي"} · {sale.createdAt.toLocaleString("ar-EG")}</p></div><strong className="shrink-0 text-sm text-orange-700">{money(sale.total)}</strong></div>)}</div> : <div className="mt-5 rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">لا توجد فواتير حتى الآن. ابدأ أول عملية بيع من شاشة الكاشير.</div>}
+          {recentSales.length ? <div className="mt-4 divide-y divide-slate-100">{recentSales.map((sale) => <div key={sale.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-bold">{sale.invoiceNo}</p><p className="mt-1 text-xs text-slate-500">{sale.customerName || "عميل نقدي"} · {formatDateTime(sale.createdAt)}</p></div><strong className="shrink-0 text-sm text-orange-700">{money(sale.total)}</strong></div>)}</div> : <div className="mt-5 rounded-xl bg-slate-50 p-6 text-center text-sm text-slate-500">لا توجد فواتير حتى الآن. ابدأ أول عملية بيع من شاشة الكاشير.</div>}
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"><h2 className="font-black">اختصارات سريعة</h2><div className="mt-4 grid grid-cols-2 gap-3">
           {[["🧾","بيع جديد","/pos/sales"],["📦","إضافة منتج","/pos/products"],["🗂️","أقسام المنتجات","/pos/categories"],["📋","حركة المخزون","/pos/inventory"],["🛒","تسجيل مشتريات","/pos/purchases"],["💸","المصروفات","/pos/expenses"],["📊","تقارير الأرباح","/pos/reports"],["👥","الموردون","/pos/suppliers"],["⚙️","إعدادات المتجر","/pos/settings"]].map(([icon,label,href]) => <Link key={href} href={href} className="flex min-h-20 items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm font-bold transition hover:border-orange-300 hover:bg-orange-50"><span className="text-xl">{icon}</span>{label}</Link>)}
