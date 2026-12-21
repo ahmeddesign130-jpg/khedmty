@@ -1149,7 +1149,7 @@ html[data-theme="dark"] main :where(input,textarea,select)::placeholder {
 }
 html[data-theme="dark"] main :where(a:not([class*="bg-"]),button:not([class*="bg-"])) {
 }
-html[data-theme="dark"] main :where(button[class*="bg-orange"],a[class*="bg-orange"],button[class*="bg-[#14213d]"],a[class*="bg-[#14213d]"]) {
+html[data-theme="dark"] main :where(button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],button[class*="bg-[#14213d]"],a[class*="bg-[#14213d]"]) {
 }
 html[data-theme="dark"] main :where(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) {
 }
@@ -1191,7 +1191,7 @@ html[data-theme="dark"] main :where(input,textarea,select) {
 html[data-theme="dark"] main :where(input,textarea,select)::placeholder {
   opacity:1 !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-amber"] {
 }
 html[data-theme="dark"] main :where(.text-orange-400,.text-orange-500,.text-orange-600,.text-amber-400,.text-amber-500,.text-amber-600) {
@@ -1259,7 +1259,7 @@ html[data-theme="dark"] main :where(.text-slate-400,.text-slate-500,.text-slate-
 html[data-theme="dark"] main :where(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) {
   color:#ffb477 !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"] { color:#fff !important; }
+html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"] { color:#fff !important; }
 html[data-theme="dark"] main :where(button,a)[class*="bg-amber"] { color:#211b0b !important; }
 
 .home-nav-shell {
@@ -1766,7 +1766,7 @@ html[data-theme="dark"] main :where(button,a)[class*="bg-gray-50"] {
   color:#17233d !important;
   -webkit-text-fill-color:#17233d !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-green"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-red"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gradient-to-"] {
@@ -2030,7 +2030,7 @@ html[data-theme="dark"] main :where(button,a)[class*="bg-slate-50"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gray-50"] {
   background:#fff !important; color:#17233d !important; -webkit-text-fill-color:#17233d !important;
 }
-html[data-theme="dark"] main :where(button,a)[class*="bg-orange"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-green"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-red"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gradient-to-"] {
@@ -2629,8 +2629,8 @@ button[aria-disabled="true"][class*="bg-[#14213d]"] {
   color: #fff !important;
   background-color: #14213d !important;
 }
-button:disabled[class*="bg-orange-"],
-button[aria-disabled="true"][class*="bg-orange-"] {
+button:disabled[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
+button[aria-disabled="true"][class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"] {
   color: #fff !important;
 }
 button:disabled[class*="bg-white"],

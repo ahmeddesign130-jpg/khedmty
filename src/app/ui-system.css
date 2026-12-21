@@ -99,13 +99,13 @@ main button:focus-visible, main a:focus-visible, #khedmty-side-menu button:focus
   outline: 3px solid rgb(244 119 33 / 55%) !important;
   outline-offset: 3px !important;
 }
-main button[type="submit"], main button[class*="bg-orange-"], main a[class*="bg-orange-"] {
+main button[type="submit"], main button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"], main a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"] {
   min-height: 44px;
   font-weight: 650;
   box-shadow: none !important;
   transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
-main button[type="submit"]:hover, main button[class*="bg-orange-"]:hover, main a[class*="bg-orange-"]:hover {
+main button[type="submit"]:hover, main button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"]:hover, main a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"]:hover {
   box-shadow: none !important;
 }
 
@@ -271,7 +271,7 @@ html[data-theme="dark"] main [class*="bg-[#14213d]"],
 html[data-theme="dark"] main [class*="bg-[#14233f]"],
 html[data-theme="dark"] main [class*="bg-slate-900"],
 html[data-theme="dark"] main [class*="bg-blue-950"] { background-color: #14213d !important; }
-html[data-theme="dark"] main [class*="text-orange-"] { color: #d96518 !important; }
+html[data-theme="dark"] main [class~="text-400"],[class~="text-500"],[class~="text-600"],[class~="text-700"] { color: #d96518 !important; }
 html[data-theme="dark"] .auth-readable :where(h1,h2,h3,p,label,span) { color: #17243d !important; }
 
 /* Keep role dashboards and admin workspaces comfortable on narrow screens. */
@@ -419,7 +419,7 @@ main :where(input, select, textarea):focus {
   border-color: var(--kh-brand) !important;
   box-shadow: 0 0 0 4px rgb(237 116 31 / 11%) !important;
 }
-main :where(button[class*="bg-orange"], a[class*="bg-orange"], button[class*="bg-[#f47721]"], a[class*="bg-[#f47721]"]) {
+main :where(button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"], a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"], button[class*="bg-[#f47721]"], a[class*="bg-[#f47721]"]) {
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }
