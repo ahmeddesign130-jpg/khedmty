@@ -94,11 +94,9 @@ jobs:
       - run: npm install
       - run: npx prisma generate
       - run: npx prisma db push --skip-generate
-      - name: The migrations apply to the same database
-        run: |
-          DB="${DATABASE_URL%%\?*}"
-          for M in prisma/migrations/*/; do
-            psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
-          done
+      # The schema comes from schema.prisma here. The migrations themselves are
+      # exercised in the validate job, against their own database, because the
+      # oldest ones were written for a database built by db push and are not
+      # idempotent on their own.
       - name: Approval against a real Postgres
         run: node --test tests/integration/*.test.mjs
