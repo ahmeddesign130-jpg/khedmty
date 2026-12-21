@@ -36,7 +36,7 @@ export default async function LoginPage({
       <div className="gx-mesh" aria-hidden="true" />
       <section className="gx-auth-card">
         <div className="gx-auth-brand">
-          <span className="gx-brand-mark">ت</span>
+          <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
           <span>تجاري</span>
         </div>
 

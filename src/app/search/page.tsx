@@ -61,7 +61,7 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
       <header className="gx-public-head">
         <div className="gx-public-bar">
           <Link href="/" className="gx-brand" aria-label="تجاري">
-            <span className="gx-brand-mark">ت</span>
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
             <span>تجاري</span>
           </Link>
           <form className="gx-public-search" action="/search" method="GET">

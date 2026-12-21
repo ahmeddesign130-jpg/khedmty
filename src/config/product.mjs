@@ -29,7 +29,7 @@ export const PRODUCT = Object.freeze({
   logo: Object.freeze({
     mark: "/brand/mark.svg",
     markMonoWhite: "/brand/mark-mono-white.svg",
-    markMonoGreen: "/brand/mark-mono-green.svg",
+    markMonoNavy: "/brand/mark-mono-navy.svg",
     wordmarkAr: "/brand/wordmark-ar.svg",
     wordmarkEn: "/brand/wordmark-en.svg",
     icon16: "/brand/icon-16.png",

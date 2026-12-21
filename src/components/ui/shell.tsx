@@ -47,7 +47,7 @@ export function Shell({
         <aside className="gx-side" data-open={open ? "true" : "false"}>
           <div className="gx-side-inner">
             <div className="gx-brand">
-              <span className="gx-brand-mark">ت</span>
+              <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
               <span>تجاري</span>
             </div>
             <nav className="gx-nav" aria-label="التنقل الرئيسي">

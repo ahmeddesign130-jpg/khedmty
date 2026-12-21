@@ -19,16 +19,28 @@ test("every logo path in the config points at a real file", () => {
   }
 });
 
-test("the mark is two shapes in the brand green and white", () => {
+// The palette moved from green and white to navy and orange, and the mark is now
+// the shopfront (direction A). This test used to assert the green mark; it now
+// guards the mark that actually ships.
+test("the mark is the shopfront in brand navy and orange", () => {
   const svg = readFileSync(`${root}public/brand/mark.svg`, "utf8");
-  assert.match(svg, /#0F5132/, "the square must be the brand primary");
-  assert.match(svg, /#FFFFFF/, "the mark must be white");
+  assert.match(svg, /#131921/, "the tile must be the brand navy");
+  assert.match(svg, /#F59E0B/, "the shopfront must be the brand orange");
   assert.doesNotMatch(svg, /gradient|filter|shadow/i, "no gradients, filters or shadows");
-  // The shopfront is one path with the doorway cut out, and the canopy is a bar
-  // plus three bays, plus the two dots.
+  assert.doesNotMatch(svg, /#0F5132/i, "the old green must be gone");
+  // One tile, one shopfront path with the doorway cut out of it: no detail that
+  // would disappear at 16px.
   assert.equal((svg.match(/<path/g) || []).length, 1);
   assert.match(svg, /fill-rule="evenodd"/, "the doorway must be cut out of the shopfront");
-  assert.equal((svg.match(/<rect/g) || []).length, 7, "square, canopy bar, three bays, two dots");
+  assert.equal((svg.match(/<rect/g) || []).length, 1, "one tile behind the shopfront");
+});
+
+test("the mono cuts are the same shape in one colour", () => {
+  const navy = readFileSync(`${root}public/brand/mark-mono-navy.svg`, "utf8");
+  const white = readFileSync(`${root}public/brand/mark-mono-white.svg`, "utf8");
+  assert.match(navy, /#131921/);
+  assert.match(white, /#FFFFFF/);
+  assert.doesNotMatch(white, /<rect/, "the mono cut carries no tile");
 });
 
 test("the icon set covers the sizes a browser and a phone ask for", () => {
