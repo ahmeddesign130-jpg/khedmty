@@ -99,13 +99,13 @@ main button:focus-visible, main a:focus-visible, #khedmty-side-menu button:focus
   outline: 3px solid rgb(15 81 50 / 55%) !important;
   outline-offset: 3px !important;
 }
-main button[type="submit"], main button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"], main a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"] {
+main button[type="submit"], main button[class~="bg-brand-400"],[class~="bg-brand-500"],[class~="bg-brand-600"],[class~="bg-brand-700"], main a[class~="bg-brand-400"],[class~="bg-brand-500"],[class~="bg-brand-600"],[class~="bg-brand-700"] {
   min-height: 44px;
   font-weight: 650;
   box-shadow: none !important;
   transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
 }
-main button[type="submit"]:hover, main button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"]:hover, main a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"]:hover {
+main button[type="submit"]:hover, main button[class~="bg-brand-400"],[class~="bg-brand-500"],[class~="bg-brand-600"],[class~="bg-brand-700"]:hover, main a[class~="bg-brand-400"],[class~="bg-brand-500"],[class~="bg-brand-600"],[class~="bg-brand-700"]:hover {
   box-shadow: none !important;
 }
 
@@ -420,7 +420,7 @@ main :where(input, select, textarea):focus {
   border-color: var(--kh-brand) !important;
   box-shadow: 0 0 0 4px rgb(15 81 50 / 11%) !important;
 }
-main :where(button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"], a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"], button[class*="bg-[#0F5132]"], a[class*="bg-[#0F5132]"]) {
+main :where(button[class~="bg-brand-400"],[class~="bg-brand-500"],[class~="bg-brand-600"],[class~="bg-brand-700"], a[class~="bg-brand-400"],[class~="bg-brand-500"],[class~="bg-brand-600"],[class~="bg-brand-700"], button[class*="bg-[#0F5132]"], a[class*="bg-[#0F5132]"]) {
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
 }

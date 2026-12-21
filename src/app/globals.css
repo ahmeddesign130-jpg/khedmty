@@ -2060,7 +2060,10 @@ main :where(label,p,li,td,th,small) { line-height:1.8; }
 }
 
 /* Light theme: never allow pale copy on white or pale cards. */
-html:not([data-theme="dark"]) main :where(.bg-white,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100,.bg-\[\#f7f8fa\],.bg-\[\#f6f7fb\]) :where(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-gray-100,.text-gray-200,.text-gray-300) {
+/* Pale copy inside a pale card takes dark ink. A control that carries its own
+   solid brand fill is excluded: it is white on green, and repainting it dark
+   made a disabled submit button read as #344258 on #0F5132 (1.09:1). */
+html:not([data-theme="dark"]) main :where(.bg-white,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100,.bg-\[\#f7f8fa\],.bg-\[\#f6f7fb\]) :where(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-gray-100,.text-gray-200,.text-gray-300):not([class*="bg-brand-5"]):not([class*="bg-brand-6"]):not([class*="bg-brand-7"]):not([class*="bg-brand-4"]) {
   color:#344258 !important; -webkit-text-fill-color:#344258 !important;
 }
 html:not([data-theme="dark"]) main :where(.text-slate-400,.text-gray-400,.text-zinc-400) { color:#596579 !important; }
