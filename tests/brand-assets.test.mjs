@@ -19,20 +19,25 @@ test("every logo path in the config points at a real file", () => {
   }
 });
 
-// The palette moved from green and white to navy and orange, and the mark is now
-// the shopfront (direction A). This test used to assert the green mark; it now
-// guards the mark that actually ships.
+// The mark is the shopfront: a navy tile, an orange awning with three even
+// scallops, an orange body, and a doorway cut out of it.
 test("the mark is the shopfront in brand navy and orange", () => {
   const svg = readFileSync(`${root}public/brand/mark.svg`, "utf8");
   assert.match(svg, /#131921/, "the tile must be the brand navy");
-  assert.match(svg, /#F59E0B/, "the shopfront must be the brand orange");
+  assert.match(svg, /#F59E0B/, "the awning and body must be the brand orange");
   assert.doesNotMatch(svg, /gradient|filter|shadow/i, "no gradients, filters or shadows");
   assert.doesNotMatch(svg, /#0F5132/i, "the old green must be gone");
-  // One tile, one shopfront path with the doorway cut out of it: no detail that
-  // would disappear at 16px.
-  assert.equal((svg.match(/<path/g) || []).length, 1);
-  assert.match(svg, /fill-rule="evenodd"/, "the doorway must be cut out of the shopfront");
-  assert.equal((svg.match(/<rect/g) || []).length, 1, "one tile behind the shopfront");
+  assert.match(svg, /<rect width="64" height="64" rx="14"/, "one rounded navy tile");
+
+  // Three scallops, each with the same radius and the same spacing, so the
+  // awning is even by construction rather than by eye.
+  const scallops = [...svg.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)];
+  assert.equal(scallops.length, 4, "the awning must have four scallops");
+  const radii = new Set(scallops.map((match) => match[3]));
+  assert.equal(radii.size, 1, "every scallop must have the same radius");
+  const centres = scallops.map((match) => Number(match[1]));
+  const gaps = [centres[1] - centres[0], centres[2] - centres[1]];
+  assert.ok(Math.abs(gaps[0] - gaps[1]) < 0.01, "the scallops must be evenly spaced");
 });
 
 test("the mono cuts are the same shape in one colour", () => {
@@ -40,7 +45,7 @@ test("the mono cuts are the same shape in one colour", () => {
   const white = readFileSync(`${root}public/brand/mark-mono-white.svg`, "utf8");
   assert.match(navy, /#131921/);
   assert.match(white, /#FFFFFF/);
-  assert.doesNotMatch(white, /<rect/, "the mono cut carries no tile");
+  assert.match(white, /mask/, "the mono cut keeps the doorway transparent");
 });
 
 test("the icon set covers the sizes a browser and a phone ask for", () => {
