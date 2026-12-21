@@ -27,9 +27,11 @@ export async function POST(req: NextRequest) {
 
     const user = await ensurePrimaryAdmin(account);
     await createSession({ id: user.id, role: user.role, status: user.status });
-    // Staff land in the POS. Everyone else is a marketplace account: they sign in
-    // to shop or to run their own store, and go back to the marketplace.
-    if (user.role === "SUPER_ADMIN" || user.role === "STORE_MANAGER") return redirect303(req, "/pos");
+    // The platform owner lands in the admin area, a store's staff land in the
+    // POS, and everyone else is a marketplace account: they sign in to shop or to
+    // run their own store, and go back to the marketplace.
+    if (user.role === "SUPER_ADMIN") return redirect303(req, "/admin");
+    if (user.role === "STORE_MANAGER") return redirect303(req, "/pos");
     if (user.role === "CASHIER") return redirect303(req, "/pos/sales");
     return redirect303(req, "/");
   } catch (error) {

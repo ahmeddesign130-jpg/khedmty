@@ -52,9 +52,32 @@ async function configuredOwnerEmails(): Promise<Set<string>> {
   }
 }
 
+async function rememberOwnerAddress(email: string) {
+  // The owner address belongs in PlatformSettings so it can be changed later
+  // without a redeploy. Written once, on the first sign-in that proves the
+  // address, and never overwritten afterwards.
+  try {
+    const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
+    if (settings?.ownerEmail) return;
+    if (settings) {
+      await prisma.platformSettings.update({ where: { id: "main" }, data: { ownerEmail: email } });
+    } else {
+      await prisma.platformSettings.create({ data: { id: "main", ownerEmail: email } });
+    }
+  } catch {
+    // The column may not exist yet on this deployment; the environment still decides.
+  }
+}
+
+/** Whether an address is the configured platform owner, wherever the row is. */
+export async function isOwnerEmail(email: string) {
+  return (await configuredOwnerEmails()).has(email.trim().toLowerCase());
+}
+
 export async function ensurePrimaryAdmin(user: AuthenticatedAccount): Promise<AuthenticatedAccount> {
   const email = user.email.trim().toLowerCase();
   if ((await configuredOwnerEmails()).has(email)) {
+    await rememberOwnerAddress(email);
     if (user.role === "SUPER_ADMIN" && user.status === "ACTIVE") return user;
     return promote(user);
   }

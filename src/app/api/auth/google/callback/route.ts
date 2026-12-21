@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { createSession, ensurePrimaryAdmin, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
+import { createSession, ensurePrimaryAdmin, isOwnerEmail, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { productHost } from "@/config/product.mjs";
 
@@ -76,10 +76,25 @@ export async function GET(req: NextRequest) {
     const emailVerified = claims.email_verified === true || claims.email_verified === "true";
     if (!subject || !email || !emailVerified) return fail(req, "google_profile");
 
-    const account = await prisma.user.findFirst({
+    const found = await prisma.user.findFirst({
       where: { email: { equals: email, mode: "insensitive" } },
       select: { id: true, email: true, role: true, status: true, emailVerifiedAt: true },
     });
+    // The owner address signs in as the owner even if no row exists yet: the
+    // platform must never be lockable by a missing record.
+    const account = found ?? (await isOwnerEmail(email)
+      ? await prisma.user.create({
+          data: {
+            email,
+            passwordHash: "",
+            role: "SUPER_ADMIN",
+            status: "ACTIVE",
+            displayName: typeof claims.name === "string" && claims.name ? claims.name : "مالك المنصة",
+            emailVerifiedAt: new Date(),
+          },
+          select: { id: true, email: true, role: true, status: true, emailVerifiedAt: true },
+        })
+      : null);
     if (!account) return fail(req, "google_account_required");
     const authorizedAccount = await ensurePrimaryAdmin(account);
     if (authorizedAccount.status === "SUSPENDED") return fail(req, "google_disabled");
@@ -87,9 +102,11 @@ export async function GET(req: NextRequest) {
     const verifiedAccount = !account.emailVerifiedAt
       ? await prisma.user.update({ where: { id: account.id }, data: { emailVerifiedAt: new Date() }, select: { id: true, role: true, status: true } })
       : authorizedAccount;
-    const destination = ["SUPER_ADMIN", "STORE_MANAGER"].includes(verifiedAccount.role)
-      ? "/pos"
-      : verifiedAccount.role === "CASHIER"
+    const destination = verifiedAccount.role === "SUPER_ADMIN"
+      ? "/admin"
+      : verifiedAccount.role === "STORE_MANAGER"
+        ? "/pos"
+        : verifiedAccount.role === "CASHIER"
         ? "/pos/sales"
         : "/";
     const sessionToken = await createSession({ id: verifiedAccount.id, role: verifiedAccount.role, status: verifiedAccount.status });
