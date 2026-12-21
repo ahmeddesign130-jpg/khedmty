@@ -98,6 +98,7 @@ model User {
   expenses         Expense[] @relation("ExpenseCreator")
   refundsIssued    SaleRefund[] @relation("RefundActor")
   store            Store?       @relation("StoreOwner")
+  storeOrders      StoreOrder[] @relation("StoreOrders")
 }
 
 model EmailOtp {
@@ -277,6 +278,8 @@ model Store {
   themePrimary          String?
   payments              StorePayment[]
   paymentMethods        StorePaymentMethod[]
+  storefrontProducts    StorefrontProduct[]
+  storeOrders           StoreOrder[]
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
 
@@ -440,6 +443,7 @@ model Product {
   saleItems     SaleItem[]
   purchaseItems PurchaseItem[]
   movements     StockMovement[]
+  storefrontListings StorefrontProduct[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -621,4 +625,91 @@ model Expense {
   createdAt     DateTime    @default(now())
   @@index([createdAt])
   @@index([cashSessionId, createdAt])
+}
+
+/// A shop's public catalogue.
+///
+/// This is deliberately not `Product`: a Product is what the shop keeps in its
+/// own till, with stock, cost and a barcode, while a StorefrontProduct is what
+/// the shop chooses to show the public. The optional link between them is made
+/// by the shop, never inferred, so publishing a catalogue cannot leak or rewrite
+/// the till's data.
+model StorefrontProduct {
+  id                 String   @id @default(cuid())
+  storeId            String
+  store              Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  inventoryProductId String?
+  inventoryProduct   Product? @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull)
+  name               String
+  description        String?  @db.Text
+  imageUrl           String?
+  unit               String   @default("قطعة")
+  price              Int
+  isPublished        Boolean  @default(false)
+  sortOrder          Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  orderLines         StoreOrderLine[]
+
+  @@unique([storeId, inventoryProductId])
+  @@index([storeId, isPublished])
+}
+
+enum StoreOrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+/// One customer order at one store. The goods total and the delivery fee are
+/// stored as two separate amounts, because they are settled separately.
+model StoreOrder {
+  id           String           @id @default(cuid())
+  orderNo      String           @unique
+  storeId      String
+  store        Store            @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  customerId   String
+  customer     User             @relation("StoreOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  status       StoreOrderStatus @default(PENDING_PAYMENT)
+  goodsTotal   Int
+  deliveryFee  Int              @default(0)
+  total        Int
+  addressText  String?          @db.Text
+  customerNote String?          @db.Text
+  placedAt     DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  lines        StoreOrderLine[]
+
+  @@index([storeId, status])
+  @@index([customerId, placedAt])
+}
+
+/// A line keeps the name and the price as they were when the order was placed,
+/// so a later catalogue edit cannot rewrite what the customer agreed to pay.
+model StoreOrderLine {
+  id                  String             @id @default(cuid())
+  orderId             String
+  order               StoreOrder         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  storefrontProductId String?
+  storefrontProduct   StorefrontProduct? @relation(fields: [storefrontProductId], references: [id], onDelete: SetNull)
+  nameSnapshot        String
+  unitSnapshot        String
+  unitPrice           Int
+  quantity            Int
+  lineTotal           Int
+  createdAt           DateTime           @default(now())
+
+  @@index([orderId])
+}
+
+/// One row per numbering scope. `next_document_number(scope)` increments it under
+/// a row lock, so two orders placed at the same moment can never take the same
+/// number.
+model NumberSequence {
+  scope String @id
+  next  Int    @default(1)
 }

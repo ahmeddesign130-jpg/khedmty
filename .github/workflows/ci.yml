@@ -51,6 +51,13 @@ jobs:
           psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
           psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/rollback.sql"
           psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
+      - name: Storefront catalogue migration applies, rolls back, and applies again
+        run: |
+          DB="${DATABASE_URL%%\?*}"
+          M=prisma/migrations/20261221190000_storefront_catalogue_orders
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/rollback.sql"
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
       - name: The migration leaves the database matching the Prisma schema
         run: |
           DB="${DATABASE_URL%%\?*}"
