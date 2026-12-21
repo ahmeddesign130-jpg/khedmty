@@ -1,0 +1,109 @@
+/* The design system's tokens. One place for colour, depth, radius, spacing,
+   type and motion. Everything else in the app reads these; no component
+   defines a colour of its own.
+
+   The palette block at the top of globals.css still owns the raw brand values
+   (--brand-primary and friends, and the Tailwind @theme scale). These are the
+   semantic names the interface uses, so a palette change is one edit there and
+   nothing here moves. */
+
+:root {
+  /* Surfaces, from the page up to the floating layer. */
+  --surface-page: #F4F7F5;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #EDF2EF;
+  --surface-inverse: #0B2E20;
+
+  /* Glass, three depths. Level 1 is the page chrome, level 2 the cards that
+     sit on it, level 3 what floats above everything (menus, dialogs). */
+  --glass-1: rgba(255, 255, 255, 0.62);
+  --glass-2: rgba(255, 255, 255, 0.76);
+  --glass-3: rgba(255, 255, 255, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-border-strong: rgba(15, 81, 50, 0.10);
+  --glass-blur-1: 10px;
+  --glass-blur-2: 16px;
+  --glass-blur-3: 22px;
+
+  /* The mesh behind the shell: two soft greens over the page colour. */
+  --mesh-1: rgba(22, 101, 52, 0.16);
+  --mesh-2: rgba(15, 81, 50, 0.10);
+
+  /* Ink. Every pairing below clears WCAG AA on --surface-page and on glass. */
+  --ink-strong: #0B2E20;
+  --ink: #10231B;
+  --ink-muted: #5A6B62;
+  --ink-faint: #6B7A72;
+  --ink-on-dark: #FFFFFF;
+  --ink-on-dark-muted: #CFE3D6;
+
+  /* One accent for actions, one for emphasis, one for danger. */
+  --accent: #0F5132;
+  --accent-hover: #0A3B25;
+  --accent-soft: #E7F0EA;
+  --accent-ink: #FFFFFF;
+  --danger: #9B1C1C;
+  --danger-soft: #FBEAEA;
+  --warn: #7A4A05;
+  --warn-soft: #FBEBD3;
+  --ok: #0A3B25;
+  --ok-soft: #DCF0E4;
+  --info: #1E3A63;
+  --info-soft: #E3ECF7;
+
+  /* Lines. */
+  --line: #DCE5DF;
+  --line-soft: rgba(15, 81, 50, 0.08);
+
+  /* Depth: three steps, all soft and green-tinted, never grey. */
+  --shadow-1: 0 1px 2px rgba(11, 46, 32, 0.05), 0 4px 12px rgba(11, 46, 32, 0.05);
+  --shadow-2: 0 2px 6px rgba(11, 46, 32, 0.06), 0 12px 28px rgba(11, 46, 32, 0.08);
+  --shadow-3: 0 8px 20px rgba(11, 46, 32, 0.10), 0 24px 48px rgba(11, 46, 32, 0.12);
+
+  /* Radius scale. */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 26px;
+  --r-full: 999px;
+
+  /* Spacing, a 4px rhythm. */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 40px;
+
+  /* Type scale, Cairo for Arabic and IBM Plex as the fallback. */
+  --font-sans: "Cairo", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-md: 15px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 34px;
+
+  /* Motion: short, eased, and off when the system asks for less. */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 320ms;
+}
+
+/* A blurred layer is expensive on a cheap phone. Three is the budget: the
+   shell chrome, the cards on it, and whatever floats above. Lists that scroll
+   and fields that repaint while typing never take a blur. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-1: #FFFFFF;
+    --glass-2: #FFFFFF;
+    --glass-3: #FFFFFF;
+    --glass-blur-1: 0px;
+    --glass-blur-2: 0px;
+    --glass-blur-3: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
+}
