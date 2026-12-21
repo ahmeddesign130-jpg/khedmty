@@ -2812,3 +2812,12 @@ html[data-palette] body main .auth-v7-card a[class] {
   -webkit-text-fill-color: var(--brand-primary) !important;
   background-image: none !important;
 }
+
+/* A control on the navy fill keeps white text, whether or not it is enabled:
+   the pale-card ink rule was repainting it to #243451 on #14213d (1.3:1). */
+html[data-palette] body main button[class*="bg-[#14213d]"],
+html[data-palette] body main a[class*="bg-[#14213d]"],
+html[data-palette] body main button[class*="bg-[#14213d]"] * {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
