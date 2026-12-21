@@ -120,7 +120,12 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
           ) : (
             <form action={decide} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 520 }}>
               <input type="hidden" name="id" value={complaint.id} />
-              <input type="hidden" name="decision" value="UPHELD" />
+              <label>القرار
+                <select name="decision" className="gx-input" style={{ marginTop: 6 }} defaultValue="UPHELD">
+                  <option value="UPHELD">تأييد الشكوى</option>
+                  <option value="DISMISSED">رفض الشكوى</option>
+                </select>
+              </label>
               <label>ملاحظة القرار
                 <textarea name="note" rows={3} className="gx-input" style={{ marginTop: 6 }} />
               </label>
