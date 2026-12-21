@@ -2681,9 +2681,10 @@ html[data-palette] body [class~="bg-orange-100"],
 html[data-palette] body [class~="bg-orange-200"],
 html[data-palette] body [class~="bg-orange-300"] { background-color:var(--brand-tint-strong) !important; }
 
-/* Text. */
+/* Text. The 300 and 400 shades sit on dark panels, so they take the light
+   tint; the darker shades take the greens. */
 html[data-palette] body [class~="text-orange-300"],
-html[data-palette] body [class~="text-orange-400"],
+html[data-palette] body [class~="text-orange-400"] { color:var(--brand-on-dark-tint) !important; }
 html[data-palette] body [class~="text-orange-500"],
 html[data-palette] body [class~="text-orange-600"] { color:var(--brand-accent) !important; }
 html[data-palette] body [class~="text-orange-700"],
