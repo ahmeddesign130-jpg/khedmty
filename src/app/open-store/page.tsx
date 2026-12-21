@@ -28,10 +28,15 @@ export default function OpenStorePage() {
     if (!idFront || !idBack) { setError("صوّر البطاقة من الوش والضهر وارفعهم الاتنين."); return; }
     setBusy(true);
     try {
+      const payload = Object.fromEntries(form.entries()) as Record<string, unknown>;
       const response = await fetch("/api/open-store", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(Object.fromEntries(form.entries())),
+        body: JSON.stringify({
+          ...payload,
+          termsAccepted: form.get("termsAccepted") === "on",
+          termsVersion: "2026-12-21",
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "تعذر إنشاء المتجر.");
@@ -149,6 +154,13 @@ export default function OpenStorePage() {
             </fieldset>
             <label>لوجو المتجر (اختياري)
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setLogo(event.target.files?.[0] ?? null)} style={{ marginTop: 6 }} />
+            </label>
+
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+              <input type="checkbox" name="termsAccepted" required style={{ marginTop: 4 }} />
+              <span style={{ fontSize: "var(--text-sm)" }}>
+                أوافق على <Link className="gx-link" href="/terms" target="_blank">الشروط والأحكام</Link>، وعلى رفع صورتي البطاقة لمراجعة الإدارة.
+              </span>
             </label>
 
             <button type="submit" className="gx-btn gx-btn-primary" disabled={busy} style={{ marginTop: "var(--s-2)" }}>

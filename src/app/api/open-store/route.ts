@@ -26,12 +26,17 @@ export async function POST(request: Request) {
     const city = String(body.city || "").trim();
     const category = String(body.category || "").trim();
     const description = String(body.description || "").trim();
+    const termsAccepted = body?.termsAccepted === true;
+    const termsVersion = String(body?.termsVersion || "").trim();
 
     if (name.length < 2) return NextResponse.json({ message: "اكتب اسم المتجر." }, { status: 400 });
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return NextResponse.json({ message: "اكتب بريدًا إلكترونيًا صحيحًا." }, { status: 400 });
     if (!/^01[0-9]{9}$/.test(phone)) return NextResponse.json({ message: "اكتب رقم موبايل مصري صحيح مثل 01012345678." }, { status: 400 });
     if (password.length < 8) return NextResponse.json({ message: "كلمة المرور ٨ أحرف على الأقل." }, { status: 400 });
     if (!address) return NextResponse.json({ message: "اكتب عنوان المتجر." }, { status: 400 });
+    if (!termsAccepted || !termsVersion) {
+      return NextResponse.json({ message: "لازم توافق على الشروط والأحكام قبل إنشاء المتجر." }, { status: 400 });
+    }
 
     const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
     if (existing) return NextResponse.json({ message: "هذا البريد مسجّل بالفعل. سجّل الدخول بدلًا من إنشاء حساب جديد." }, { status: 409 });
@@ -48,6 +53,8 @@ export async function POST(request: Request) {
           status: "ACTIVE",
           displayName: ownerName || name,
           emailVerifiedAt: new Date(),
+          termsAcceptedAt: new Date(),
+          termsVersion,
         },
         select: { id: true, role: true, status: true },
       });

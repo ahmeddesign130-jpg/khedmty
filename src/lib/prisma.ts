@@ -159,6 +159,28 @@ async function ensureCompatibilitySchema() {
         `ALTER TABLE IF EXISTS public."PlatformSettings"
          ALTER COLUMN "commissionRate" SET DEFAULT 20`
       );
+      // Complaints: the only route by which an ID document can be released.
+      await basePrisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS public."Complaint" (
+          "id" TEXT NOT NULL,
+          "storeId" TEXT NOT NULL,
+          "complainantId" TEXT NOT NULL,
+          "subject" TEXT NOT NULL,
+          "body" TEXT NOT NULL,
+          "evidencePath" TEXT,
+          "status" TEXT NOT NULL DEFAULT 'OPEN',
+          "decidedById" TEXT,
+          "decidedAt" TIMESTAMPTZ,
+          "decisionNote" TEXT,
+          "releasedFront" BOOLEAN NOT NULL DEFAULT false,
+          "releasedBack" BOOLEAN NOT NULL DEFAULT false,
+          "releasedAt" TIMESTAMPTZ,
+          "releasedById" TEXT,
+          "merchantNotifiedAt" TIMESTAMPTZ,
+          "createdAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          CONSTRAINT "Complaint_pkey" PRIMARY KEY ("id")
+        )`
+      );
       // The merchant's national ID paths, kept on the store row.
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."Store"
