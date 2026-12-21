@@ -2651,6 +2651,18 @@ button[aria-disabled="true"][class*="bg-white"] {
   border-color: #cbd5e1 !important;
 }
 
+/* The palette these rules read. An earlier rewrite of this block dropped these
+   declarations, which left every var(--brand-*) invalid: the login button and the
+   menu chip fell back to transparent and their white icons disappeared. */
+:root {
+  --brand-primary:#0F5132;
+  --brand-primary-hover:#0A3B25;
+  --brand-accent:#166534;
+  --brand-navy:#0B2E20;
+  --brand-tint:#E7F0EA;
+  --brand-tint-strong:#CFE3D6;
+  --brand-on-primary:#FFFFFF;
+}
 /* Live contrast hotfix.
    Measured on the deployed build at 390x844: the primary buttons rendered white
    on #F47721 at 2.8:1, two links sat at 4.02:1 and 3.19:1 on #F5F7FB, and the
