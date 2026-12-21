@@ -2686,9 +2686,13 @@ button[aria-disabled="true"][class*="bg-[#14213d]"] {
   color: #fff !important;
   background-color: var(--brand-navy) !important;
 }
+/* A disabled primary action looks disabled and stays readable: the pale tint
+   with dark ink, 8.5:1, instead of white text on the full-strength green. */
 button:disabled[class*="bg-brand-5"],
 button[aria-disabled="true"][class*="bg-brand-5"] {
-  color: #fff !important;
+  background-color: var(--brand-tint-strong) !important;
+  color: var(--brand-navy) !important;
+  -webkit-text-fill-color: var(--brand-navy) !important;
 }
 button:disabled[class*="bg-white"],
 button[aria-disabled="true"][class*="bg-white"] {
