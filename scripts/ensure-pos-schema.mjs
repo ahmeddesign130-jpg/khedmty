@@ -44,7 +44,15 @@ async function main() {
     "CREATE INDEX IF NOT EXISTS \"PurchaseItem_purchaseId_idx\" ON \"PurchaseItem\"(\"purchaseId\")",
     "CREATE INDEX IF NOT EXISTS \"PurchaseItem_productId_idx\" ON \"PurchaseItem\"(\"productId\")",
     "CREATE INDEX IF NOT EXISTS \"StockMovement_productId_createdAt_idx\" ON \"StockMovement\"(\"productId\",\"createdAt\")",
-    "CREATE INDEX IF NOT EXISTS \"StockMovement_actorId_createdAt_idx\" ON \"StockMovement\"(\"actorId\",\"createdAt\")"
+    "CREATE INDEX IF NOT EXISTS \"StockMovement_actorId_createdAt_idx\" ON \"StockMovement\"(\"actorId\",\"createdAt\")",
+    // Phase 1: a per-role discount cap on the store settings.
+    "ALTER TABLE IF EXISTS \"StoreSettings\" ADD COLUMN IF NOT EXISTS \"maxCashierDiscountPercent\" INTEGER NOT NULL DEFAULT 10",
+    // Phase 1: every reversal of a sale is recorded, with the money that went back out.
+    "DO $pos$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'SaleReversalKind') THEN CREATE TYPE \"SaleReversalKind\" AS ENUM ('VOID','REFUND'); END IF; END $pos$",
+    "CREATE TABLE IF NOT EXISTS \"SaleRefund\" (\"id\" TEXT NOT NULL,\"saleId\" TEXT NOT NULL,\"kind\" \"SaleReversalKind\" NOT NULL,\"amount\" INTEGER NOT NULL,\"method\" TEXT NOT NULL DEFAULT 'CASH',\"reason\" TEXT NOT NULL,\"actorId\" TEXT NOT NULL,\"cashSessionId\" TEXT,\"createdAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT \"SaleRefund_pkey\" PRIMARY KEY (\"id\"),CONSTRAINT \"SaleRefund_saleId_fkey\" FOREIGN KEY (\"saleId\") REFERENCES \"Sale\"(\"id\") ON DELETE CASCADE ON UPDATE CASCADE,CONSTRAINT \"SaleRefund_actorId_fkey\" FOREIGN KEY (\"actorId\") REFERENCES \"User\"(\"id\") ON DELETE RESTRICT ON UPDATE CASCADE,CONSTRAINT \"SaleRefund_cashSessionId_fkey\" FOREIGN KEY (\"cashSessionId\") REFERENCES \"CashSession\"(\"id\") ON DELETE SET NULL ON UPDATE CASCADE)",
+    "CREATE INDEX IF NOT EXISTS \"SaleRefund_saleId_idx\" ON \"SaleRefund\"(\"saleId\")",
+    "CREATE INDEX IF NOT EXISTS \"SaleRefund_cashSessionId_createdAt_idx\" ON \"SaleRefund\"(\"cashSessionId\",\"createdAt\")",
+    "CREATE INDEX IF NOT EXISTS \"SaleRefund_createdAt_idx\" ON \"SaleRefund\"(\"createdAt\")"
   ];
   for (const statement of statements) await prisma.$executeRawUnsafe(statement);
   console.log("POS schema is ready (additive and repeatable).");
