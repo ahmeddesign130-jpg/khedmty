@@ -45,7 +45,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
             <p className="text-sm text-slate-300">رقم الطلب</p>
             <p className="mt-2 text-xl font-black" dir="ltr">{order.orderNo}</p>
             <p className="mt-5 text-sm text-slate-300">المبلغ المطلوب تحويله</p>
-            <p className="mt-2 text-3xl font-black text-orange-400">{order.total.toLocaleString("en-US")} EG</p>
+            <p className="mt-2 text-3xl font-black text-orange-400">{order.total.toLocaleString("en-US")} ج.م</p>
           </div>
 
           <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/60 p-5">

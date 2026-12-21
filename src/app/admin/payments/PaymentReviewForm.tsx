@@ -24,7 +24,7 @@ export default function PaymentReviewForm({ paymentId, action, hasReceipt }: Pro
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "تعذر تحليل الإيصال.");
       const status = aiLabels[data.analysis?.status] || "اكتمل التحليل المساعد";
-      setAiMessage(`${status}. المبلغ المقروء: ${data.analysis?.amount ?? "غير واضح"} EG. الثقة: ${data.analysis?.confidence ?? 0}%.`);
+      setAiMessage(`${status}. المبلغ المقروء: ${data.analysis?.amount ?? "غير واضح"} ج.م. الثقة: ${data.analysis?.confidence ?? 0}%.`);
       router.refresh();
     } catch (error) {
       setAiMessage(error instanceof Error ? error.message : "تعذر تحليل الإيصال.");

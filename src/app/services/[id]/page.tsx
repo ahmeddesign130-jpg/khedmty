@@ -173,7 +173,7 @@ export default async function ServiceDetailsPage({
                   <div className="flex justify-between gap-3">
                     <span className="font-bold">الإجمالي المطلوب</span>
                     <span className="text-2xl font-black text-orange-400">
-                      {total.toLocaleString("en-US")} EG
+                      {total.toLocaleString("en-US")} ج.م
                     </span>
                   </div>
                 </div>

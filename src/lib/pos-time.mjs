@@ -80,7 +80,7 @@ export function startOfMonth(date = new Date()) {
 
 /** "1,234 EG" */
 export function formatMoney(amount) {
-  return `${MONEY.format(Math.round(Number(amount) || 0))} EG`;
+  return `${MONEY.format(Math.round(Number(amount) || 0))} ج.م`;
 }
 
 /** "1,234", Western digits, no currency. */
