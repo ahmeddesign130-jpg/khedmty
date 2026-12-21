@@ -44,18 +44,9 @@ export default async function MarketplaceHome() {
             <span>تجاري</span>
           </Link>
           <form className="gx-public-search" action="/search" method="GET">
-            <label className="gx-select gx-select-cat">
-              <span className="gx-select-label">الكل</span>
-              <select name="category" defaultValue="">
-                <option value="">كل الأقسام</option>
-                <option value="grocery">بقالة</option>
-                <option value="home">منزل</option>
-                <option value="care">عناية</option>
-              </select>
-            </label>
             <label className="gx-search">
               <Icon name="search" size={18} />
-              <input type="search" name="q" placeholder="ابحث عن منتج أو متجر" aria-label="ابحث عن منتج أو متجر" />
+              <input type="search" name="q" placeholder="ابحث عن متجر" aria-label="ابحث عن متجر" />
             </label>
             <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
               <Icon name="search" size={18} />
@@ -73,12 +64,8 @@ export default async function MarketplaceHome() {
           </nav>
         </div>
         <div className="gx-cat-strip">
-          <Link href="/search" className="gx-cat">كل الأقسام</Link>
-          <Link href="/search?category=grocery" className="gx-cat">بقالة</Link>
-          <Link href="/search?category=home" className="gx-cat">منزل</Link>
-          <Link href="/search?category=care" className="gx-cat">عناية</Link>
+          <Link href="/search" className="gx-cat">كل المتاجر</Link>
           <Link href="/search?sort=new" className="gx-cat">وصل حديثًا</Link>
-          <Link href="/search?sort=offers" className="gx-cat">عروض</Link>
         </div>
       </header>
 

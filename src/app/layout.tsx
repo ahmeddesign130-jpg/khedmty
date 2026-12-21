@@ -41,8 +41,8 @@ const structuredData = {
 };
 
 export const metadata: Metadata = {
-  title: `${PRODUCT.nameAr} | نظام نقاط البيع`,
-  description: "نظام نقاط بيع لإدارة الكاشير والفواتير والمنتجات والمخزون والمشتريات وتقارير المتجر.",
+  title: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
+  description: "سوق المتاجر المصرية: اطلب من متاجر مدينتك الموثقة، وادفع عند الاستلام أو بالمحفظة.",
   applicationName: `${PRODUCT.name} ${PRODUCT.line}`,
   ...(productBaseUrl() ? { metadataBase: new URL(productBaseUrl()) } : {}),
   icons: {
@@ -53,8 +53,8 @@ export const metadata: Metadata = {
     apple: [{ url: PRODUCT.logo.icon180, sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: `${PRODUCT.nameAr} | إدارة متجرك بسهولة`,
-    description: "كاشير ومخزون وفواتير ومشتريات وتقارير في نظام نقاط بيع واحد.",
+    title: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
+    description: "اطلب من متاجر مدينتك الموثقة، وادفع عند الاستلام أو بالمحفظة.",
     siteName: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
     locale: "ar_EG",
     type: "website",
@@ -69,8 +69,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${PRODUCT.nameAr} | نظام نقاط البيع`,
-    description: "إدارة المتاجر ونقاط البيع والمخزون.",
+    title: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
+    description: "اطلب من متاجر مدينتك الموثقة، وادفع عند الاستلام أو بالمحفظة.",
     images: [logoUrl],
   },
   verification: {

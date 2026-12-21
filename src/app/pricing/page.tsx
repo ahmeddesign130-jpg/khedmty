@@ -1,3 +1,3 @@
 import {redirect} from "next/navigation";
-export const metadata={title:"تجاري POS | إعدادات المتجر"};
-export default function PricingPage(){redirect("/pos/settings");}
+export const metadata={title:"الاشتراك | تجاري",description:"افتح متجرك على تجاري وأكمل اشتراكك ليظهر للعملاء."};
+export default function PricingPage(){redirect("/register");}

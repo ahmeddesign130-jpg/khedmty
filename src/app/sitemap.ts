@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   if (!siteUrl) return [];
   return [
     { url: siteUrl, lastModified, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl}/search`, lastModified, changeFrequency: "daily", priority: 0.8 },
     { url: `${siteUrl}/terms`, lastModified, changeFrequency: "monthly", priority: 0.4 },
   ];
 }
