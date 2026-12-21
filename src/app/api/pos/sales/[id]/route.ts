@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { buildRefundStockPlan } from "@/lib/pos-calculations.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -35,22 +36,29 @@ export async function PATCH(
       });
       if (changed.count !== 1) throw new Error("SALE_CLOSED");
 
-      for (const item of current.items) {
-        const product = await tx.product.findUnique({ where: { id: item.productId } });
-        if (!product) throw new Error("PRODUCT_MISSING");
-        const nextQty = product.stockQuantity + item.quantity;
+      const productIds = [...new Set(current.items.map((item) => item.productId))];
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, stockQuantity: true },
+      });
+      const currentStockByProductId = Object.fromEntries(
+        products.map((product) => [product.id, product.stockQuantity]),
+      );
+      const stockPlan = buildRefundStockPlan({ saleItems: current.items, currentStockByProductId });
+
+      for (const step of stockPlan) {
         await tx.product.update({
-          where: { id: product.id },
-          data: { stockQuantity: { increment: item.quantity } },
+          where: { id: step.productId },
+          data: { stockQuantity: { increment: step.quantity } },
         });
         await tx.stockMovement.create({
           data: {
-            productId: product.id,
+            productId: step.productId,
             actorId: user.id,
             type: "RETURN_IN",
-            quantity: item.quantity,
-            beforeQty: product.stockQuantity,
-            afterQty: nextQty,
+            quantity: step.quantity,
+            beforeQty: step.beforeQty,
+            afterQty: step.afterQty,
             reference: current.invoiceNo,
             note: parsed.data.note,
           },
