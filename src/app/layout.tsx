@@ -10,8 +10,8 @@ import { SiteSoundEffects } from "@/components/site-sound-effects";
 import { getCurrentUser } from "@/lib/auth";
 import { PRODUCT, productBaseUrl, productUrl } from "@/config/product.mjs";
 
-// The logo asset keeps its file name; only the name shown to people changes.
-const logoUrl = productUrl("/khedmty-logo.jpg");
+// The mark and its sizes come from the config, next to the name.
+const logoUrl = productUrl(PRODUCT.logo.icon512);
 
 
 const structuredData = {
@@ -44,8 +44,11 @@ export const metadata: Metadata = {
   applicationName: `${PRODUCT.name} ${PRODUCT.line}`,
   ...(productBaseUrl() ? { metadataBase: new URL(productBaseUrl()) } : {}),
   icons: {
-    icon: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],
+    icon: [
+      { url: PRODUCT.logo.icon32, sizes: "32x32", type: "image/png" },
+      { url: PRODUCT.logo.icon192, sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: PRODUCT.logo.icon180, sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     title: `${PRODUCT.nameAr} | إدارة متجرك بسهولة`,
@@ -56,9 +59,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: logoUrl,
-        width: 1200,
-        height: 630,
-        alt: "شعار تجاري POS",
+        width: 512,
+        height: 512,
+        alt: `شعار ${PRODUCT.nameAr}`,
       },
     ],
   },
@@ -94,7 +97,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <PreferenceInitializer userId={user?.id ?? "guest"} />
         <SiteSoundEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-        <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand text-xl font-black leading-none tracking-normal sm:text-2xl">{PRODUCT.nameAr}</Link>
+        <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand flex items-center gap-2 text-xl font-black leading-none tracking-normal sm:text-2xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={PRODUCT.logo.mark} alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-[7px]" />
+          <span>{PRODUCT.nameAr}</span>
+        </Link>
         {children}
         <SideNavigation role={activeRole} userId={user?.id ?? "guest"} />
       </body>

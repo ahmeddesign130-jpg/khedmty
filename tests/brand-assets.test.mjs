@@ -24,9 +24,11 @@ test("the mark is two shapes in the brand green and white", () => {
   assert.match(svg, /#0F5132/, "the square must be the brand primary");
   assert.match(svg, /#FFFFFF/, "the mark must be white");
   assert.doesNotMatch(svg, /gradient|filter|shadow/i, "no gradients, filters or shadows");
-  // A square and two shapes only: one rect, one path, one stem.
+  // The shopfront is one path with the doorway cut out, and the canopy is a bar
+  // plus three bays, plus the two dots.
   assert.equal((svg.match(/<path/g) || []).length, 1);
-  assert.equal((svg.match(/<rect/g) || []).length, 2);
+  assert.match(svg, /fill-rule="evenodd"/, "the doorway must be cut out of the shopfront");
+  assert.equal((svg.match(/<rect/g) || []).length, 7, "square, canopy bar, three bays, two dots");
 });
 
 test("the icon set covers the sizes a browser and a phone ask for", () => {

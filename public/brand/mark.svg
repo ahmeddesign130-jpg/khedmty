@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Togarya">
   <title>Togarya</title>
   <rect width="64" height="64" rx="14" fill="#0F5132"/>
-  <path d="M13 16H51V24.5H42L32 28.5L22 24.5H13Z" fill="#FFFFFF"/>
-  <rect fill="#FFFFFF" x="28.5" y="27.8" width="7" height="22.2"/>
+  <rect x="5" y="11" width="54" height="12" fill="#FFFFFF"/>
+  <rect x="5" y="20.5" width="16.8" height="9.0" rx="3.6" fill="#FFFFFF"/>
+  <rect x="23.4" y="20.5" width="17.2" height="9.0" rx="3.6" fill="#FFFFFF"/>
+  <rect x="41.6" y="20.5" width="17.4" height="9.0" rx="3.6" fill="#FFFFFF"/>
+  <path d="M13 30H51V54H13Z M27 38H37V54H27Z" fill="#FFFFFF" fill-rule="evenodd"/>
+  <rect x="25" y="1" width="6" height="6" rx="1.4" fill="#FFFFFF"/>
+  <rect x="33" y="1" width="6" height="6" rx="1.4" fill="#FFFFFF"/>
 </svg>
