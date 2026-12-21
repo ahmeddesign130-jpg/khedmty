@@ -5,9 +5,9 @@ import { Alert, Button } from "@/components/ui/primitives";
 
 const errors: Record<string, string> = {
   missing: "اكتب البريد الإلكتروني وكلمة المرور.",
-  staff_only: "إنشاء حسابات الموظفين يتم من داخل لوحة المتجر بواسطة الإدارة.",
-  pos_access: "هذا الحساب ليس لديه صلاحية دخول نظام نقاط البيع. تواصل مع مدير المتجر.",
-  google_pos_access: "حساب Google هذا ليس ضمن حسابات موظفي المتجر.",
+  staff_only: "افتح متجرك من صفحة إنشاء حساب جديد.",
+  pos_access: "الحساب ده مش مرتبط بمتجر على تجاري. تقدر تفتح متجرك وتدخل بعد ما يتراجع.",
+  google_pos_access: "حساب Google ده مش مرتبط بمتجر على تجاري.",
   invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
   suspended: "هذا الحساب موقوف. تواصل مع إدارة تجاري.",
   server: "حصل خطأ أثناء تسجيل الدخول. حاول مرة أخرى بعد قليل.",
@@ -40,7 +40,7 @@ export default async function LoginPage({
         </div>
 
         <h1>تسجيل الدخول</h1>
-        <p className="gx-auth-sub">مبيعاتك ومخزونك وحساباتك في مكان واحد.</p>
+        <p className="gx-auth-sub">ادخل على حسابك في تجاري: تابع طلباتك، أو ابدأ متجرك وابدأ تبيع.</p>
 
         {params.verified === "1" ? <Alert tone="ok">تم تأكيد بريدك الإلكتروني. يمكنك الدخول الآن.</Alert> : null}
         {params.registered === "1" ? <Alert tone="ok">تم إنشاء الحساب. سجّل الدخول للمتابعة.</Alert> : null}
@@ -80,7 +80,12 @@ export default async function LoginPage({
           </Button>
         </form>
 
-        <p className="gx-auth-foot">تحتاج حساب موظف؟ تواصل مع مدير المتجر لإنشاء حسابك.</p>
+        <p className="gx-auth-foot">
+          لسه معندكش متجر على تجاري؟{" "}
+          <Link href="/register" prefetch={false} className="gx-link">
+            ابدأ متجرك
+          </Link>
+        </p>
         <Link href="/" className="gx-auth-back">
           العودة للرئيسية
         </Link>

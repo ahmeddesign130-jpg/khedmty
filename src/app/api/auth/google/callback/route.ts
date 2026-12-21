@@ -83,12 +83,15 @@ export async function GET(req: NextRequest) {
     if (!account) return fail(req, "google_account_required");
     const authorizedAccount = await ensurePrimaryAdmin(account);
     if (authorizedAccount.status === "SUSPENDED") return fail(req, "google_disabled");
-    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(authorizedAccount.role)) return fail(req, "pos_access");
 
     const verifiedAccount = !account.emailVerifiedAt
       ? await prisma.user.update({ where: { id: account.id }, data: { emailVerifiedAt: new Date() }, select: { id: true, role: true, status: true } })
       : authorizedAccount;
-    const destination = verifiedAccount.role === "CASHIER" ? "/pos/sales" : "/pos";
+    const destination = ["SUPER_ADMIN", "STORE_MANAGER"].includes(verifiedAccount.role)
+      ? "/pos"
+      : verifiedAccount.role === "CASHIER"
+        ? "/pos/sales"
+        : "/";
     const sessionToken = await createSession({ id: verifiedAccount.id, role: verifiedAccount.role, status: verifiedAccount.status });
     const response = NextResponse.redirect(new URL(destination, req.url));
     response.cookies.set(SESSION_COOKIE_NAME, sessionToken, SESSION_COOKIE_OPTIONS);

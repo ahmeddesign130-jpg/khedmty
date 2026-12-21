@@ -92,7 +92,10 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     if (!account) return null;
     const user = await ensurePrimaryAdmin(account);
     if (user.status === "SUSPENDED") return null;
-    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(user.role)) return null;
+    // Every signed-in person holds a session. Staff roles open the POS; customers
+    // and merchants are the marketplace's own accounts and must be able to sign
+    // in and stay signed in. The POS gates are on the POS routes, not here.
+    if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER", "MERCHANT", "CUSTOMER", "PROVIDER"].includes(user.role)) return null;
     return { id: user.id, role: user.role, status: user.status, displayName: user.displayName };
   } catch (error) {
     console.error("[auth-session] database_lookup_failed", {
