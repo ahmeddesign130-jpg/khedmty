@@ -5,13 +5,13 @@ import { useEffect } from "react";
 /**
  * Loads an alternative interface family only when the person has picked one.
  *
- * The default face is self-hosted through next/font. The alternatives are Google
- * families, and fetching that stylesheet for everyone would make every page wait
- * on a third party for text it does not use, so it is requested here, after the
- * page is interactive, and only for a preference that is not the default.
+ * The default face (Alexandria) and its fallback (IBM Plex Sans Arabic) are
+ * self-hosted through next/font. The other alternatives are Google families, and
+ * fetching that stylesheet for everyone would make every page wait on a third
+ * party for text it does not use, so it is requested here, after the page is
+ * interactive, and only for a preference that is not the bundled one.
  */
 const FAMILIES: Record<string, string> = {
-  alexandria: "Alexandria:wght@400;500;600;700;800;900",
   cairo: "Cairo:wght@400;500;600;700;800;900",
   tajawal: "Tajawal:wght@400;500;700;800;900",
   "noto-sans": "Noto+Sans+Arabic:wght@400;500;600;700;800",
@@ -30,7 +30,7 @@ const FAMILIES: Record<string, string> = {
 export function FontPreferenceLoader() {
   useEffect(() => {
     const chosen = document.documentElement.dataset.font;
-    if (!chosen || chosen === "ibm-plex") return;
+    if (!chosen || chosen === "ibm-plex" || chosen === "alexandria") return;
     const family = FAMILIES[chosen];
     if (!family) return;
     const id = `font-pref-${chosen}`;

@@ -11,7 +11,7 @@ import { PreferenceInitializer } from "@/components/preference-initializer";
 import { SiteSoundEffects } from "@/components/site-sound-effects";
 import { getCurrentUser } from "@/lib/auth";
 import { PRODUCT, productBaseUrl, productUrl } from "@/config/product.mjs";
-import { arabicSans } from "./fonts";
+import { arabicSans, interfaceFont } from "./fonts";
 import { FontPreferenceLoader } from "@/components/font-preference-loader";
 
 // The mark and its sizes come from the config, next to the name.
@@ -91,7 +91,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const user = await getCurrentUser();
   const activeRole = user?.status === "ACTIVE" ? user.role : null;
   return (
-    <html lang="ar" dir="rtl" className={arabicSans.variable}>
+    <html lang="ar" dir="rtl" className={`${interfaceFont.variable} ${arabicSans.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

@@ -329,7 +329,7 @@ html[data-locale="en"] body {
   letter-spacing: 0;
 }
 html[data-locale="ar"] body {
-  font-family: "Alexandria", "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--font-arabic), "Segoe UI", Tahoma, sans-serif;
 }
 
 
@@ -1029,13 +1029,13 @@ html { scroll-padding-top: 5rem; }
 /* Khedmty readability refresh: larger Arabic typography across every route. */
 html { font-size: 16px; }
 body {
-  font-family: "Alexandria", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
   font-size: 16px;
   line-height: 1.8;
   letter-spacing: 0;
 }
 html[data-locale="ar"] body {
-  font-family: "Alexandria", "IBM Plex Sans Arabic", Tahoma, sans-serif !important;
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", Tahoma, sans-serif !important;
 }
 main :where(.text-xs) { font-size: .84rem !important; line-height: 1.65 !important; }
 main :where(.text-sm) { font-size: .94rem !important; line-height: 1.7 !important; }
@@ -1680,7 +1680,7 @@ html[data-theme="dark"] .auth-readable :where(textarea)::placeholder {
 
 /* Strong, legible Arabic typography for authentication screens. */
 .auth-readable {
-  font-family:"Alexandria","IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif !important;
+  font-family:var(--font-arabic),"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,sans-serif !important;
   font-weight:700 !important;
   letter-spacing:0 !important;
 }
@@ -1703,7 +1703,7 @@ html[data-theme="dark"] .auth-readable :where(textarea)::placeholder {
 /* Final authentication typography: load and visibly apply Alexandria. */
 .auth-readable,
 .auth-readable :where(*) {
-  font-family: "Alexandria", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, sans-serif !important;
+  font-family: var(--font-arabic), "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, sans-serif !important;
 }
 .auth-readable :where(h1) {
   font-size: clamp(28px, 7vw, 36px) !important;
@@ -1746,7 +1746,7 @@ html[data-theme="dark"] .auth-readable .auth-creator-name {
   clear:both;
   color:#b94b0b;
   text-align:center;
-  font-family:"Alexandria",Arial,sans-serif;
+  font-family:var(--font-arabic),Arial,sans-serif;
   font-size:13px;
   font-weight:900;
   letter-spacing:.12em;
@@ -1917,7 +1917,7 @@ html[data-theme="dark"] .khedmty-side-drawer .ios-icon-glass {
 /* Khedmty typography + dark navigation contrast — enforced global layer */
 html body,
 html body :where(*):not(svg):not(path) {
-  font-family: "Alexandria", "DM Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
+  font-family: var(--font-arabic), "DM Sans", "Noto Sans Arabic", Tahoma, Arial, sans-serif !important;
 }
 html body {
   font-size: 17px !important;
@@ -2004,7 +2004,7 @@ html[data-theme="dark"] .khedmty-side-drawer .menu-preference-button.is-active {
 
 html { font-size:16px; }
 body, body :where(button,input,select,textarea) {
-  font-family:"Alexandria","Noto Sans Arabic",Tahoma,Arial,sans-serif !important;
+  font-family:var(--font-arabic),"Noto Sans Arabic",Tahoma,Arial,sans-serif !important;
 }
 html[lang="en"] body, html[data-locale="en"] body,
 html[lang="en"] body :where(button,input,select,textarea),
@@ -2538,7 +2538,7 @@ html[data-theme="dark"] main [class~="bg-white"],html[data-theme="dark"] main [c
 }
 html { scroll-behavior:smooth; }
 body {
-  font-family:"Alexandria","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif !important;
+  font-family:var(--font-arabic),"Noto Sans Arabic","Segoe UI",Tahoma,sans-serif !important;
   background:#f4f6fa !important;
   color:#17233d !important;
   letter-spacing:0 !important;

@@ -2,10 +2,11 @@
    components/font-preference-loader.tsx. The default face is self-hosted, so the
    page renders without waiting on a third party. */
 :root { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; --khedmty-accent-contrast:#fff; }
-html[data-font="alexandria"] body { font-family:"Alexandria","DM Sans",sans-serif!important; }
+/* The default face is bundled with the deployment (see fonts.ts). */
+html[data-font="alexandria"] body { font-family:var(--font-arabic),"IBM Plex Sans Arabic",Tahoma,sans-serif!important; }
 html[data-font="cairo"] body { font-family:"Cairo","DM Sans",sans-serif!important; }
 html[data-font="tajawal"] body { font-family:"Tajawal","DM Sans",sans-serif!important; }
-html[data-font="ibm-plex"] body { font-family:"IBM Plex Sans Arabic","DM Sans",sans-serif!important; }
+html[data-font="ibm-plex"] body { font-family:var(--font-plex),var(--font-arabic),Tahoma,sans-serif!important; }
 html[data-font="noto-sans"] body { font-family:"Noto Sans Arabic","DM Sans",sans-serif!important; }
 html[data-font="noto-kufi"] body { font-family:"Noto Kufi Arabic","DM Sans",sans-serif!important; }
 html[data-font="almarai"] body { font-family:"Almarai","DM Sans",sans-serif!important; }
@@ -17,7 +18,7 @@ html[data-font="mada"] body { font-family:"Mada","DM Sans",sans-serif!important;
 html[data-font="harmattan"] body { font-family:"Harmattan","DM Sans",sans-serif!important; }
 html[data-font="reem-kufi"] body { font-family:"Reem Kufi","DM Sans",sans-serif!important; }
 html[data-font="baloo"] body { font-family:"Baloo Bhaijaan 2","DM Sans",sans-serif!important; }
-html[data-locale="en"] body { font-family:"DM Sans",Arial,sans-serif!important; }
+html[data-locale="en"] body { font-family:var(--font-arabic),Arial,sans-serif!important; }
 html[data-palette="ocean"] { --khedmty-accent:#168aad; --khedmty-accent-strong:#126782; --khedmty-accent-soft:#e7f6fb; }
 html[data-palette="emerald"] { --khedmty-accent:#15966b; --khedmty-accent-strong:#0e7653; --khedmty-accent-soft:#e8f8f1; }
 html[data-palette="violet"] { --khedmty-accent:#7954c8; --khedmty-accent-strong:#603eaa; --khedmty-accent-soft:#f1edfb; }
