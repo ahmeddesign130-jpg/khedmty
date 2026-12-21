@@ -239,3 +239,8 @@
   .gx-hero h1 { font-size: var(--text-xl); }
   .gx-store-grid { grid-template-columns: 1fr; }
 }
+
+/* The marketplace brings its own header: the legacy global mark and the
+   floating menu button belong to the till, so they stay off this page. */
+body:has(.gx-market) > a.khedmty-global-brand { display: none !important; }
+body:has(.gx-market) .khedmty-menu-trigger { display: none !important; }

@@ -35,7 +35,7 @@ export default async function MarketplaceHome() {
   }
 
   return (
-    <div className="gx-shell" dir="rtl">
+    <div className="gx-shell gx-market" dir="rtl">
       <div className="gx-mesh" aria-hidden="true" />
       <header className="gx-public-head">
         <div className="gx-public-bar">
