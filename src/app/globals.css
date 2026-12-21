@@ -2663,32 +2663,56 @@ button[aria-disabled="true"][class*="bg-white"] {
   --brand-tint-strong:#CFE3D6;
   --brand-on-primary:#FFFFFF;
 }
-/* Live contrast hotfix.
-   Measured on the deployed build at 390x844: the primary buttons rendered white
-   on #F47721 at 2.8:1, two links sat at 4.02:1 and 3.19:1 on #F5F7FB, and the
-   passkey button rendered white on a pale cream background so it looked empty.
-   Colour only: no layout, no markup, no logic. The palette is the confirmed green.
 
-   The selectors are deliberately heavy. site-preferences.css repaints these same
-   classes per palette at two-class specificity and loads after this file, so a
-   single attribute selector loses; html[data-palette] body ... outranks it. */
-html[data-palette] body [class*="bg-orange-500"],
-html[data-palette] body [class*="bg-orange-600"],
-html[data-palette] body [class*="bg-orange-700"] { background-color:var(--brand-primary) !important; color:var(--brand-on-primary) !important; }
-html[data-palette] body [class*="hover:bg-orange-"]:hover { background-color:var(--brand-primary-hover) !important; }
-html[data-palette] body [class*="text-orange-600"],
-html[data-palette] body [class*="text-orange-700"],
-html[data-palette] body [class*="text-orange-800"],
-html[data-palette] body [class*="text-orange-900"] { color:var(--brand-accent) !important; }
-html[data-palette] body [class*="bg-orange-50"],
-html[data-palette] body [class*="bg-orange-100"] { background-color:var(--brand-tint) !important; }
-html[data-palette] body [class*="border-orange-200"],
-html[data-palette] body [class*="border-orange-300"] { border-color:var(--brand-tint-strong) !important; }
+/* Live contrast hotfix, v2. Colour only: no layout, no markup, no logic.
+   Every selector uses an exact class token ([class~="..."]) instead of a
+   substring match ([class*="..."]). The substring form was a real bug: the
+   token "bg-orange-50" is a prefix of "bg-orange-500", so the pale tint rule
+   painted over the solid green one and every solid button on the live POS
+   screens became white text on #E7F0EA at 1.16:1. An exact token can only
+   match itself, so that collision cannot come back here.
+
+   Order matters: the solid-fill rule is last, so an element that carries both
+   a solid fill and a text token still ends up white on green. */
+
+/* Soft fills. */
+html[data-palette] body [class~="bg-orange-50"] { background-color:var(--brand-tint) !important; }
+html[data-palette] body [class~="bg-orange-100"],
+html[data-palette] body [class~="bg-orange-200"],
+html[data-palette] body [class~="bg-orange-300"] { background-color:var(--brand-tint-strong) !important; }
+
+/* Text. */
+html[data-palette] body [class~="text-orange-300"],
+html[data-palette] body [class~="text-orange-400"],
+html[data-palette] body [class~="text-orange-500"],
+html[data-palette] body [class~="text-orange-600"] { color:var(--brand-accent) !important; }
+html[data-palette] body [class~="text-orange-700"],
+html[data-palette] body [class~="text-orange-800"],
+html[data-palette] body [class~="text-orange-900"] { color:var(--brand-primary) !important; }
+
+/* Borders. */
+html[data-palette] body [class~="border-orange-100"],
+html[data-palette] body [class~="border-orange-200"],
+html[data-palette] body [class~="border-orange-300"] { border-color:var(--brand-tint-strong) !important; }
+html[data-palette] body [class~="border-orange-400"],
+html[data-palette] body [class~="border-orange-500"] { border-color:var(--brand-accent) !important; }
+
+/* Solid fills and their hover states, last so they win over the text tokens. */
+html[data-palette] body [class~="hover:bg-orange-400"]:hover,
+html[data-palette] body [class~="hover:bg-orange-500"]:hover,
+html[data-palette] body [class~="hover:bg-orange-600"]:hover,
+html[data-palette] body [class~="hover:bg-orange-700"]:hover { background-color:var(--brand-primary-hover) !important; }
+html[data-palette] body [class~="bg-orange-400"],
+html[data-palette] body [class~="bg-orange-500"],
+html[data-palette] body [class~="bg-orange-600"],
+html[data-palette] body [class~="bg-orange-700"] { background-color:var(--brand-primary) !important; color:var(--brand-on-primary) !important; }
+
 /* The passkey button: dark text on its tinted surface, and a visible border. */
-html[data-palette] body .auth-v7-card button[type="button"][class*="bg-orange-50"] { color:var(--brand-navy) !important; border-color:var(--brand-tint-strong) !important; }
-html[data-palette] body .auth-v7-card button[type="button"][class*="bg-orange-50"] span { color:var(--brand-navy) !important; }
+html[data-palette] body .auth-v7-card button[type="button"][class~="bg-orange-50"] { color:var(--brand-navy) !important; border-color:var(--brand-tint-strong) !important; }
+html[data-palette] body .auth-v7-card button[type="button"][class~="bg-orange-50"] span { color:var(--brand-navy) !important; }
 /* The two muted links that failed. */
 html[data-palette] body .auth-v7-card a[href*="forgot"] { color:var(--brand-accent) !important; }
+
 /* The palette variables themselves. site-preferences.css sets them on
    html[data-palette="orange"], which outranks a plain :root rule, so this
    redeclares them one level deeper and everything that reads the accent follows:
@@ -2709,7 +2733,6 @@ html[data-palette] body {
   --kh-brand:#0F5132;
   --kh-brand-hover:#0A3B25;
 }
-/* The palette variables themselves, so anything else reading them follows. */
 html[data-palette] { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; }
 
 /* The winners, found by asking the page which rules actually apply.
@@ -2729,8 +2752,8 @@ html[data-palette] body .khedmty-menu-trigger {
   background-color: var(--brand-primary) !important;
   color: var(--brand-on-primary) !important;
 }
-html[data-palette] body .auth-v7-card a[class*="text-"],
-html[data-palette] body .auth-v7-card a:not([class*="google"]) {
+html[data-palette] body .auth-v7-card a[class~="text-white"] { color: var(--brand-on-primary) !important; }
+html[data-palette] body .auth-v7-card a:not([class*="google"]):not([class~="text-white"]) {
   color: var(--brand-accent) !important;
 }
 
