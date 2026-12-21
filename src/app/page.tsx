@@ -76,7 +76,7 @@ export default async function MarketplaceHome() {
             <p>اطلب من المتاجر الموثقة، وادفع عند الاستلام أو بالمحفظة.</p>
             <div className="gx-hero-actions">
               <Button href="/search">تسوّق الآن</Button>
-              <Button href="/register" variant="secondary">افتح متجرك</Button>
+              <Button href="/open-store" variant="secondary">افتح متجرك</Button>
             </div>
           </div>
           <div className="gx-hero-badges">
@@ -115,7 +115,7 @@ export default async function MarketplaceHome() {
                 icon="store"
                 title="لا توجد متاجر منشورة بعد"
                 body="أول متجر يُعتمد من الإدارة يظهر هنا مباشرة. إن كنت صاحب متجر، افتح متجرك وأكمل الاشتراك ليظهر للعملاء."
-                action={<Button href="/register" variant="secondary">افتح متجرك</Button>}
+                action={<Button href="/open-store" variant="secondary">افتح متجرك</Button>}
               />
             </Card>
           )}

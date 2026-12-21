@@ -53,12 +53,25 @@ export async function POST(request: Request) {
       maxSize = MAX_DELIVERY_BYTES;
       bucket = "order-deliveries";
       objectFolder = `${order.id}/${user.id}/`;
+    } else if (kind === "store-logo" || kind === "store-receipt") {
+      // A merchant's own files: the logo on the store, and the transfer receipt
+      // that the owner reviews. Both belong to the account that owns the store.
+      const store = await prisma.store.findUnique({ where: { ownerId: user.id }, select: { id: true } });
+      if (!store) return NextResponse.json({ message: "لا يوجد متجر لهذا الحساب." }, { status: 403 });
+      if (!IMAGE_TYPES.has(mimeType)) return NextResponse.json({ message: "الصيغ المسموحة: JPG وPNG وWEBP." }, { status: 400 });
+      maxSize = MAX_IMAGE_BYTES;
+      bucket = kind === "store-receipt" ? "payment-receipts" : "service-media";
+      objectFolder = `store-${store.id}/`;
     } else return NextResponse.json({ message: "نوع الرفع غير صحيح." }, { status: 400 });
     if (size > maxSize) return NextResponse.json({ message: `حجم الملف أكبر من الحد المسموح (${Math.round(maxSize/1024/1024)} MB).` }, { status: 413 });
     const extension = mimeType === "image/jpeg" ? "jpg" : mimeType === "video/quicktime" ? "mov" : mimeType.split("/")[1];
     const folder = kind === "provider-verification" ? "verification/" : kind === "provider-portfolio" ? "portfolio/" : "";
     const verificationSide = kind === "provider-verification" ? `-${body.side}` : "";
-    const objectPath = kind === "delivery" ? `${objectFolder}${Date.now()}-${crypto.randomUUID()}.${extension}` : `${user.id}/${folder}${Date.now()}-${crypto.randomUUID()}${verificationSide}.${extension}`;
+    const objectPath = kind === "delivery"
+      ? `${objectFolder}${Date.now()}-${crypto.randomUUID()}.${extension}`
+      : objectFolder
+        ? `${objectFolder}${kind}-${Date.now()}-${crypto.randomUUID()}.${extension}`
+        : `${user.id}/${folder}${Date.now()}-${crypto.randomUUID()}${verificationSide}.${extension}`;
     const signed = await createStorageUpload(bucket, objectPath);
     return NextResponse.json({ ...signed, bucket, mimeType, maxSize, publicUrl: kind === "service" ? serviceMediaPublicUrl(objectPath) : null });
   } catch (error) {

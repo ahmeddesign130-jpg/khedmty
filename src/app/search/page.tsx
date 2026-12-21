@@ -137,7 +137,7 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                   q ? (
                     <Button href="/search" variant="secondary">كل المتاجر</Button>
                   ) : (
-                    <Button href="/register" variant="secondary">افتح متجرك</Button>
+                    <Button href="/open-store" variant="secondary">افتح متجرك</Button>
                   )
                 }
               />
