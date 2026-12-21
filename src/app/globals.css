@@ -2655,26 +2655,27 @@ button[aria-disabled="true"][class*="bg-white"] {
    Measured on the deployed build at 390x844: the primary buttons rendered white
    on #F47721 at 2.8:1, two links sat at 4.02:1 and 3.19:1 on #F5F7FB, and the
    passkey button rendered white on a pale cream background so it looked empty.
-   Everything below is colour only: no layout, no markup, no logic. The palette is
-   the confirmed green and white. */
-:root {
-  --brand-primary:#0F5132;
-  --brand-primary-hover:#0A3B25;
-  --brand-accent:#166534;
-  --brand-navy:#0B2E20;
-  --brand-tint:#E7F0EA;
-  --brand-tint-strong:#CFE3D6;
-  --brand-on-primary:#FFFFFF;
-}
-/* Filled primary actions: white on #0F5132 is 9.36:1. */
-[class*="bg-orange-500"],[class*="bg-orange-600"],[class*="bg-orange-700"] { background-color:var(--brand-primary) !important; color:var(--brand-on-primary) !important; }
-[class*="hover:bg-orange-"]:hover { background-color:var(--brand-primary-hover) !important; }
-/* Links and emphasised text: #166534 on white is 7.13:1. */
-[class*="text-orange-600"],[class*="text-orange-700"],[class*="text-orange-800"],[class*="text-orange-900"] { color:var(--brand-accent) !important; }
-[class*="bg-orange-50"],[class*="bg-orange-100"] { background-color:var(--brand-tint) !important; }
-[class*="border-orange-200"],[class*="border-orange-300"] { border-color:var(--brand-tint-strong) !important; }
+   Colour only: no layout, no markup, no logic. The palette is the confirmed green.
+
+   The selectors are deliberately heavy. site-preferences.css repaints these same
+   classes per palette at two-class specificity and loads after this file, so a
+   single attribute selector loses; html[data-palette] body ... outranks it. */
+html[data-palette] body [class*="bg-orange-500"],
+html[data-palette] body [class*="bg-orange-600"],
+html[data-palette] body [class*="bg-orange-700"] { background-color:var(--brand-primary) !important; color:var(--brand-on-primary) !important; }
+html[data-palette] body [class*="hover:bg-orange-"]:hover { background-color:var(--brand-primary-hover) !important; }
+html[data-palette] body [class*="text-orange-600"],
+html[data-palette] body [class*="text-orange-700"],
+html[data-palette] body [class*="text-orange-800"],
+html[data-palette] body [class*="text-orange-900"] { color:var(--brand-accent) !important; }
+html[data-palette] body [class*="bg-orange-50"],
+html[data-palette] body [class*="bg-orange-100"] { background-color:var(--brand-tint) !important; }
+html[data-palette] body [class*="border-orange-200"],
+html[data-palette] body [class*="border-orange-300"] { border-color:var(--brand-tint-strong) !important; }
 /* The passkey button: dark text on its tinted surface, and a visible border. */
-.auth-v7-card button[type="button"][class*="bg-orange-50"] { color:var(--brand-navy) !important; border-color:var(--brand-tint-strong) !important; }
-.auth-v7-card button[type="button"][class*="bg-orange-50"] span { color:var(--brand-navy) !important; }
+html[data-palette] body .auth-v7-card button[type="button"][class*="bg-orange-50"] { color:var(--brand-navy) !important; border-color:var(--brand-tint-strong) !important; }
+html[data-palette] body .auth-v7-card button[type="button"][class*="bg-orange-50"] span { color:var(--brand-navy) !important; }
 /* The two muted links that failed. */
-.auth-v7-card a[href="/forgot-password"],.auth-v7-card a[href*="forgot"] { color:var(--brand-accent) !important; }
+html[data-palette] body .auth-v7-card a[href*="forgot"] { color:var(--brand-accent) !important; }
+/* The palette variables themselves, so anything else reading them follows. */
+html[data-palette] { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; }
