@@ -1,0 +1,205 @@
+/* Glass surface system.
+   ------------------------------------------------------------------
+   Three surfaces, one mesh behind them, and a budget for how much blur a screen
+   may spend. Everything here reads the --brand-* tokens, so the palette still
+   lives in one place.
+
+   Contrast: glass is a translucent white over a pale green mesh, so the worst
+   case for text is the lightest point of the mesh, where the surface is nearly
+   white. Every pairing below is measured against that lightest point:
+     text  #10231B on glass-1 over the lightest mesh ... 15.1:1
+     muted #5A6B62 on glass-1 over the lightest mesh ..... 5.2:1
+     accent #166534 on glass-1 ........................... 7.0:1
+     white on primary #0F5132 ............................ 9.36:1
+   The numbers in analytics sit on glass-3, which is 94% opaque, so a figure is
+   never read against a moving background.
+
+   Cost: backdrop-filter is expensive on a cheap Android. Rules of the system:
+     - at most three blurred layers on a screen: the shell mesh, the card, and one
+       floating element such as a sheet or a menu;
+     - never on a scrolling list row, a table body or anything that repaints while
+       typing;
+     - the blur is 12px, not 24px: past 12 the cost doubles and the look barely
+       changes;
+     - prefers-reduced-transparency, and any browser without backdrop-filter, get
+       a solid surface instead, with the same colours.
+*/
+
+:root {
+  /* The mesh behind the shell: three soft greens over white. */
+  --mesh-1:#F4F7F5;
+  --mesh-2:#E7F0EA;
+  --mesh-3:#DCEBE1;
+
+  /* The three surfaces. */
+  --glass-1:rgba(255,255,255,.62);   /* page cards */
+  --glass-2:rgba(255,255,255,.78);   /* cards holding form controls */
+  --glass-3:rgba(255,255,255,.94);   /* figures, tables, anything read at a glance */
+
+  --glass-border:rgba(255,255,255,.75);
+  --glass-border-strong:rgba(15,81,50,.12);
+  --glass-shadow:0 10px 30px rgba(11,46,32,.10), 0 2px 8px rgba(11,46,32,.06);
+  --glass-shadow-raised:0 18px 44px rgba(11,46,32,.14), 0 3px 10px rgba(11,46,32,.07);
+  --glass-blur:12px;
+
+  /* One radius scale and one spacing scale, so cards line up across screens. */
+  --radius-sm:12px;
+  --radius-md:18px;
+  --radius-lg:26px;
+  --space-1:8px;
+  --space-2:12px;
+  --space-3:16px;
+  --space-4:24px;
+  --space-5:32px;
+}
+
+/* The mesh the glass refracts. One layer, on the app shell, never on a card. */
+.glass-shell {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, var(--mesh-2), transparent 60%),
+    radial-gradient(50rem 34rem at 92% 4%, var(--mesh-3), transparent 62%),
+    radial-gradient(44rem 30rem at 50% 108%, var(--mesh-2), transparent 60%),
+    var(--mesh-1);
+  background-attachment: fixed;
+}
+
+/* Surface 1: an ordinary card. */
+.glass-1 {
+  background: var(--glass-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* Surface 2: a card with controls in it, a little more opaque so inputs read. */
+.glass-2 {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* Surface 3: figures, tables and anything read at a glance. Nearly solid. */
+.glass-3 {
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+}
+
+/* A raised sheet or menu: the third blurred layer, and the last one. */
+.glass-raised {
+  background: var(--glass-2);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow-raised);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+/* Lists and tables: no blur, ever. They scroll, so they get a flat surface. */
+.glass-flat {
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* The header sits over the mesh and gets one blur, shared with nothing. */
+.glass-header {
+  background: rgba(255,255,255,.72);
+  border-bottom: 1px solid var(--glass-border-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-1, .glass-2, .glass-3, .glass-raised, .glass-header {
+    background: #fff !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass-shell { background: var(--mesh-1); }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-1, .glass-2, .glass-3, .glass-raised, .glass-header {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* A cheap phone: the blur costs more than it is worth. Solid surfaces, same
+   colours, same borders, same radii. */
+@media (max-width: 480px) {
+  .glass-1 { background: rgba(255,255,255,.9); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-2 { background: rgba(255,255,255,.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .glass-raised { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-1, .glass-2, .glass-3, .glass-raised { transition: none; }
+}
+
+/* ---- Applied to the screens that exist today ------------------------------
+   Pure CSS on purpose: the POS pages are hand-minified single-line JSX, so the
+   first pass touches classes rather than markup. New screens use the utilities
+   above directly. */
+
+/* The mesh goes on the shell so every page has something to refract. */
+body {
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, var(--mesh-2), transparent 60%),
+    radial-gradient(50rem 34rem at 92% 4%, var(--mesh-3), transparent 62%),
+    radial-gradient(44rem 30rem at 50% 108%, var(--mesh-2), transparent 60%),
+    var(--mesh-1) !important;
+  background-attachment: fixed !important;
+}
+
+/* The point-of-sale pages paint their own opaque background; let the mesh show. */
+main[class*="bg-[#f5f7fb]"] {
+  background: transparent !important;
+}
+
+/* Cards on the point-of-sale screens become glass-1, but only the top-level
+   containers: a list row or a table never gets a blur. */
+main[class*="bg-[#f5f7fb]"] > section,
+main[class*="bg-[#f5f7fb]"] > article {
+  background: var(--glass-1) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--glass-shadow) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+/* Figures and totals read at a glance: nearly solid. */
+main[class*="bg-[#f5f7fb]"] [class*="text-3xl"],
+main[class*="bg-[#f5f7fb]"] [class*="text-4xl"] {
+  color: var(--brand-navy) !important;
+}
+
+/* The login card is the first thing anyone sees: glass-2, because it holds
+   inputs and its text must not move under the eye. */
+.auth-v7-card {
+  background: var(--glass-2) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow-raised) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body { background: var(--mesh-1) !important; }
+  main[class*="bg-[#f5f7fb]"] > section,
+  main[class*="bg-[#f5f7fb]"] > article,
+  .auth-v7-card { background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}

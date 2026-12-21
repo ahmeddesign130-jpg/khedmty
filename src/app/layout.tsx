@@ -4,6 +4,7 @@ import "./globals.css";
 import "./site-preferences.css";
 import "./wasetpay-redesign.css";
 import "./ui-system.css";
+import "./glass.css";
 import { SideNavigation } from "@/components/side-navigation";
 import { PreferenceInitializer } from "@/components/preference-initializer";
 import { SiteSoundEffects } from "@/components/site-sound-effects";
