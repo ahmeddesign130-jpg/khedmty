@@ -3,11 +3,13 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import {
+  assertDiscountAllowed,
   assertPaymentCoversTotal,
   assertStockAvailable,
   computeChangeAmount,
   computeSaleTotals,
 } from "@/lib/pos-calculations.mjs";
+import { buildAuditRecord } from "@/lib/pos-audit.mjs";
 
 export const dynamic = "force-dynamic";
 const saleSchema = z.object({
@@ -24,6 +26,12 @@ export async function POST(request: NextRequest) {
   if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"].includes(user.role)) return NextResponse.json({ message: "غير مصرح." }, { status: 403 });
   const parsed = saleSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "بيانات الفاتورة غير صحيحة." }, { status: 400 });
+  const settings = await prisma.storeSettings.findUnique({
+    where: { id: "main" },
+    select: { taxRate: true, maxCashierDiscountPercent: true },
+  });
+  const taxRate = settings?.taxRate || 0;
+  const maxCashierDiscountPercent = settings?.maxCashierDiscountPercent ?? 10;
   try {
     const sale = await prisma.$transaction(async (tx) => {
       const activeSession = await tx.cashSession.findFirst({ where: { userId: user.id, closedAt: null }, select: { id: true } });
@@ -37,11 +45,16 @@ export async function POST(request: NextRequest) {
         assertStockAvailable({ stockQuantity: product.stockQuantity, quantity: item.quantity });
         return { product, quantity: item.quantity, lineTotal: product.salePrice * item.quantity };
       });
-      const settings = await tx.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true } });
       const { subtotal, tax, total } = computeSaleTotals({
         lines,
         discount: parsed.data.discount,
-        taxRate: settings?.taxRate || 0,
+        taxRate,
+      });
+      assertDiscountAllowed({
+        role: user.role,
+        discount: parsed.data.discount,
+        subtotal,
+        maxCashierDiscountPercent,
       });
       assertPaymentCoversTotal({ paid: parsed.data.paid, total, method: parsed.data.method });
       const invoiceNo = `POS-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`;
@@ -59,6 +72,25 @@ export async function POST(request: NextRequest) {
         if (update.count !== 1) throw new Error("INSUFFICIENT_STOCK");
         await tx.stockMovement.create({ data: { productId: product.id, actorId: user.id, type: "SALE", quantity, beforeQty: product.stockQuantity, afterQty: product.stockQuantity - quantity, reference: created.invoiceNo } });
       }
+      await tx.auditLog.create({
+        data: buildAuditRecord({
+          action: "POS_SALE_CREATED",
+          actorId: user.id,
+          targetType: "SALE",
+          targetId: created.id,
+          details: {
+            invoiceNo: created.invoiceNo,
+            subtotal,
+            discount: parsed.data.discount,
+            tax,
+            total,
+            method: parsed.data.method,
+            lineCount: lines.length,
+            unitCount: lines.reduce((sum, line) => sum + line.quantity, 0),
+            cashSessionId: cashSession?.id || null,
+          },
+        }),
+      });
       return created;
     }, { isolationLevel: "Serializable" });
     return NextResponse.json({ success: true, sale: { id: sale.id, invoiceNo: sale.invoiceNo, createdAt: sale.createdAt, subtotal: sale.subtotal, discount: sale.discount, tax: sale.tax, total: sale.total, paid: sale.paid, changeAmount: sale.changeAmount } }, { status: 201 });
@@ -72,6 +104,11 @@ export async function POST(request: NextRequest) {
       INSUFFICIENT_PAYMENT: "المبلغ المدفوع أقل من إجمالي الفاتورة.",
       NON_CASH_EXACT: "في الدفع الإلكتروني أدخل قيمة الفاتورة بالضبط؛ لا يوجد باقي نقدي.",
     };
+    if (code === "DISCOUNT_LIMIT") {
+      return NextResponse.json({
+        message: `الحد الأقصى للخصم المسموح لك ${maxCashierDiscountPercent}% من قيمة الفاتورة. اطلب من المدير تطبيق خصم أكبر.`,
+      }, { status: 403 });
+    }
     if (messages[code]) return NextResponse.json({ message: messages[code] }, { status: 409 });
     console.error("POS_CREATE_SALE_ERROR", error);
     return NextResponse.json({ message: "تعذر إتمام عملية البيع. حاول مرة أخرى." }, { status: 500 });
