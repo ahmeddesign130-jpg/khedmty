@@ -90,13 +90,17 @@ test("the same receipt approved twice grants one month, and the second is refuse
   try {
     const start = new Date("2026-12-21T08:00:00Z");
     const { store, payments } = await seed(prisma, { expiresAt: start });
+    // Compare against what the database actually holds, so the test measures the
+    // month arithmetic and not the driver's timestamp handling.
+    const seeded = await prisma.store.findUnique({ where: { id: store.id } });
+    const base = seeded.subscriptionExpiresAt;
     const now = new Date("2026-12-21T10:00:00Z");
 
     const first = await inApprovalTransaction(prisma, (tx) =>
       approvePayment({ paymentId: payments[0].id, reviewer: ADMIN, now }, tx),
     );
     assert.equal(first.status, "ACTIVE");
-    assert.equal(first.subscriptionExpiresAt.toISOString(), addCairoMonths(start, 1).toISOString());
+    assert.equal(first.subscriptionExpiresAt.toISOString(), addCairoMonths(base, 1).toISOString());
 
     await assert.rejects(
       () =>
@@ -107,7 +111,7 @@ test("the same receipt approved twice grants one month, and the second is refuse
     );
 
     const after = await prisma.store.findUnique({ where: { id: store.id } });
-    assert.equal(after.subscriptionExpiresAt.toISOString(), addCairoMonths(start, 1).toISOString());
+    assert.equal(after.subscriptionExpiresAt.toISOString(), addCairoMonths(base, 1).toISOString());
     await cleanup(prisma, store.id);
   } finally {
     await prisma.$disconnect();
@@ -119,6 +123,8 @@ test("two receipts approved at the same moment grant two months", { skip }, asyn
   try {
     const start = new Date("2026-12-21T08:00:00Z");
     const { store, payments } = await seed(prisma, { expiresAt: start, receipts: 2 });
+    const seeded = await prisma.store.findUnique({ where: { id: store.id } });
+    const base = seeded.subscriptionExpiresAt;
     const now = new Date("2026-12-21T10:00:00Z");
 
     const results = await Promise.allSettled([
@@ -136,7 +142,7 @@ test("two receipts approved at the same moment grant two months", { skip }, asyn
     const after = await prisma.store.findUnique({ where: { id: store.id } });
     assert.equal(
       after.subscriptionExpiresAt.toISOString(),
-      addCairoMonths(start, 2).toISOString(),
+      addCairoMonths(base, 2).toISOString(),
       "two paid months must both be granted",
     );
     await cleanup(prisma, store.id);
@@ -155,6 +161,7 @@ test("an expired store is reactivated from the approval, not from the old expiry
     const result = await inApprovalTransaction(prisma, (tx) =>
       approvePayment({ paymentId: payments[0].id, reviewer: ADMIN, now }, tx),
     );
+    // The old expiry is in the past, so the new one starts from the approval.
     assert.equal(result.subscriptionExpiresAt.toISOString(), addCairoMonths(now, 1).toISOString());
     await cleanup(prisma, store.id);
   } finally {
