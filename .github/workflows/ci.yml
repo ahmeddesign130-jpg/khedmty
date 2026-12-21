@@ -44,6 +44,17 @@ jobs:
       - run: npm install
       - run: npx prisma generate
       - run: npx prisma db push
+      - name: Migration applies, rolls back, and applies again
+        run: |
+          DB="${DATABASE_URL%%\?*}"
+          M=prisma/migrations/20261221150000_merchant_marketplace
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/rollback.sql"
+          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
+      - name: The migration leaves the database matching the Prisma schema
+        run: |
+          DB="${DATABASE_URL%%\?*}"
+          npx prisma migrate diff --from-url "$DB" --to-schema-datamodel prisma/schema.prisma --exit-code
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
