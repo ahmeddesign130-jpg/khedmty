@@ -2792,3 +2792,23 @@ html[data-palette] body .auth-v7-card button[type="button"] * {
   color: var(--brand-navy) !important;
   -webkit-text-fill-color: var(--brand-navy) !important;
 }
+
+/* Last word, for the two pairings that kept losing to older rules.
+   These selectors carry an extra attribute so they outrank every rule above,
+   and they sit at the end of the file, so a later rule of equal weight cannot
+   take them back. Both colour properties are set because a -webkit-text-fill
+   rule paints over `color` without touching it. */
+html[data-palette] body main button:disabled[class],
+html[data-palette] body main button[aria-disabled="true"][class],
+html[data-palette] body main [role="button"][aria-disabled="true"][class] {
+  background-image: none !important;
+  background-color: var(--brand-tint-strong) !important;
+  color: var(--brand-navy) !important;
+  -webkit-text-fill-color: var(--brand-navy) !important;
+  opacity: 1 !important;
+}
+html[data-palette] body main .auth-v7-card a[class] {
+  color: var(--brand-primary) !important;
+  -webkit-text-fill-color: var(--brand-primary) !important;
+  background-image: none !important;
+}
