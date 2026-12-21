@@ -2733,3 +2733,13 @@ html[data-palette] body .auth-v7-card a[class*="text-"],
 html[data-palette] body .auth-v7-card a:not([class*="google"]) {
   color: var(--brand-accent) !important;
 }
+
+/* The passkey label renders white because a rule elsewhere sets
+   -webkit-text-fill-color, which wins over `color` and is invisible to a
+   getComputedStyle colour check. Both have to be set, and on the text node's
+   ancestors as well. */
+html[data-palette] body .auth-v7-card button[type="button"],
+html[data-palette] body .auth-v7-card button[type="button"] * {
+  color: var(--brand-navy) !important;
+  -webkit-text-fill-color: var(--brand-navy) !important;
+}
