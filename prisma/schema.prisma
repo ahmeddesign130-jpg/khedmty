@@ -277,6 +277,12 @@ model Store {
   suspendedReason       String?             @db.Text
   // The store's own look: one of the considered palettes the platform ships,
   // optionally with a custom primary that is checked for contrast on save.
+  /// The merchant's national ID, front and back. Object paths in the private
+  /// verification bucket: never a public URL, only readable through the owner's
+  /// signed link, and every open is recorded.
+  idFrontPath           String?
+  idBackPath            String?
+  idSubmittedAt         DateTime?
   themePalette          String              @default("brand")
   themePrimary          String?
   payments              StorePayment[]

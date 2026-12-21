@@ -76,3 +76,31 @@ export function serviceMediaPublicUrl(objectPath: string) {
   const { url } = config();
   return `${url}/storage/v1/object/public/service-media/${objectPath.split("/").map(encodeURIComponent).join("/")}`;
 }
+
+/**
+ * Remove objects from a bucket. Used when a record that owns a private document
+ * is deleted, so the document does not outlive the row that justified keeping
+ * it. Best effort by design: a failure here is logged and does not block the
+ * database work, but it is never silent.
+ */
+export async function removeStorageObjects(bucket: string, objectPaths: string[]) {
+  const paths = objectPaths.filter((path) => typeof path === "string" && path.length > 0);
+  if (!paths.length) return { removed: 0, failed: 0 };
+  try {
+    const { url, key } = config();
+    const response = await fetch(`${url}/storage/v1/object/${bucket}`, {
+      method: "DELETE",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: paths }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      console.error("SUPABASE_DELETE_OBJECTS_ERROR", response.status, { count: paths.length });
+      return { removed: 0, failed: paths.length };
+    }
+    return { removed: paths.length, failed: 0 };
+  } catch (error) {
+    console.error("SUPABASE_DELETE_OBJECTS_THREW", error instanceof Error ? error.name : "UnknownError");
+    return { removed: 0, failed: paths.length };
+  }
+}

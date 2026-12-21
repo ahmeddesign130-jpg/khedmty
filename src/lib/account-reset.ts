@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { recordAudit } from "@/lib/audit";
+import { removeStorageObjects } from "@/lib/storage";
 
 /**
  * Wiping every account except the owner.
@@ -83,7 +84,12 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
 
   // Children before parents, every statement inside one transaction, no constraint
   // is disabled: if any step fails the whole reset rolls back.
-  const storeIds = (await prisma.store.findMany({ select: { id: true } })).map((row) => row.id);
+  const stores = await prisma.store.findMany({
+    select: { id: true, idFrontPath: true, idBackPath: true, logoUrl: true },
+  });
+  const storeIds = stores.map((row) => row.id);
+  // The identity documents go with the stores that justified keeping them.
+  const identityPaths = stores.flatMap((row) => [row.idFrontPath, row.idBackPath]).filter((path): path is string => Boolean(path));
   const orderIds = (await prisma.storeOrder.findMany({ select: { id: true } })).map((row) => row.id);
   const saleIds = (await prisma.sale.findMany({ select: { id: true } })).map((row) => row.id);
   const purchaseIds = (await prisma.purchase.findMany({ select: { id: true } })).map((row) => row.id);
@@ -119,12 +125,21 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
     await tx.user.deleteMany({ where: userFilter });
   }, { timeout: 60000 });
 
+  const identityRemoval = identityPaths.length
+    ? await removeStorageObjects("provider-verification", identityPaths)
+    : { removed: 0, failed: 0 };
+
   await recordAudit({
     actorId: input.actorId,
     action: "ACCOUNTS_RESET",
     targetType: "PLATFORM",
     targetId: "accounts",
-    details: { keptOwner: before.ownerEmail, removed: before.counts, total: before.total },
+    details: {
+      keptOwner: before.ownerEmail,
+      removed: before.counts,
+      total: before.total,
+      identityDocuments: identityRemoval,
+    },
   });
 
   return { ok: true as const, removed: before.counts, total: before.total };

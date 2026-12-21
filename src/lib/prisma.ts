@@ -159,6 +159,13 @@ async function ensureCompatibilitySchema() {
         `ALTER TABLE IF EXISTS public."PlatformSettings"
          ALTER COLUMN "commissionRate" SET DEFAULT 20`
       );
+      // The merchant's national ID paths, kept on the store row.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Store"
+         ADD COLUMN IF NOT EXISTS "idFrontPath" TEXT,
+         ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
+         ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMPTZ`
+      );
       // The platform owner address, so it can be changed without a redeploy.
       // Recorded as a written migration with a rollback; this keeps existing
       // databases in step on the next build, the same way the columns above do.

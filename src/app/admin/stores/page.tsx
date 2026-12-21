@@ -54,7 +54,7 @@ export default async function AdminStores({
     prisma.storePayment.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
-      include: { store: { select: { id: true, name: true, slug: true, status: true } } },
+      include: { store: { select: { id: true, name: true, slug: true, status: true, idFrontPath: true, idBackPath: true } } },
     }),
     prisma.store.findMany({
       orderBy: { createdAt: "desc" },
@@ -66,6 +66,8 @@ export default async function AdminStores({
         status: true,
         createdAt: true,
         subscriptionExpiresAt: true,
+        idFrontPath: true,
+        idBackPath: true,
         owner: { select: { email: true, displayName: true } },
       },
     }),
@@ -93,9 +95,15 @@ export default async function AdminStores({
                   </div>
                   <div>{payment.planName} · {formatMoney(payment.amount)}</div>
                   <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</div>
-                  <a className="gx-link" href={payment.receiptUrl} target="_blank" rel="noreferrer">
-                    عرض الإيصال
-                  </a>
+                  <span style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
+                    <a className="gx-link" href={payment.receiptUrl} target="_blank" rel="noreferrer">الإيصال</a>
+                    {payment.store.idFrontPath ? (
+                      <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/front`} target="_blank" rel="noreferrer">البطاقة: الوش</a>
+                    ) : null}
+                    {payment.store.idBackPath ? (
+                      <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/back`} target="_blank" rel="noreferrer">البطاقة: الضهر</a>
+                    ) : null}
+                  </span>
                 </div>
                 <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
                   <form action={review}>
@@ -135,6 +143,9 @@ export default async function AdminStores({
                 </Chip>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                   {store.subscriptionExpiresAt ? formatDateTime(store.subscriptionExpiresAt) : "—"}
+                </span>
+                <span style={{ fontSize: "var(--text-xs)" }}>
+                  {store.idFrontPath && store.idBackPath ? "البطاقة مرفوعة" : "البطاقة ناقصة"}
                 </span>
               </div>
             ))}

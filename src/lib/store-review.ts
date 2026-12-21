@@ -20,7 +20,7 @@ export async function reviewStorePayment(input: {
 }) {
   const payment = await prisma.storePayment.findUnique({
     where: { id: input.paymentId },
-    include: { store: { select: { id: true, name: true, slug: true, subscriptionExpiresAt: true, planId: true } } },
+    include: { store: { select: { id: true, name: true, slug: true, subscriptionExpiresAt: true, planId: true, idFrontPath: true, idBackPath: true } } },
   });
   if (!payment) return { ok: false as const, error: "الدفعة غير موجودة." };
   if (payment.status !== "PENDING") return { ok: false as const, error: "تمت مراجعة هذه الدفعة بالفعل." };
@@ -46,6 +46,10 @@ export async function reviewStorePayment(input: {
       details: { paymentId: payment.id, amount: payment.amount, reason },
     });
     return { ok: true as const };
+  }
+
+  if (!payment.store.idFrontPath || !payment.store.idBackPath) {
+    return { ok: false as const, error: "لا يمكن تفعيل متجر قبل مراجعة صور البطاقة. اطلبها من التاجر أولًا." };
   }
 
   const now = new Date();

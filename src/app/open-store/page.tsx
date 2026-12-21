@@ -18,11 +18,14 @@ export default function OpenStorePage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [logo, setLogo] = useState<File | null>(null);
+  const [idFront, setIdFront] = useState<File | null>(null);
+  const [idBack, setIdBack] = useState<File | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const form = new FormData(event.currentTarget);
+    if (!idFront || !idBack) { setError("صوّر البطاقة من الوش والضهر وارفعهم الاتنين."); return; }
     setBusy(true);
     try {
       const response = await fetch("/api/open-store", {
@@ -49,6 +52,35 @@ export default function OpenStorePage() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ logoUrl: signed.objectPath }),
         });
+      }
+
+      // The ID goes up only after the store exists, and only into that store's
+      // own folder. Both sides are required; the server checks the paths again.
+      const uploadId = async (file: File, kind: string) => {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("صور البطاقة يجب أن تكون JPG أو PNG أو WEBP.");
+        if (file.size > 8 * 1024 * 1024) throw new Error("حجم صورة البطاقة أكبر من ٨ ميجابايت.");
+        const signed = await fetch("/api/uploads/sign", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind, name: file.name, mimeType: file.type, size: file.size }),
+        }).then((r) => r.json());
+        if (!signed.uploadUrl) throw new Error(signed.message || "تعذر تجهيز رفع صورة البطاقة.");
+        const put = await fetch(signed.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+        if (!put.ok) throw new Error("فشل رفع صورة البطاقة.");
+        return signed.objectPath as string;
+      };
+      const [frontPath, backPath] = await Promise.all([
+        uploadId(idFront, "store-id-front"),
+        uploadId(idBack, "store-id-back"),
+      ]);
+      const identity = await fetch("/api/open-store/identity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ frontPath, backPath }),
+      });
+      if (!identity.ok) {
+        const data = await identity.json().catch(() => ({}));
+        throw new Error(data.message || "تعذر حفظ صور البطاقة.");
       }
 
       router.push("/open-store/payment");
@@ -103,6 +135,18 @@ export default function OpenStorePage() {
             <label>كلمة المرور
               <input name="password" type="password" required minLength={8} className="gx-input" style={{ marginTop: 6 }} placeholder="٨ أحرف على الأقل" dir="ltr" />
             </label>
+            <fieldset style={{ border: "1px solid var(--border)", borderRadius: "var(--r-md)", padding: "var(--s-3)" }}>
+              <legend style={{ fontWeight: 700, padding: "0 6px" }}>صورة البطاقة (مطلوبة)</legend>
+              <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginBottom: "var(--s-2)" }}>
+                ترفعها للمراجعة فقط. متشوفهاش في صفحة متجرك ولا للعملاء، ومحدش يفتحها غير الإدارة.
+              </p>
+              <label>الوش
+                <input type="file" required accept="image/jpeg,image/png,image/webp" onChange={(event) => setIdFront(event.target.files?.[0] ?? null)} style={{ marginTop: 6 }} />
+              </label>
+              <label style={{ display: "block", marginTop: "var(--s-2)" }}>الضهر
+                <input type="file" required accept="image/jpeg,image/png,image/webp" onChange={(event) => setIdBack(event.target.files?.[0] ?? null)} style={{ marginTop: 6 }} />
+              </label>
+            </fieldset>
             <label>لوجو المتجر (اختياري)
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setLogo(event.target.files?.[0] ?? null)} style={{ marginTop: 6 }} />
             </label>

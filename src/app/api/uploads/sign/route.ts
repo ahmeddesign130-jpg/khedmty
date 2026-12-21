@@ -53,6 +53,17 @@ export async function POST(request: Request) {
       maxSize = MAX_DELIVERY_BYTES;
       bucket = "order-deliveries";
       objectFolder = `${order.id}/${user.id}/`;
+    } else if (kind === "store-id-front" || kind === "store-id-back") {
+      // The merchant's national ID goes to the private verification bucket, the
+      // same one provider documents use. It is never served as a public URL: the
+      // only way to read it is a short-lived signed link the owner asks for.
+      const store = await prisma.store.findUnique({ where: { ownerId: user.id }, select: { id: true, status: true } });
+      if (!store) return NextResponse.json({ message: "لا يوجد متجر لهذا الحساب." }, { status: 403 });
+      if (store.status === "ACTIVE") return NextResponse.json({ message: "المتجر مفعّل بالفعل، تواصل مع الإدارة لتحديث بياناتك." }, { status: 409 });
+      if (!IMAGE_TYPES.has(mimeType)) return NextResponse.json({ message: "صورة البطاقة يجب أن تكون JPG أو PNG أو WEBP." }, { status: 400 });
+      maxSize = MAX_IMAGE_BYTES;
+      bucket = "provider-verification";
+      objectFolder = `store-${store.id}/identity-${kind === "store-id-front" ? "front" : "back"}/`;
     } else if (kind === "store-logo" || kind === "store-receipt") {
       // A merchant's own files: the logo on the store, and the transfer receipt
       // that the owner reviews. Both belong to the account that owns the store.
