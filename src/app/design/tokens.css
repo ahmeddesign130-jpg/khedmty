@@ -42,6 +42,7 @@
   --accent-hover: #D97706;
   --accent-soft: #FFF4E5;
   --accent-ink: #111827;
+  --accent-text: #B45309;   /* orange as text: 5.02:1 on white */
   --danger: #9B1C1C;
   --danger-soft: #FBEAEA;
   --warn: #7A4A05;
