@@ -2687,6 +2687,15 @@ html[data-palette] body {
   --khedmty-accent-strong:#0A3B25;
   --khedmty-accent-soft:#E7F0EA;
   --khedmty-accent-contrast:#FFFFFF;
+  /* The site's own older token names, which the palette rules and the
+     point-of-sale overrides read. :root sets these to the orange, and a plain
+     :root rule is what the filled buttons and the menu chip actually resolve. */
+  --primary:#0F5132;
+  --primary-dark:#0A3B25;
+  --kh-orange:#0F5132;
+  --kh-orange-dark:#0A3B25;
+  --kh-brand:#0F5132;
+  --kh-brand-hover:#0A3B25;
 }
 /* The palette variables themselves, so anything else reading them follows. */
 html[data-palette] { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; }
