@@ -1,4 +1,7 @@
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { rateLimit } from "@/lib/rate-limit.mjs";
+import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { prisma } from "@/lib/prisma";
 import { requireOwner } from "@/lib/admin";
 import { reviewStorePayment } from "@/lib/store-review";
@@ -20,6 +23,16 @@ const STATUS_LABEL: Record<string, string> = {
 async function review(formData: FormData) {
   "use server";
   const owner = await requireOwner();
+
+  // The mutation must come from this site, and one owner cannot fire an
+  // unlimited number of settlements in a window.
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  const budget = rateLimit(mutationBudgetKey(owner.id, "STORE_PAYMENT"), { limit: 40, windowMs: 10 * 60 * 1000 });
+  if (!budget.allowed) return;
+
   const paymentId = String(formData.get("paymentId") || "");
   const action = String(formData.get("action") || "") === "REJECT" ? "REJECT" : "APPROVE";
   const reason = String(formData.get("reason") || "");
