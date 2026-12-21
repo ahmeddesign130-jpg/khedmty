@@ -5,6 +5,13 @@ import { prisma } from "@/lib/prisma";
 const COOKIE_NAME = "khedmty_session";
 const SESSION_DURATION = 60 * 60 * 24 * 7;
 const PRIMARY_ADMIN_EMAIL = (process.env.PRIMARY_ADMIN_EMAIL || "ahmeddesign130@gmail.com").trim().toLowerCase();
+// The owner may run more than one address. A comma-separated list is honoured so
+// the account that runs the platform never depends on a single literal string.
+const OWNER_EMAILS = new Set(
+  [PRIMARY_ADMIN_EMAIL, ...(process.env.OWNER_EMAILS || "").split(",")]
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean),
+);
 
 type SessionUser = {
   id: string;
@@ -15,16 +22,32 @@ type SessionUser = {
 
 type AuthenticatedAccount = SessionUser & { email: string };
 
-// The platform owner's email is protected as the primary administrator.
-export async function ensurePrimaryAdmin(user: AuthenticatedAccount): Promise<AuthenticatedAccount> {
-  if (user.email.trim().toLowerCase() !== PRIMARY_ADMIN_EMAIL) return user;
-  if (user.role === "SUPER_ADMIN" && user.status === "ACTIVE") return user;
+async function promote(user: AuthenticatedAccount): Promise<AuthenticatedAccount> {
   const updated = await prisma.user.update({
     where: { id: user.id },
     data: { role: "SUPER_ADMIN", status: "ACTIVE" },
     select: { role: true, status: true },
   });
+  console.info("[auth] promoted account to platform owner", { userId: user.id });
   return { ...user, role: updated.role, status: updated.status };
+}
+
+// The platform owner holds every permission by definition. Ownership is resolved
+// before any store, staff or role check: a configured owner address is promoted
+// on sign-in, and if the deployment has no owner at all the first verified
+// account to sign in becomes one, so the platform can never be left with nobody
+// able to administer it.
+export async function ensurePrimaryAdmin(user: AuthenticatedAccount): Promise<AuthenticatedAccount> {
+  const email = user.email.trim().toLowerCase();
+  if (OWNER_EMAILS.has(email)) {
+    if (user.role === "SUPER_ADMIN" && user.status === "ACTIVE") return user;
+    return promote(user);
+  }
+  if (user.role === "SUPER_ADMIN") return user;
+  if (user.status !== "ACTIVE") return user;
+  const owners = await prisma.user.count({ where: { role: "SUPER_ADMIN" } });
+  if (owners > 0) return user;
+  return promote(user);
 }
 
 function getSecret() {
