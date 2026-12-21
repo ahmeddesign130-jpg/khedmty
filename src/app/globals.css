@@ -116,8 +116,8 @@ input,textarea,select,button { max-width:100%; }
 @media (min-width:1600px) { .container { width:min(100% - 64px,1440px); } }
 
 
-/* Reserve a dedicated top row for the authenticated menu trigger. */
-body.has-side-navigation { padding-top: 4.75rem; }
+/* The old floating menu trigger reserved a top row here. It is gone, and the
+   shell header sits at the top of the page itself, so nothing is reserved. */
 
 
 /* Working appearance preferences across the authenticated experience. */
@@ -248,9 +248,7 @@ svg.ui-icon {
 }
 
 
-/* Refined navigation placement: the floating menu owns its own top strip. */
-body { padding-top: 4.5rem; }
-body.has-side-navigation { padding-top: 4.5rem; }
+/* Navigation placement: the shell owns its own top strip. */
 html[data-locale="en"] .khedmty-menu-trigger {
   left: 12px !important;
   right: auto !important;
