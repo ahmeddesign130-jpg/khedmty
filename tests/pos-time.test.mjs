@@ -52,16 +52,16 @@ test("a day start is never after the instant it was computed from", () => {
   }
 });
 
-test("money is Western digits with the currency written as EG", () => {
-  assert.equal(formatMoney(1234), "1,234 EG");
-  assert.equal(formatMoney(0), "0 EG");
-  assert.equal(formatMoney(-250), "-250 EG");
-  assert.equal(formatMoney(99.6), "100 EG");
-  assert.equal(formatMoney(null), "0 EG");
+test("money is Western digits with the currency written as ج.م", () => {
+  assert.equal(formatMoney(1234), "1,234 ج.م");
+  assert.equal(formatMoney(0), "0 ج.م");
+  assert.equal(formatMoney(-250), "-250 ج.م");
+  assert.equal(formatMoney(99.6), "100 ج.م");
+  assert.equal(formatMoney(null), "0 ج.م");
 });
 
 test("money never renders Arabic-Indic digits", () => {
-  assert.match(formatMoney(1234567), /^[0-9,]+ EG$/);
+  assert.match(formatMoney(1234567), /^[0-9,]+ ج\.م$/);
 });
 
 test("plain numbers use the same digit style", () => {

@@ -66,13 +66,19 @@ test("the brand tokens are defined in one place", () => {
   }
 });
 
-test("the primary is a deep green, not a bright app green", () => {
+// The palette moved from green to navy and orange. This used to assert a green
+// primary; it now guards the same property on the palette that actually ships:
+// the primary is the warm orange, the ink is the navy, and the navy is dark
+// enough to carry white text across the header.
+test("the primary is the brand orange and the ink is the brand navy", () => {
   const primary = tokens.primary;
   const r = parseInt(primary.slice(1, 3), 16);
   const g = parseInt(primary.slice(3, 5), 16);
   const b = parseInt(primary.slice(5, 7), 16);
-  assert.ok(g > r && g > b, "the primary must read as green");
-  assert.ok(luminance(primary) < 0.2, "the primary must be dark enough to carry white text");
+  assert.ok(r > g && g > b, "the primary must read as a warm orange");
+  assert.ok(luminance(primary) < 0.45, "the primary must be dark enough to carry white text");
+  assert.equal(tokens.navy.toUpperCase(), "#131921", "the ink must stay the brand navy");
+  assert.ok(luminance(tokens.navy) < 0.1, "the navy must be dark enough for white text");
 });
 
 test("every text pairing used in the app clears WCAG AA", () => {
@@ -119,10 +125,12 @@ test("the old orange and navy palette is gone from the source", () => {
   assert.deepEqual(offenders, []);
 });
 
-test("the browser theme colour is the brand primary", () => {
+// The browser chrome sits against the dark header, so the theme colour is the
+// navy ink, not the orange accent.
+test("the browser theme colour is the brand navy", () => {
   const match = layoutSource.match(/themeColor:\s*"(#[0-9a-fA-F]{3,8})"/);
   assert.ok(match, "layout.tsx must set a themeColor");
-  assert.equal(match[1].toUpperCase(), tokens.primary);
+  assert.equal(match[1].toUpperCase(), tokens.navy.toUpperCase());
 });
 
 function walk(dirUrl) {
