@@ -205,6 +205,9 @@ model Payment {
 
 model PlatformSettings {
   id             String   @id @default("main")
+  /// The address that owns the platform. Data, not a deployment constant, so it
+  /// can change without a redeploy. Null means fall back to the environment.
+  ownerEmail     String?
   commissionRate Int      @default(20)
   paymentInstructions String? @db.Text
   updatedAt      DateTime @updatedAt

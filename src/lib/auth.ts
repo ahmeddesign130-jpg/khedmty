@@ -37,9 +37,24 @@ async function promote(user: AuthenticatedAccount): Promise<AuthenticatedAccount
 // on sign-in, and if the deployment has no owner at all the first verified
 // account to sign in becomes one, so the platform can never be left with nobody
 // able to administer it.
+async function configuredOwnerEmails(): Promise<Set<string>> {
+  // The owner address can be changed from the admin settings screen, so the row
+  // is read on sign-in rather than baked into the deployment.
+  try {
+    const settings = await prisma.platformSettings.findUnique({
+      where: { id: "main" },
+      select: { ownerEmail: true },
+    });
+    const fromRow = (settings?.ownerEmail || "").trim().toLowerCase();
+    return fromRow ? new Set([...OWNER_EMAILS, fromRow]) : OWNER_EMAILS;
+  } catch {
+    return OWNER_EMAILS;
+  }
+}
+
 export async function ensurePrimaryAdmin(user: AuthenticatedAccount): Promise<AuthenticatedAccount> {
   const email = user.email.trim().toLowerCase();
-  if (OWNER_EMAILS.has(email)) {
+  if ((await configuredOwnerEmails()).has(email)) {
     if (user.role === "SUPER_ADMIN" && user.status === "ACTIVE") return user;
     return promote(user);
   }

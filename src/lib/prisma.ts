@@ -159,6 +159,13 @@ async function ensureCompatibilitySchema() {
         `ALTER TABLE IF EXISTS public."PlatformSettings"
          ALTER COLUMN "commissionRate" SET DEFAULT 20`
       );
+      // The platform owner address, so it can be changed without a redeploy.
+      // Recorded as a written migration with a rollback; this keeps existing
+      // databases in step on the next build, the same way the columns above do.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."PlatformSettings"
+         ADD COLUMN IF NOT EXISTS "ownerEmail" TEXT`
+      );
       // AuditLog.details is a free-form string in Prisma. Normalize legacy JSONB safely.
       await basePrisma.$executeRawUnsafe(`DO $audit_log_compat$
       DECLARE details_type TEXT;
