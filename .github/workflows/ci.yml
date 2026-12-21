@@ -59,3 +59,44 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # The money rules, proved against a real database.
+  #
+  # Kept out of the validate job on purpose: a database failure should look
+  # different from a type error. These tests need a live Postgres because the two
+  # guarantees they check are database behaviour, not logic: a conditional UPDATE
+  # that lets exactly one approval through, and SELECT ... FOR UPDATE that makes two
+  # concurrent approvals extend in turn instead of collapsing into one paid month.
+  database:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: khedmty_it
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d khedmty_it"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/khedmty_it?schema=public
+      AUTH_SECRET: ci-only-secret-value-with-at-least-thirty-two-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx prisma generate
+      - run: npx prisma db push --skip-generate
+      # The schema comes from schema.prisma here. The migrations themselves are
+      # exercised in the validate job, against their own database, because the
+      # oldest ones were written for a database built by db push and are not
+      # idempotent on their own.
+      - name: Approval against a real Postgres
+        run: node --test tests/integration/*.test.mjs
