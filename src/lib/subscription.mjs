@@ -41,18 +41,22 @@ export const VISIBILITY = Object.freeze({
   HIDDEN: "HIDDEN",
 });
 
+// One formatter for the process: building an Intl formatter per call is slow
+// under load, and this one is only ever used to read calendar fields.
+const CAIRO_PARTS = new Intl.DateTimeFormat("en-CA", {
+  timeZone: CAIRO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+});
+
 /** The parts of a Cairo date this module needs. */
 function cairoParts(date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: CAIRO_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: false,
-  }).formatToParts(date);
+  const parts = CAIRO_PARTS.formatToParts(date);
   const get = (type) => Number(parts.find((p) => p.type === type)?.value);
   return {
     year: get("year"),
