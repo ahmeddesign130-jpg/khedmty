@@ -2,11 +2,16 @@
    every value it uses comes from tokens.css. */
 
 /* ---- Shell -------------------------------------------------------------- */
-.gx-shell { position: relative; min-height: 100vh; min-height: 100dvh; background: var(--surface-page); }
+.gx-shell { position: relative; min-height: 100vh; min-height: 100dvh;
+  background:
+    radial-gradient(1200px 700px at 88% -10%, var(--backdrop-3), transparent 62%),
+    radial-gradient(900px 620px at -12% 8%, rgba(46, 92, 170, 0.22), transparent 58%),
+    linear-gradient(168deg, var(--backdrop-1), var(--backdrop-2));
+  background-attachment: fixed; }
 .gx-mesh { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .gx-mesh::before, .gx-mesh::after { content: ""; position: absolute; border-radius: 50%; filter: blur(40px); }
-.gx-mesh::before { width: 420px; height: 420px; top: -140px; inset-inline-start: -120px; background: radial-gradient(circle, var(--mesh-1), transparent 68%); }
-.gx-mesh::after { width: 380px; height: 380px; bottom: -160px; inset-inline-end: -100px; background: radial-gradient(circle, var(--mesh-2), transparent 70%); }
+.gx-mesh::before { width: 520px; height: 520px; top: -160px; inset-inline-start: -140px; background: radial-gradient(circle, var(--mesh-1), transparent 70%); }
+.gx-mesh::after { width: 460px; height: 460px; bottom: -180px; inset-inline-end: -120px; background: radial-gradient(circle, var(--mesh-2), transparent 72%); }
 
 .gx-body { position: relative; z-index: 1; display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
 .gx-main { min-width: 0; display: flex; flex-direction: column; }
@@ -14,8 +19,9 @@
 /* Sidebar: a glass column on desktop, an off-canvas panel on a phone. */
 .gx-side { position: sticky; top: 0; align-self: start; height: 100vh; padding: var(--s-4); }
 .gx-side-inner { height: 100%; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-4); border-radius: var(--r-xl);
-  background: var(--glass-1); border: 1px solid var(--glass-border); box-shadow: var(--shadow-2);
-  -webkit-backdrop-filter: blur(var(--glass-blur-1)); backdrop-filter: blur(var(--glass-blur-1)); }
+  background: var(--glass-1); border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--shadow-2);
+  -webkit-backdrop-filter: blur(var(--glass-blur-1)) saturate(140%); backdrop-filter: blur(var(--glass-blur-1)) saturate(140%); }
 .gx-brand { display: flex; align-items: center; gap: var(--s-2); font-weight: 800; font-size: var(--text-md); color: var(--ink-strong); padding: var(--s-1) var(--s-2) var(--s-3); }
 .gx-brand-mark { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--surface-inverse); color: #FFFFFF; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
 .gx-nav { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
@@ -29,8 +35,9 @@
 /* Header. */
 .gx-header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); }
 .gx-header-inner { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) var(--s-3);
-  border-radius: var(--r-lg); background: var(--glass-1); border: 1px solid var(--glass-border); box-shadow: var(--shadow-1);
-  -webkit-backdrop-filter: blur(var(--glass-blur-1)); backdrop-filter: blur(var(--glass-blur-1)); }
+  border-radius: var(--r-lg); background: var(--glass-2); border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--shadow-1);
+  -webkit-backdrop-filter: blur(var(--glass-blur-1)) saturate(140%); backdrop-filter: blur(var(--glass-blur-1)) saturate(140%); }
 .gx-search { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-3);
   border-radius: var(--r-sm); background: var(--surface-raised); border: 1px solid var(--line); color: var(--ink-muted); font-size: var(--text-base); }
 .gx-search input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); min-width: 0; }
@@ -46,7 +53,8 @@
 
 /* ---- Surfaces ----------------------------------------------------------- */
 .gx-card { border-radius: var(--r-lg); background: var(--glass-2); border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-2); -webkit-backdrop-filter: blur(var(--glass-blur-2)); backdrop-filter: blur(var(--glass-blur-2));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), var(--shadow-2);
+  -webkit-backdrop-filter: blur(var(--glass-blur-2)) saturate(150%); backdrop-filter: blur(var(--glass-blur-2)) saturate(150%);
   padding: var(--s-4); }
 .gx-card-flat { background: var(--surface-raised); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
 .gx-card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
@@ -256,3 +264,10 @@ body:has(.gx-market) .khedmty-menu-trigger { display: none !important; }
    above it. Screens still on the old markup keep them. */
 body:has(.gx-side) > a.khedmty-global-brand,
 body:has(.gx-side) .khedmty-menu-trigger { display: none !important; }
+
+/* A cheap Android phone pays for every blurred pixel, so the budget drops on
+   the small screen instead of the depth disappearing. */
+@media (max-width: 640px) {
+  .gx-card, .gx-side-inner, .gx-header-inner { -webkit-backdrop-filter: blur(9px) saturate(135%); backdrop-filter: blur(9px) saturate(135%); }
+}
+body:has(.gx-side) { padding-top: 0 !important; }

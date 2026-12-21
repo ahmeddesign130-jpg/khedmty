@@ -9,25 +9,31 @@
 
 :root {
   /* Surfaces, from the page up to the floating layer. */
-  --surface-page: #F4F7FC;
+  --surface-page: #DDE6F2;
   --surface-raised: #FFFFFF;
-  --surface-sunken: #E8EDF5;
+  --surface-sunken: #E6ECF5;
   --surface-inverse: #131921;
 
   /* Glass, three depths. Level 1 is the page chrome, level 2 the cards that
      sit on it, level 3 what floats above everything (menus, dialogs). */
-  --glass-1: rgba(255, 255, 255, 0.62);
-  --glass-2: rgba(255, 255, 255, 0.76);
-  --glass-3: rgba(255, 255, 255, 0.90);
-  --glass-border: rgba(255, 255, 255, 0.75);
+  --glass-1: rgba(255, 255, 255, 0.50);
+  --glass-2: rgba(255, 255, 255, 0.56);
+  --glass-3: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.62);
   --glass-border-strong: rgba(19, 25, 33, 0.10);
-  --glass-blur-1: 10px;
+  --glass-blur-1: 12px;
   --glass-blur-2: 16px;
-  --glass-blur-3: 22px;
+  --glass-blur-3: 24px;
+  /* The tint behind everything. Glass only reads as glass when what is under
+     it is not white. */
+  --backdrop-1: #EAF0F9;
+  --backdrop-2: #D3DFEF;
+  --backdrop-3: #E8DFD2;
 
   /* The mesh behind the shell: two soft greens over the page colour. */
-  --mesh-1: rgba(245, 158, 11, 0.16);
-  --mesh-2: rgba(19, 25, 33, 0.10);
+  --mesh-1: rgba(245, 158, 11, 0.34);
+  --mesh-2: rgba(19, 25, 33, 0.22);
+  --mesh-3: rgba(46, 92, 170, 0.22);
 
   /* Ink. Every pairing below clears WCAG AA on --surface-page and on glass. */
   --ink-strong: #0B1220;
@@ -58,7 +64,7 @@
 
   /* Depth: three steps, all soft and green-tinted, never grey. */
   --shadow-1: 0 1px 2px rgba(19, 25, 33, 0.05), 0 4px 12px rgba(19, 25, 33, 0.05);
-  --shadow-2: 0 2px 6px rgba(19, 25, 33, 0.06), 0 12px 28px rgba(19, 25, 33, 0.08);
+  --shadow-2: 0 2px 6px rgba(19, 25, 33, 0.07), 0 14px 34px rgba(19, 25, 33, 0.13);
   --shadow-3: 0 8px 20px rgba(19, 25, 33, 0.10), 0 24px 48px rgba(19, 25, 33, 0.12);
 
   /* Radius scale. */
