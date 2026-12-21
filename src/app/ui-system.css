@@ -28,17 +28,6 @@ body {
   line-height: 1.65;
   letter-spacing: 0;
 }
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 40;
-  height: max(64px, calc(58px + env(safe-area-inset-top)));
-  background: #ffffff;
-  border-bottom: 1px solid #e8edf3;
-  box-shadow: 0 3px 14px rgb(11 46 32 / 5%);
-  pointer-events: none;
-}
 main { width: 100%; min-width: 0; color: #17243d; background: transparent; }
 main > :where(header,section,footer,aside) { min-width: 0; }
 main p:not(.text-center):not([class*="text-center"]) { text-align: start !important; }
