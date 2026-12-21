@@ -12,12 +12,27 @@ export const dynamic = "force-dynamic";
  * showing invented shops.
  */
 export default async function MarketplaceHome() {
-  const stores = await prisma.store.findMany({
-    where: { status: "ACTIVE" },
-    orderBy: { createdAt: "desc" },
-    take: 12,
-    select: { id: true, slug: true, name: true, description: true, city: true, logoUrl: true, themePrimary: true },
-  });
+  // The public root must render even if the merchant tables are not in this
+  // database yet: a marketplace with no stores is an empty state, not a crash.
+  let stores: {
+    id: string;
+    slug: string;
+    name: string;
+    description: string | null;
+    city: string | null;
+    logoUrl: string | null;
+    themePrimary: string | null;
+  }[] = [];
+  try {
+    stores = await prisma.store.findMany({
+      where: { status: "ACTIVE" },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      select: { id: true, slug: true, name: true, description: true, city: true, logoUrl: true, themePrimary: true },
+    });
+  } catch {
+    stores = [];
+  }
 
   return (
     <div className="gx-shell" dir="rtl">
