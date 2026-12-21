@@ -81,3 +81,5 @@ stored per order. The user's standing instruction is that there is no commission
 system and the subscription is the only revenue. The schema still models a
 commission. This must be resolved with the user before the settlement ledger is
 designed, because Gate 4 depends on which of the two is true.
+
+<!-- build trigger 20261221T193747 -->
