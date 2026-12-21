@@ -250,3 +250,9 @@
    floating menu button belong to the till, so they stay off this page. */
 body:has(.gx-market) > a.khedmty-global-brand { display: none !important; }
 body:has(.gx-market) .khedmty-menu-trigger { display: none !important; }
+
+/* A screen that renders the new shell brings its own header and sidebar, so
+   the legacy floating mark and menu button step aside instead of stacking
+   above it. Screens still on the old markup keep them. */
+body:has(.gx-side) > a.khedmty-global-brand,
+body:has(.gx-side) .khedmty-menu-trigger { display: none !important; }

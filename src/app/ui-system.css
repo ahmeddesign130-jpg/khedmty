@@ -140,9 +140,9 @@ main button[type="submit"]:hover, main button[class*="bg-orange-"]:hover, main a
   width: 42px !important;
   height: 42px !important;
   min-height: 42px !important;
-  border: 1px solid #e9a06c !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
   border-radius: 12px !important;
-  background: #0F5132 !important;
+  background: #131921 !important;
   color: #ffffff !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
@@ -154,7 +154,7 @@ html[data-locale="en"] .khedmty-menu-trigger {
   right: auto !important;
 }
 body:has(.khedmty-home) > a.khedmty-global-brand { display: none !important; }
-.khedmty-menu-backdrop { background: rgb(11 46 32 / 42%) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.khedmty-menu-backdrop { background: rgb(19 25 33 / 42%) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .khedmty-side-drawer, #khedmty-side-menu {
   z-index: 90 !important;
   background: #ffffff !important;
