@@ -27,12 +27,8 @@ type StoreRow = {
  * when there is nothing to show rather than filling the page with invented
  * shops. Products join this list once a store can publish a catalogue.
  */
-export default async function MarketplaceSearch({
-  searchParams,
-}: {
-  searchParams?: Promise<SearchParams> | SearchParams;
-}) {
-  const params = ((await Promise.resolve(searchParams ?? {})) as SearchParams) ?? {};
+export default async function MarketplaceSearch({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const params = (await searchParams) ?? {};
   const q = (params.q ?? "").trim();
   const newestFirst = params.sort === "new";
 

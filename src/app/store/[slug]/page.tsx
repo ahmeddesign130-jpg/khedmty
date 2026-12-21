@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
  * once the merchant publishes one; until then the page says that plainly instead
  * of showing products that cannot be bought.
  */
-export default async function StorePage({ params }: { params: Promise<{ slug: string }> | { slug: string } }) {
-  const { slug } = (await Promise.resolve(params)) as { slug: string };
+export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
 
   let store: {
     slug: string;
