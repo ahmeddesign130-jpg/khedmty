@@ -13,6 +13,7 @@ enum UserRole {
   STORE_MANAGER
   CASHIER
   SUPER_ADMIN
+  MERCHANT
 }
 
 enum UserStatus {
@@ -96,6 +97,7 @@ model User {
   stockMovements   StockMovement[] @relation("StockMovementActor")
   expenses         Expense[] @relation("ExpenseCreator")
   refundsIssued    SaleRefund[] @relation("RefundActor")
+  store            Store?       @relation("StoreOwner")
 }
 
 model EmailOtp {
@@ -203,7 +205,100 @@ model Payment {
 model PlatformSettings {
   id             String   @id @default("main")
   commissionRate Int      @default(20)
+  paymentInstructions String? @db.Text
   updatedAt      DateTime @updatedAt
+}
+
+/// What a merchant can subscribe to. A row, not a constant, so a third plan is
+/// an admin action rather than a deploy.
+model SubscriptionPlan {
+  id        String   @id @default(cuid())
+  name      String
+  price     Int
+  months    Int
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  stores    Store[]
+  payments  StorePayment[]
+  createdAt DateTime @default(now())
+}
+
+enum MerchantStoreStatus {
+  PENDING_PAYMENT
+  PENDING_REVIEW
+  ACTIVE
+  SUSPENDED
+  EXPIRED
+}
+
+enum StorePaymentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A shop or company selling on the marketplace.
+///
+/// Nothing here activates by itself. A store becomes ACTIVE only when an admin
+/// approves a receipt, and that approval is recorded with who did it and when.
+model Store {
+  id                    String              @id @default(cuid())
+  slug                  String              @unique
+  name                  String
+  description           String?             @db.Text
+  logoUrl               String?
+  phone                 String?
+  contactEmail          String?
+  address               String?             @db.Text
+  city                  String?
+  status                MerchantStoreStatus  @default(PENDING_PAYMENT)
+  ownerId               String              @unique
+  owner                 User                @relation("StoreOwner", fields: [ownerId], references: [id])
+  planId                String?
+  plan                  SubscriptionPlan?   @relation(fields: [planId], references: [id], onDelete: SetNull)
+  subscriptionExpiresAt DateTime?
+  activatedAt           DateTime?
+  activatedById         String?
+  suspendedReason       String?             @db.Text
+  payments              StorePayment[]
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  @@index([status])
+  @@index([subscriptionExpiresAt])
+}
+
+/// One manual transfer, with the receipt the merchant uploaded.
+model StorePayment {
+  id            String             @id @default(cuid())
+  storeId       String
+  store         Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  planId        String?
+  plan          SubscriptionPlan?  @relation(fields: [planId], references: [id], onDelete: SetNull)
+  planName      String
+  amount        Int
+  receiptUrl    String
+  reference     String?
+  status        StorePaymentStatus @default(PENDING)
+  monthsGranted Int                @default(1)
+  reviewedById  String?
+  reviewedAt    DateTime?
+  reviewNote    String?            @db.Text
+  createdAt     DateTime           @default(now())
+
+  @@index([storeId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Where a merchant sends the money. A list, not a constant, because InstaPay
+/// and wallet numbers can differ and the admin has to be able to change them.
+model PaymentDestination {
+  id        String   @id @default(cuid())
+  label     String
+  number    String
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
 }
 
 model AuditLog {
