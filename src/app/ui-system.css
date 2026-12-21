@@ -21,7 +21,8 @@ html, html[data-theme="dark"] {
 }
 html { scroll-behavior: smooth; scroll-padding-top: 84px; }
 body {
-  padding-top: max(68px, calc(58px + env(safe-area-inset-top))) !important;
+  /* The old fixed top bar reserved this space. It is gone, and each screen's
+     own header now sits at the top of the page. */
   background: #f5f7fb !important;
   color: #17243d !important;
   font-size: 14px;
