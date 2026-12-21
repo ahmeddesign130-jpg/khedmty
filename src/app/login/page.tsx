@@ -6,7 +6,6 @@ import { Alert, Button } from "@/components/ui/primitives";
 const errors: Record<string, string> = {
   missing: "اكتب البريد الإلكتروني وكلمة المرور.",
   too_many: "محاولات كثيرة في وقت قصير. استنى شوية وجرب تاني.",
-  staff_only: "افتح متجرك من صفحة إنشاء حساب جديد.",
   pos_access: "الحساب ده مش مرتبط بمتجر على تجاري. تقدر تفتح متجرك وتدخل بعد ما يتراجع.",
   google_pos_access: "حساب Google ده مش مرتبط بمتجر على تجاري.",
   invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
@@ -35,11 +34,6 @@ export default async function LoginPage({
     <main dir="rtl" className="gx-auth">
       <div className="gx-mesh" aria-hidden="true" />
       <section className="gx-auth-card">
-        <div className="gx-auth-brand">
-          <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-          <span>تجاري</span>
-        </div>
-
         <h1>تسجيل الدخول</h1>
         <p className="gx-auth-sub">ادخل على حسابك في تجاري: تابع طلباتك، أو ابدأ متجرك وابدأ تبيع.</p>
 
