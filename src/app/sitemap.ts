@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
-const siteUrl = "https://khedmty-swart.vercel.app";
+import { productBaseUrl } from "@/config/product.mjs";
+
+const siteUrl = productBaseUrl();
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
   return [

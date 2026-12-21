@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 type Message = { role: "user" | "assistant"; content: string };
 type Conversation = { id: string; title: string; messages: Message[]; updatedAt: number };
 const STORAGE_KEY = "khedmty-assistant-conversations-v1";
-const welcome: Message = { role: "assistant", content: "أهلًا بيك في خِدمتي POS 👋 اسألني عن الكاشير أو المخزون أو الفواتير أو المصروفات أو إدارة المتجر." };
+const welcome: Message = { role: "assistant", content: "أهلًا بيك في تجاري POS 👋 اسألني عن الكاشير أو المخزون أو الفواتير أو المصروفات أو إدارة المتجر." };
 function makeConversation(): Conversation {
   return { id: crypto.randomUUID(), title: "محادثة جديدة", messages: [welcome], updatedAt: Date.now() };
 }
@@ -99,7 +99,7 @@ export function KhedmtyAssistant() {
       <header className="khedmty-assistant-header flex flex-wrap items-center justify-between gap-3 bg-[#14213d] px-4 py-4 text-white sm:px-5">
         <div className="flex items-center gap-3">
           <span className="khedmty-assistant-icon flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-500 text-2xl text-white">✦</span>
-          <div className="text-right"><h1 className="font-bold">مساعد خِدمتي الذكي</h1><p className="mt-1 text-xs text-slate-200">مساعدة في تشغيل نقاط البيع وإدارة المتجر</p></div>
+          <div className="text-right"><h1 className="font-bold">مساعد تجاري الذكي</h1><p className="mt-1 text-xs text-slate-200">مساعدة في تشغيل نقاط البيع وإدارة المتجر</p></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={newConversation} disabled={busy} className="min-h-10 rounded-xl border border-white/30 bg-white px-3 py-2 text-xs font-bold text-[#14213d] hover:bg-orange-50 disabled:opacity-50">＋ محادثة جديدة</button>

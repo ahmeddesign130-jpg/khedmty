@@ -28,7 +28,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
     <main dir="rtl" className="min-h-screen bg-[#f5f6f8]">
       <header className="bg-[#14213d] px-5 py-5 text-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <Link href="/" className="text-2xl font-black text-orange-400">خِدمتي</Link>
+          <Link href="/" className="text-2xl font-black text-orange-400">تجاري</Link>
           <Link href={`/orders/${order.id}`} className="font-bold">تفاصيل الطلب</Link>
         </div>
       </header>
@@ -37,7 +37,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
           <p className="text-sm font-bold text-orange-600">الخطوة الأخيرة لإرسال طلبك</p>
           <h1 className="mt-2 text-2xl font-black text-[#14213d]">الدفع وإثبات التحويل</h1>
           <p className="mt-3 leading-7 text-slate-600">
-            حوّل من أي بنك أو محفظة أو تطبيق تحويل يناسبك إلى محفظة خِدمتي الموضحة أدناه،
+            حوّل من أي بنك أو محفظة أو تطبيق تحويل يناسبك إلى محفظة تجاري الموضحة أدناه،
             ثم ارفع صورة إيصال التحويل. لن يبدأ تنفيذ الطلب إلا بعد مراجعة الإدارة والتأكد من وصول المبلغ كاملًا.
           </p>
 
@@ -52,7 +52,7 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
             <div className="flex items-center gap-3">
               <span className="ui-icon-tile"><span aria-hidden="true">◈</span></span>
               <div>
-                <h2 className="font-black text-[#14213d]">محفظة استقبال خِدمتي</h2>
+                <h2 className="font-black text-[#14213d]">محفظة استقبال تجاري</h2>
                 <p className="mt-1 text-sm text-slate-600">حوّل إلى هذا الرقم من أي وسيلة تحويل متاحة لديك</p>
               </div>
             </div>

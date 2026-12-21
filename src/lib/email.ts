@@ -34,20 +34,20 @@ export async function sendKhedmtyCode(
   const transporter = getTransporter();
   const isPasswordReset = purpose === "password_reset";
   const subject = isPasswordReset
-    ? "كود استعادة كلمة المرور - خِدمتي"
-    : "كود تأكيد البريد الإلكتروني - خِدمتي";
-  const heading = isPasswordReset ? "استعادة كلمة المرور" : "أهلًا بك في خِدمتي";
+    ? "كود استعادة كلمة المرور - تجاري"
+    : "كود تأكيد البريد الإلكتروني - تجاري";
+  const heading = isPasswordReset ? "استعادة كلمة المرور" : "أهلًا بك في تجاري";
   const instruction = isPasswordReset
     ? "استخدم الكود التالي لاستعادة كلمة المرور:"
     : "استخدم الكود التالي لتأكيد بريدك الإلكتروني:";
   const validity = isPasswordReset ? "5 دقائق" : "دقيقتين";
   const text = isPasswordReset
-    ? `كود استعادة كلمة المرور في خِدمتي هو: ${code}. صالح لمدة ${validity}، ولا تشاركه مع أي شخص.`
-    : `كود تأكيد بريدك في خِدمتي هو: ${code}. صالح لمدة ${validity}، ولا تشاركه مع أي شخص.`;
+    ? `كود استعادة كلمة المرور في تجاري هو: ${code}. صالح لمدة ${validity}، ولا تشاركه مع أي شخص.`
+    : `كود تأكيد بريدك في تجاري هو: ${code}. صالح لمدة ${validity}، ولا تشاركه مع أي شخص.`;
   const from = process.env.EMAIL_FROM || process.env.SMTP_USER;
 
   await transporter.sendMail({
-    from: { name: "خِدمتي", address: from! },
+    from: { name: "تجاري", address: from! },
     to: email,
     subject,
     text,

@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         try { const url = new URL(rawUrl); return url.origin === new URL(storageBase).origin && rawUrl.startsWith(expectedPrefix) && !url.pathname.includes(".."); }
         catch { return false; }
       });
-      if (!ownedMedia) return NextResponse.json({ success: false, message: "ملفات الخدمة يجب أن تكون مرفوعة من حسابك إلى تخزين خِدمتي." }, { status: 400 });
+      if (!ownedMedia) return NextResponse.json({ success: false, message: "ملفات الخدمة يجب أن تكون مرفوعة من حسابك إلى تخزين تجاري." }, { status: 400 });
     }
 
     const { mediaUrls, ...details } = validation.data;

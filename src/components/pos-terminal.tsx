@@ -8,7 +8,7 @@ type CartLine = { product:Product; quantity:number };
 export function PosTerminal({hasOpenSession}:{hasOpenSession:boolean}){
  const [products,setProducts]=useState<Product[]>([]);
  const [taxRate,setTaxRate]=useState(0);
- const [storeInfo,setStoreInfo]=useState({storeName:"خِدمتي POS",phone:"",address:"",receiptNote:""});
+ const [storeInfo,setStoreInfo]=useState({storeName:"تجاري POS",phone:"",address:"",receiptNote:""});
  const [query,setQuery]=useState("");
  const [scanFeedback,setScanFeedback]=useState("");
  const [cart,setCart]=useState<CartLine[]>([]);
@@ -20,7 +20,7 @@ export function PosTerminal({hasOpenSession}:{hasOpenSession:boolean}){
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
  const [invoice,setInvoice]=useState<{invoiceNo:string;createdAt:string;subtotal:number;discount:number;tax:number;total:number;paid:number;changeAmount:number;customerName:string;items:{name:string;sku:string;quantity:number;unitPrice:number;lineTotal:number}[]}|null>(null);
- useEffect(()=>{let cancelled=false;const q=query.trim();fetch(q?"/api/pos/products?q="+encodeURIComponent(q):"/api/pos/products",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(cancelled)return;setProducts(Array.isArray(d.products)?d.products:[]);setTaxRate(Number(d.settings?.taxRate)||0);setStoreInfo({storeName:d.settings?.storeName||"خِدمتي POS",phone:d.settings?.phone||"",address:d.settings?.address||"",receiptNote:d.settings?.receiptNote||""});}).catch(()=>{if(!cancelled)setError("تعذر تحميل المنتجات.");});return()=>{cancelled=true;};},[query]);
+ useEffect(()=>{let cancelled=false;const q=query.trim();fetch(q?"/api/pos/products?q="+encodeURIComponent(q):"/api/pos/products",{cache:"no-store"}).then(r=>r.json()).then(d=>{if(cancelled)return;setProducts(Array.isArray(d.products)?d.products:[]);setTaxRate(Number(d.settings?.taxRate)||0);setStoreInfo({storeName:d.settings?.storeName||"تجاري POS",phone:d.settings?.phone||"",address:d.settings?.address||"",receiptNote:d.settings?.receiptNote||""});}).catch(()=>{if(!cancelled)setError("تعذر تحميل المنتجات.");});return()=>{cancelled=true;};},[query]);
  const filtered=useMemo(()=>{const q=query.trim().toLowerCase();return products.filter(p=>!q||[p.name,p.sku,p.barcode||""].some(v=>v.toLowerCase().includes(q))).slice(0,30);},[products,query]);
  const subtotal=cart.reduce((sum,line)=>sum+line.product.salePrice*line.quantity,0);
  const discountValue=Math.max(0,Number(discount)||0);

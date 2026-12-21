@@ -154,7 +154,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
 
   return (
     <>
-      <button ref={triggerRef} type="button" aria-label={locale === "en" ? "Open Khedmty menu" : "فتح قائمة خِدمتي"} aria-expanded={open} aria-controls="khedmty-side-menu" aria-hidden={open} tabIndex={open ? -1 : 0}
+      <button ref={triggerRef} type="button" aria-label={locale === "en" ? "Open Togarya menu" : "فتح قائمة تجاري"} aria-expanded={open} aria-controls="khedmty-side-menu" aria-hidden={open} tabIndex={open ? -1 : 0}
           onClick={() => setOpen(true)}
           className={`khedmty-menu-trigger fixed right-3 top-[13px] z-[50] inline-flex h-[42px] w-[42px] items-center justify-center rounded-[13px] border-0 bg-[#14213d] text-white shadow-none transition hover:bg-[#243957] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${open ? "invisible pointer-events-none opacity-0" : ""}`}>
           <UiIcon name="menu" size={26} strokeWidth={2.5} />
@@ -165,7 +165,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
         className="khedmty-side-drawer fixed top-0 z-[90] flex h-[100dvh] w-[min(88vw,360px)] flex-col overflow-y-auto border-slate-100/80 bg-white p-5 shadow-2xl">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
           <div className="min-w-0">
-            <p className="whitespace-nowrap text-2xl font-black leading-tight tracking-normal text-[#14213d]">{locale === "en" ? "Khedmty" : "خِدمتي"}</p>
+            <p className="whitespace-nowrap text-2xl font-black leading-tight tracking-normal text-[#14213d]">{locale === "en" ? "Togarya" : "تجاري"}</p>
           </div>
           <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={locale === "en" ? "Close menu" : "إغلاق القائمة"} className="ios-icon-glass relative z-[100] h-10 w-10 shrink-0 cursor-pointer touch-manipulation text-slate-600 hover:bg-orange-50" style={{ pointerEvents: "auto" }}><UiIcon name="x" size={22} /></button>
         </div>

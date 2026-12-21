@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSession, ensurePrimaryAdmin, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { PRODUCT } from "@/config/product.mjs";
 
 export const dynamic = "force-dynamic";
-const PRODUCTION_HOST = "khedmty-swart.vercel.app";
+const PRODUCTION_HOST = PRODUCT.currentHost;
 const googleJwks = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 
 function googleRedirectUri(req: NextRequest) {

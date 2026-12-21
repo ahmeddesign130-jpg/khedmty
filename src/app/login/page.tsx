@@ -8,7 +8,7 @@ const errors: Record<string, string> = {
   pos_access: "هذا الحساب ليس لديه صلاحية دخول نظام نقاط البيع. تواصل مع مدير المتجر.",
   google_pos_access: "حساب Google هذا ليس ضمن حسابات موظفي المتجر.",
   invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-  suspended: "هذا الحساب موقوف. تواصل مع إدارة خِدمتي.",
+  suspended: "هذا الحساب موقوف. تواصل مع إدارة تجاري.",
   server: "حصل خطأ أثناء تسجيل الدخول. حاول مرة أخرى بعد قليل.",
   google_not_configured: "تسجيل Google يحتاج إكمال إعداداته أولًا.",
   google_disabled: "لا يمكن تسجيل الدخول بهذا الحساب باستخدام Google. تواصل مع الإدارة إذا كنت تعتقد أن هذا خطأ.",
@@ -19,7 +19,7 @@ const errors: Record<string, string> = {
   google_profile: "لم نتمكن من قراءة بيانات حساب Google الموثّق.",
   google_session: "تم التحقق من Google لكن تعذر إنشاء جلسة الدخول.",
   google_denied: "تم إلغاء تسجيل الدخول باستخدام Google.",
-  google_account_required: "البريد ده مش مسجل في خِدمتي. سجّل بالبريد الإلكتروني أولًا.",
+  google_account_required: "البريد ده مش مسجل في تجاري. سجّل بالبريد الإلكتروني أولًا.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; registered?: string; verified?: string; reset?: string }> }) {

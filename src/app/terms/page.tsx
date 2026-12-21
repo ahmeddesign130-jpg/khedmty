@@ -1,5 +1,5 @@
 import Link from "next/link";
-export const metadata={title:"شروط استخدام خِدمتي POS",description:"شروط استخدام نظام نقاط البيع وإدارة المتجر."};
+export const metadata={title:"شروط استخدام تجاري POS",description:"شروط استخدام نظام نقاط البيع وإدارة المتجر."};
 const sections=[
 ["1. الحسابات والصلاحيات","يتم إنشاء حسابات الموظفين بواسطة مدير المتجر. لكل حساب صلاحية محددة، ويجب عدم مشاركة بيانات الدخول أو استخدام حساب موظف آخر."],
 ["2. المبيعات والفواتير","يجب مراجعة المنتجات والكميات والأسعار والخصومات قبل تأكيد البيع. تسجيل الفاتورة ينشئ سجلًا تشغيليًا ويحدّث المخزون وفق البيانات المدخلة."],
@@ -12,4 +12,4 @@ const sections=[
 ["9. الاستخدام المقبول","يحظر العبث بالفواتير أو المخزون أو محاولة تجاوز الصلاحيات أو استخدام النظام في نشاط مخالف للقانون."],
 ["10. التحديثات","قد تتغير وظائف النظام وشروطه مع تطويره. استمرار استخدام النظام بعد نشر تحديث الشروط يعني قبول النسخة المحدثة."]
 ];
-export default function TermsPage(){return <main dir="rtl" className="min-h-screen bg-[#f5f7fb] px-4 py-10 text-[#14213d]"><article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-10"><Link href="/" className="text-sm font-bold text-orange-700">العودة للرئيسية</Link><h1 className="mt-5 text-2xl font-black">شروط استخدام خِدمتي POS</h1><p className="mt-3 text-sm leading-8 text-slate-600">تنظم هذه الشروط استخدام نظام نقاط البيع وإدارة المتجر. يجب على مدير المتجر تعريف الموظفين بالصلاحيات وإجراءات العمل.</p><div className="mt-6 space-y-5">{sections.map(([title,body])=><section key={title}><h2 className="font-black">{title}</h2><p className="mt-2 text-sm leading-8 text-slate-600">{body}</p></section>)}</div></article></main>}
+export default function TermsPage(){return <main dir="rtl" className="min-h-screen bg-[#f5f7fb] px-4 py-10 text-[#14213d]"><article className="mx-auto max-w-3xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-10"><Link href="/" className="text-sm font-bold text-orange-700">العودة للرئيسية</Link><h1 className="mt-5 text-2xl font-black">شروط استخدام تجاري POS</h1><p className="mt-3 text-sm leading-8 text-slate-600">تنظم هذه الشروط استخدام نظام نقاط البيع وإدارة المتجر. يجب على مدير المتجر تعريف الموظفين بالصلاحيات وإجراءات العمل.</p><div className="mt-6 space-y-5">{sections.map(([title,body])=><section key={title}><h2 className="font-black">{title}</h2><p className="mt-2 text-sm leading-8 text-slate-600">{body}</p></section>)}</div></article></main>}

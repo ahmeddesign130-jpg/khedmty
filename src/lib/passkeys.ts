@@ -2,9 +2,14 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
-export const PASSKEY_RP_ID = "khedmty-swart.vercel.app";
-export const PASSKEY_RP_NAME = "خِدمتي";
-export const PASSKEY_ORIGIN = "https://khedmty-swart.vercel.app";
+import { PRODUCT, productBaseUrl } from "@/config/product.mjs";
+
+// A passkey is bound to the host that created it, so this must stay the host the
+// app is served from. NEXT_PUBLIC_SITE_URL moves it when the domain points here.
+const SITE_HOST = process.env.NEXT_PUBLIC_SITE_URL ? new URL(productBaseUrl()).host : PRODUCT.currentHost;
+export const PASSKEY_RP_ID = SITE_HOST;
+export const PASSKEY_RP_NAME = PRODUCT.nameAr;
+export const PASSKEY_ORIGIN = `https://${SITE_HOST}`;
 const COOKIE_NAME = "khedmty_passkey_flow";
 
 export function passkeyCookieOptions() {

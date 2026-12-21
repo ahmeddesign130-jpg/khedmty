@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { PRODUCT } from "@/config/product.mjs";
 
 export const dynamic = "force-dynamic";
-const PRODUCTION_HOST = "khedmty-swart.vercel.app";
+const PRODUCTION_HOST = PRODUCT.currentHost;
 
 function googleRedirectUri(req: NextRequest) {
   const origin = process.env.VERCEL_ENV === "preview" ? req.nextUrl.origin : `https://${PRODUCTION_HOST}`;
