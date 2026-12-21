@@ -120,3 +120,29 @@
   .gx-card { padding: var(--s-3); }
 }
 @media (min-width: 901px) { .gx-scrim { display: none; } .gx-menu-btn { display: none; } }
+
+/* ---- Auth --------------------------------------------------------------- */
+.gx-auth { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: var(--s-5) var(--s-4); background: var(--surface-page); }
+.gx-auth-card { position: relative; z-index: 1; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: var(--s-3);
+  padding: var(--s-6); border-radius: var(--r-xl); background: var(--glass-2); border: 1px solid var(--glass-border); box-shadow: var(--shadow-3);
+  -webkit-backdrop-filter: blur(var(--glass-blur-2)); backdrop-filter: blur(var(--glass-blur-2)); }
+.gx-auth-brand { display: flex; align-items: center; justify-content: center; gap: var(--s-2); font-weight: 800; font-size: var(--text-lg); color: var(--ink-strong); }
+.gx-auth-card h1 { font-size: var(--text-xl); font-weight: 800; text-align: center; color: var(--ink-strong); letter-spacing: -0.3px; }
+.gx-auth-sub { font-size: var(--text-sm); color: var(--ink-muted); text-align: center; margin-top: -6px; }
+.gx-google { display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 48px; border-radius: var(--r-md);
+  background: var(--surface-raised); border: 1px solid var(--line); color: var(--ink-strong); font-weight: 700; font-size: var(--text-base); text-decoration: none;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.gx-google:hover { background: var(--accent-soft); box-shadow: var(--shadow-1); }
+.gx-divider { display: flex; align-items: center; gap: var(--s-3); color: var(--ink-muted); font-size: var(--text-xs); font-weight: 700; }
+.gx-divider::before, .gx-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.gx-form { display: flex; flex-direction: column; gap: var(--s-4); }
+.gx-field { display: flex; flex-direction: column; gap: var(--s-2); }
+.gx-field label { font-size: var(--text-sm); font-weight: 700; color: var(--ink-strong); }
+.gx-input { width: 100%; min-height: 48px; padding: 0 var(--s-4); border-radius: var(--r-md); border: 1px solid var(--line);
+  background: var(--surface-raised); color: var(--ink); font: inherit; font-size: var(--text-base); outline: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.gx-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 81, 50, 0.10); }
+.gx-btn-block { width: 100%; }
+.gx-auth-foot { font-size: var(--text-sm); color: var(--ink-muted); text-align: center; }
+.gx-auth-back { font-size: var(--text-sm); font-weight: 700; color: var(--accent); text-align: center; text-decoration: none; }
+.gx-auth-back:hover { color: var(--accent-hover); }

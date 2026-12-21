@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PasswordInput } from "@/components/password-input";
 import { PasskeyLoginButton } from "@/components/passkey-login-button";
+import { Alert, Button } from "@/components/ui/primitives";
 
 const errors: Record<string, string> = {
   missing: "اكتب البريد الإلكتروني وكلمة المرور.",
@@ -11,7 +12,7 @@ const errors: Record<string, string> = {
   suspended: "هذا الحساب موقوف. تواصل مع إدارة تجاري.",
   server: "حصل خطأ أثناء تسجيل الدخول. حاول مرة أخرى بعد قليل.",
   google_not_configured: "تسجيل Google يحتاج إكمال إعداداته أولًا.",
-  google_disabled: "لا يمكن تسجيل الدخول بهذا الحساب باستخدام Google. تواصل مع الإدارة إذا كنت تعتقد أن هذا خطأ.",
+  google_disabled: "لا يمكن تسجيل الدخول بهذا الحساب باستخدام Google. تواصل مع الإدارة إذا كان يجب أن يعمل.",
   google_failed: "تعذر تسجيل الدخول باستخدام Google. حاول مرة أخرى.",
   google_state: "انتهت جلسة Google أو لم تصل ملفات التحقق. جرّب مرة أخرى.",
   google_config: "إعدادات Google غير مكتملة في نسخة التجربة.",
@@ -22,31 +23,67 @@ const errors: Record<string, string> = {
   google_account_required: "البريد ده مش مسجل في تجاري. سجّل بالبريد الإلكتروني أولًا.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; registered?: string; verified?: string; reset?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; registered?: string; verified?: string; reset?: string }>;
+}) {
   const params = await searchParams;
+
   return (
-    <main dir="rtl" className="auth-v7-page flex min-h-screen items-center justify-center px-5 py-10">
-      <section className="auth-v7-card auth-readable glass-surface w-full max-w-md rounded-[30px] p-7 md:p-10">
-        <h1 className="mt-3 text-center text-3xl font-black text-white">تسجيل الدخول</h1>
-        <p className="mt-3 text-center text-base leading-8 text-slate-300">سجّل الدخول لإدارة المبيعات والمخزون والفواتير من نظام نقاط البيع.</p>
-        {params.verified === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم تأكيد بريدك الإلكتروني بنجاح. سجّل الدخول الآن.</p>}
-        {params.registered === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم إنشاء حسابك بنجاح. سجّل الدخول الآن.</p>}
-        {params.reset === "1" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم تغيير كلمة المرور بنجاح. سجّل الدخول بكلمة المرور الجديدة.</p>}
-        {params.error && <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm font-bold text-red-700">{errors[params.error] || errors.server}</p>}
-        <a href="/api/auth/google?intent=login" className="google-auth-button group mt-7 flex w-full items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 text-[15px] font-medium text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400">
-          <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 3.08 13.22l7.98 6.19C12.95 13.72 18.02 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.72 7.18l7.64 5.93c4.46-4.12 7.12-10.2 7.12-17.58z"/><path fill="#FBBC05" d="M11.06 28.59A14.5 14.5 0 0 1 10.3 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.55 3.08 10.78l7.98-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.87l-7.64-5.93c-2.12 1.42-4.84 2.26-8.26 2.26-5.98 0-11.05-4.22-12.94-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          <span className="google-auth-label">المتابعة باستخدام Google</span>
+    <main dir="rtl" className="gx-auth">
+      <div className="gx-mesh" aria-hidden="true" />
+      <section className="gx-auth-card">
+        <div className="gx-auth-brand">
+          <span className="gx-brand-mark">ت</span>
+          <span>تجاري</span>
+        </div>
+
+        <h1>تسجيل الدخول</h1>
+        <p className="gx-auth-sub">مبيعاتك ومخزونك وحساباتك في مكان واحد.</p>
+
+        {params.verified === "1" ? <Alert tone="ok">تم تأكيد بريدك الإلكتروني. يمكنك الدخول الآن.</Alert> : null}
+        {params.registered === "1" ? <Alert tone="ok">تم إنشاء الحساب. سجّل الدخول للمتابعة.</Alert> : null}
+        {params.reset === "1" ? <Alert tone="ok">تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.</Alert> : null}
+        {params.error ? <Alert tone="error">{errors[params.error] || errors.server}</Alert> : null}
+
+        <a href="/api/auth/google?intent=login" className="gx-google">
+          <svg aria-hidden="true" viewBox="0 0 48 48" width="18" height="18">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+          </svg>
+          <span>المتابعة باستخدام Google</span>
         </a>
-        <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-semibold leading-7 text-slate-700">يمكنك الدخول باستخدام Google أو البريد الإلكتروني وكلمة المرور. تظهر لك لوحة التحكم حسب صلاحية حسابك.</p>
+
         <PasskeyLoginButton />
-        <div className="my-6 flex items-center gap-3 text-sm font-bold text-slate-600"><span className="h-px flex-1 bg-slate-100"/><span>أو بالبريد الإلكتروني</span><span className="h-px flex-1 bg-slate-100"/></div>
-        <form action="/api/auth/login" method="POST" className="space-y-5">
-          <div><label htmlFor="email" className="mb-2 block text-base font-bold text-slate-700">البريد الإلكتروني</label><input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" className="w-full px-4 py-4 text-base text-left" dir="ltr"/></div>
-          <div><label htmlFor="password" className="mb-2 block text-sm font-bold text-slate-700">كلمة المرور</label><PasswordInput id="password" name="password" autoComplete="current-password" placeholder="أدخل كلمة المرور" className="w-full px-4 py-3.5"/><Link href="/forgot-password" prefetch={false} className="mt-2 inline-block text-sm font-semibold text-orange-600">نسيت كلمة المرور؟</Link></div>
-          <button type="submit" className="w-full rounded-xl bg-orange-500 px-5 py-4 text-lg font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600">دخول</button>
+
+        <div className="gx-divider">
+          <span>أو بالبريد الإلكتروني</span>
+        </div>
+
+        <form action="/api/auth/login" method="POST" className="gx-form">
+          <div className="gx-field">
+            <label htmlFor="email">البريد الإلكتروني</label>
+            <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" dir="ltr" className="gx-input" />
+          </div>
+          <div className="gx-field">
+            <label htmlFor="password">كلمة المرور</label>
+            <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="أدخل كلمة المرور" className="gx-input" />
+            <Link href="/forgot-password" prefetch={false} className="gx-link">
+              نسيت كلمة المرور؟
+            </Link>
+          </div>
+          <Button type="submit" className="gx-btn-block">
+            دخول
+          </Button>
         </form>
-        <p className="mt-7 text-center text-base text-slate-600">تحتاج حساب موظف؟ تواصل مع مدير المتجر لإنشاء حسابك</p>
-        <Link href="/" className="mt-5 block text-center text-base font-bold text-slate-600">العودة للرئيسية</Link>
+
+        <p className="gx-auth-foot">تحتاج حساب موظف؟ تواصل مع مدير المتجر لإنشاء حسابك.</p>
+        <Link href="/" className="gx-auth-back">
+          العودة للرئيسية
+        </Link>
       </section>
     </main>
   );
