@@ -124,7 +124,7 @@ export default async function ServiceDetailsPage({
       <header className="bg-[#14213d] px-5 py-5 text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <Link href="/" className="text-2xl font-black text-orange-400">
-            خِدمتي
+            تجاري
           </Link>
           <Link href="/services" className="font-bold">
             جميع الخدمات

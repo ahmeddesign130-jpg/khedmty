@@ -8,7 +8,7 @@ type Palette = "brand" | "orange" | "ocean" | "emerald" | "violet" | "rose" | "t
 type Preferences = { locale: Locale; theme: "light"; palette: Palette; font: "alexandria" };
 const defaults: Preferences = { locale: "ar", theme: "light", palette: "brand", font: "alexandria" };
 const palettes: { id: Palette; label: string; color: string }[] = [
-  { id: "brand", label: "أخضر خِدمتي", color: "#0F5132" }, { id: "ocean", label: "أزرق", color: "#168aad" },
+  { id: "brand", label: "أخضر تجاري", color: "#0F5132" }, { id: "ocean", label: "أزرق", color: "#168aad" },
   { id: "emerald", label: "أخضر", color: "#15966b" }, { id: "violet", label: "بنفسجي", color: "#7954c8" },
   { id: "rose", label: "وردي", color: "#d94b78" }, { id: "teal", label: "فيروزي", color: "#0d9488" },
   { id: "amber", label: "ذهبي", color: "#c58a12" },
@@ -57,7 +57,7 @@ export function AppearanceLanguageControls({ userId }: { userId: string }) {
       <div className="mt-7 border-t border-slate-100 pt-6"><h3 className="font-black text-[#14213d]">ألوان الموقع</h3><p className="mt-1 text-sm text-slate-500">لوحات ألوان متناسقة، مع الحفاظ على وضوح النصوص والتباين.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{palettes.map(p=><button key={p.id} type="button" onClick={()=>save("palette",p.id)} aria-pressed={preferences.palette===p.id} className={`flex min-h-12 items-center gap-2 rounded-xl border p-3 text-sm font-bold ${preferences.palette===p.id?"is-selected border-slate-400":"border-slate-200"}`}><span className="h-5 w-5 rounded-full" style={{background:p.color}}/>{p.label}</button>)}</div>
       </div>
-      <p className="mt-6 border-t border-slate-100 pt-5 text-xs leading-6 text-slate-500">واجهة خِدمتي تستخدم مظهرًا فاتحًا ثابتًا وخطوطًا عربية واضحة عبر جميع الصفحات.</p>
+      <p className="mt-6 border-t border-slate-100 pt-5 text-xs leading-6 text-slate-500">واجهة تجاري تستخدم مظهرًا فاتحًا ثابتًا وخطوطًا عربية واضحة عبر جميع الصفحات.</p>
     </section>
   );
 }

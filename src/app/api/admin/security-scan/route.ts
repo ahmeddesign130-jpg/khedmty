@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { productUrl } from "@/config/product.mjs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const TARGET = "https://khedmty-swart.vercel.app/";
 const checks = [
   { key: "content-security-policy", title: "سياسة أمان المحتوى (CSP)", severity: "high" as const, fix: "أضف Content-Security-Policy مناسبة مع اختبارها تدريجيًا قبل فرضها." },
   { key: "strict-transport-security", title: "فرض HTTPS (HSTS)", severity: "medium" as const, fix: "أضف Strict-Transport-Security بعد التأكد من أن جميع الصفحات تعمل عبر HTTPS." },
@@ -16,6 +16,7 @@ const checks = [
 const rateLimits = new Map<string, { count: number; start: number }>();
 
 export async function POST(request: NextRequest) {
+  const TARGET = new URL(productUrl("/"), request.nextUrl.origin).toString();
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ message: "يلزم تسجيل الدخول." }, { status: 401 });
   if (user.role !== "SUPER_ADMIN" || user.status !== "ACTIVE") return NextResponse.json({ message: "هذه الأداة متاحة للإدارة العليا فقط." }, { status: 403 });
@@ -44,7 +45,7 @@ export async function POST(request: NextRequest) {
       method: "GET",
       redirect: "manual",
       cache: "no-store",
-      headers: { "User-Agent": "Khedmty-Authorized-Security-Review/1.0" },
+      headers: { "User-Agent": "Togarya-Authorized-Security-Review/1.0" },
       signal: AbortSignal.timeout(10_000),
     });
     const findings = checks.map((check) => {
@@ -65,6 +66,6 @@ export async function POST(request: NextRequest) {
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[admin-security-scan] failed", error);
-    return NextResponse.json({ message: "تعذر الوصول إلى نطاق خِدمتي لإكمال الفحص. حاول لاحقًا." }, { status: 502 });
+    return NextResponse.json({ message: "تعذر الوصول إلى نطاق تجاري لإكمال الفحص. حاول لاحقًا." }, { status: 502 });
   }
 }
