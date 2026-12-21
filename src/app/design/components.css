@@ -79,7 +79,7 @@
   border-radius: var(--r-md); border: 1px solid transparent; font: inherit; font-weight: 800; font-size: var(--text-base);
   cursor: pointer; text-decoration: none; transition: transform var(--dur-fast) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
 .gx-btn:active { transform: translateY(1px); }
-.gx-btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 22px rgba(15, 81, 50, 0.24); }
+.gx-btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 10px 22px rgba(19, 25, 33, 0.18); }
 .gx-btn-primary:hover { background: var(--accent-hover); }
 .gx-btn-secondary { background: var(--surface-raised); color: var(--accent); border-color: var(--line); }
 .gx-btn-secondary:hover { background: var(--accent-soft); }
@@ -141,7 +141,7 @@
 .gx-input { width: 100%; min-height: 48px; padding: 0 var(--s-4); border-radius: var(--r-md); border: 1px solid var(--line);
   background: var(--surface-raised); color: var(--ink); font: inherit; font-size: var(--text-base); outline: none;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-.gx-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(15, 81, 50, 0.10); }
+.gx-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24); }
 .gx-btn-block { width: 100%; }
 .gx-auth-foot { font-size: var(--text-sm); color: var(--ink-muted); text-align: center; }
 .gx-auth-back { font-size: var(--text-sm); font-weight: 700; color: var(--accent); text-align: center; text-decoration: none; }

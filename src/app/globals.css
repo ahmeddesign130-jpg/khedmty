@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
-/* Brand: green and white. This block is the only place the palette is defined.
+/* Brand: deep navy and orange. This block is the only place the palette is
+   defined. Contrast, WCAG formula:
+     #111827 ink on #F59E0B ............ 8.26:1  (the primary action)
+     #B45309 on white .................. 5.02:1  (orange text and solid fills)
+     white on #B45309 .................. 5.02:1
+     white on #131921 ................. 17.67:1  (the header and the sidebar)
+     #111827 on #F4F7FC ............... 16.52:1
+     #4B5563 on #F4F7FC ................ 7.04:1  (muted copy)
+   Original note follows.
    Contrast, measured with the WCAG formula:
      white on --brand-primary #0F5132 ....... 9.36:1
      white on --brand-primary-hover #0A3B25 . 12.61:1
@@ -11,24 +19,24 @@
      --brand-muted on --brand-surface-muted . 5.24:1
    Every text pairing used in the app clears AA with room to spare. */
 :root {
-  --brand-primary:#0F5132;
-  --brand-primary-hover:#0A3B25;
-  --brand-accent:#166534;
-  --brand-navy:#0B2E20;
+  --brand-primary:#B45309;
+  --brand-primary-hover:#92400E;
+  --brand-accent:#B45309;
+  --brand-navy:#131921;
   --brand-on-primary:#FFFFFF;
   --brand-surface:#FFFFFF;
-  --brand-surface-muted:#F4F7F5;
-  --brand-border:#DCE5DF;
-  --brand-text:#10231B;
-  --brand-muted:#5A6B62;
-  --brand-tint:#E7F0EA;
-  --brand-tint-strong:#CFE3D6;
-  --brand-on-dark-tint:#A7D3BC;
+  --brand-surface-muted:#F4F7FC;
+  --brand-border:#D5DBE3;
+  --brand-text:#111827;
+  --brand-muted:#4B5563;
+  --brand-tint:#FFF4E5;
+  --brand-tint-strong:#FFD8A8;
+  --brand-on-dark-tint:#FFC078;
 
   /* Older names kept so the marketplace screens follow the palette without
      being touched one by one. */
-  --background:#F4F7F5; --foreground:#10231B; --primary:#0F5132; --primary-dark:#0A3B25;
-  --navy:#0B2E20; --muted:#5A6B62; --surface:#fff; --border:#DCE5DF; --radius:18px;
+  --background:#F4F7FC; --foreground:#111827; --primary:#B45309; --primary-dark:#92400E;
+  --navy:#131921; --muted:#5A6B62; --surface:#fff; --border:#DCE5DF; --radius:18px;
 }
 * { box-sizing:border-box; }
 html { width:100%; min-width:0; max-width:100%; direction:rtl; scroll-behavior:smooth; overflow-x:clip; }
