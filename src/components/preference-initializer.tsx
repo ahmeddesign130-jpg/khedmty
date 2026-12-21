@@ -440,7 +440,7 @@ const translations: Record<string, string> = {
   "ألوان الموقع": "Website colors",
   "7 لوحات ألوان متناسقة، ويمكنك تغيير اللون الأساسي في أي وقت.": "7 coordinated color palettes. Change the accent color at any time.",
   "برتقالي": "Orange",
-  "أخضر خِدمتي": "Khedmty green",
+  "أخضر تجاري": "Khedmty green",
   "أزرق": "Blue",
   "أخضر": "Green",
   "بنفسجي": "Purple",

@@ -8,7 +8,7 @@ type Palette = "brand" | "orange" | "ocean" | "emerald" | "violet" | "rose" | "t
 type Preferences = { locale: Locale; theme: "light"; palette: Palette; font: "alexandria" };
 const defaults: Preferences = { locale: "ar", theme: "light", palette: "brand", font: "alexandria" };
 const palettes: { id: Palette; label: string; color: string }[] = [
-  { id: "brand", label: "أخضر خِدمتي", color: "#0F5132" }, { id: "ocean", label: "أزرق", color: "#168aad" },
+  { id: "brand", label: "أخضر تجاري", color: "#0F5132" }, { id: "ocean", label: "أزرق", color: "#168aad" },
   { id: "emerald", label: "أخضر", color: "#15966b" }, { id: "violet", label: "بنفسجي", color: "#7954c8" },
   { id: "rose", label: "وردي", color: "#d94b78" }, { id: "teal", label: "فيروزي", color: "#0d9488" },
   { id: "amber", label: "ذهبي", color: "#c58a12" },
