@@ -1,0 +1,93 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;height:844px;overflow:hidden}
+body{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#10231B;direction:rtl;-webkit-font-smoothing:antialiased}
+.screen{position:relative;width:390px;height:844px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:#5A6B62}
+.tiny{font-size:11px}
+.sm{font-size:12.5px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:0}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700}
+.chip-ok{background:#DCF0E4;color:#0A3B25}
+.chip-warn{background:#FBEBD3;color:#7A4A05}
+.chip-info{background:#E3ECF7;color:#1E3A63}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:16px;background:#0F5132;color:#fff;font-weight:800;font-size:15px;border:0}
+
+.bg{position:absolute;inset:0;background:linear-gradient(165deg,#F7FBF9 0%,#EEF6F1 48%,#E2EFE8 100%)}
+.bg::before{content:"";position:absolute;top:-90px;right:-70px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle at 40% 40%,rgba(22,101,52,.20),rgba(22,101,52,0) 68%)}
+.bg::after{content:"";position:absolute;bottom:-120px;left:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(15,81,50,.14),rgba(15,81,50,0) 70%)}
+.wrap{position:relative;padding:18px 16px 0}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.mark{width:30px;height:30px;border-radius:10px;background:#0F5132;color:#fff;display:grid;place-items:center;font-size:13px}
+.glass{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.8);box-shadow:0 12px 30px rgba(15,81,50,.10);border-radius:20px}
+.hero{padding:16px 16px 14px;margin-bottom:12px}
+.hero .label{font-size:12px;color:#5A6B62;font-weight:600}
+.hero .value{font-size:34px;font-weight:700;letter-spacing:-.5px;margin-top:2px}
+.hero .value span{font-size:15px;font-weight:600;color:#5A6B62}
+.delta{display:inline-flex;align-items:center;gap:4px;background:#DCF0E4;color:#0A3B25;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tile{padding:12px 12px 10px}
+.tile .k{font-size:11.5px;color:#5A6B62;font-weight:600}
+.tile .v{font-size:22px;font-weight:700;margin-top:4px}
+.tile .v small{font-size:12px;color:#5A6B62;font-weight:600}
+.spark{display:block;margin-top:6px}
+.sec{padding:12px 14px;margin-bottom:12px}
+.sec h2{font-size:13px;font-weight:800;margin-bottom:8px}
+.order{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid rgba(15,81,50,.08)}
+.order:first-of-type{border-top:0}
+.order .id{font-size:12.5px;font-weight:700}
+.order .meta{font-size:10.5px;color:#5A6B62;margin-top:2px}
+.order .amt{font-size:13px;font-weight:700}
+.stock{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid rgba(15,81,50,.08)}
+.stock:first-of-type{border-top:0}
+.dock{position:absolute;inset:auto 16px 16px 16px}
+.btn{box-shadow:0 14px 26px rgba(15,81,50,.26)}
+</style></head><body><div class="screen">
+<div class="bg"></div>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand"><span class="mark">ت</span><span>تجاري</span></div>
+    <div class="row" style="gap:8px">
+      <span class="chip chip-ok">وردية مفتوحة</span>
+      <div style="width:32px;height:32px;border-radius:50%;background:#CFE3D6;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0A3B25">أ</div>
+    </div>
+  </div>
+
+  <div class="glass hero">
+    <div class="row"><span class="label">مبيعات اليوم</span><span class="delta">▲ 12.4% عن أمس</span></div>
+    <div class="value num">18,450 <span>ج.م</span></div>
+    <svg class="spark" width="330" height="34" viewBox="0 0 330 34" fill="none" aria-hidden="true">
+      <path d="M0 26 L28 22 L56 24 L84 16 L112 18 L140 11 L168 14 L196 8 L224 12 L252 6 L280 9 L308 4 L330 6" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M0 26 L28 22 L56 24 L84 16 L112 18 L140 11 L168 14 L196 8 L224 12 L252 6 L280 9 L308 4 L330 6 L330 34 L0 34 Z" fill="url(#g)" opacity=".35"/>
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="34"><stop stop-color="#166534"/><stop offset="1" stop-color="#166534" stop-opacity="0"/></linearGradient></defs>
+    </svg>
+    <div class="row" style="margin-top:6px"><span class="sm muted">32 فاتورة · متوسط 577 ج.م</span><span class="sm" style="color:#166534;font-weight:700">التقارير ←</span></div>
+  </div>
+
+  <div class="tiles">
+    <div class="glass tile"><div class="k">نواقص المخزون</div><div class="v num">6 <small>منتج</small></div><div class="tiny muted" style="margin-top:2px">آخر تنبيه قبل ساعة</div></div>
+    <div class="glass tile"><div class="k">المنتجات النشطة</div><div class="v num">248 <small>منتج</small></div><div class="tiny muted" style="margin-top:2px">4 أقسام</div></div>
+    <div class="glass tile"><div class="k">ربح اليوم</div><div class="v num">5,120 <small>ج.م</small></div><div class="tiny" style="color:#166534;font-weight:700;margin-top:2px">▲ 8.1%</div></div>
+    <div class="glass tile"><div class="k">في الخزنة</div><div class="v num">9,300 <small>ج.م</small></div><div class="tiny muted" style="margin-top:2px">منذ فتح الوردية</div></div>
+  </div>
+
+  <div class="glass sec">
+    <div class="row"><h2>آخر الفواتير</h2><span class="tiny" style="color:#166534;font-weight:700">الكل ←</span></div>
+    <div class="order"><div><div class="id">INV-1042</div><div class="meta">عميل نقدي · 14:32</div></div><div class="row" style="gap:8px"><span class="chip chip-ok">مدفوعة</span><span class="amt num">420 ج.م</span></div></div>
+    <div class="order"><div><div class="id">INV-1041</div><div class="meta">محمود سيد · 14:05</div></div><div class="row" style="gap:8px"><span class="chip chip-ok">مدفوعة</span><span class="amt num">1,275 ج.م</span></div></div>
+    <div class="order"><div><div class="id">INV-1040</div><div class="meta">عميل نقدي · 13:48</div></div><div class="row" style="gap:8px"><span class="chip chip-warn">آجل</span><span class="amt num">96 ج.م</span></div></div>
+  </div>
+
+  <div class="glass sec">
+    <div class="row"><h2>نواقص تحتاج طلب</h2><span class="chip chip-warn">6 منتجات</span></div>
+    <div class="stock"><span class="sm">زيت عافية 1 لتر</span><span class="sm muted num">باقي 3</span></div>
+    <div class="stock"><span class="sm">أرز مصري 5 كجم</span><span class="sm muted num">باقي 5</span></div>
+  </div>
+</div>
+<div class="dock"><button class="btn">＋ فتح شاشة الكاشير</button></div>
+</div></body></html>
