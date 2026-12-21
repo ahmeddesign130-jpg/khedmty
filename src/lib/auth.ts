@@ -47,6 +47,10 @@ export async function ensurePrimaryAdmin(user: AuthenticatedAccount): Promise<Au
   if (user.status !== "ACTIVE") return user;
   const owners = await prisma.user.count({ where: { role: "SUPER_ADMIN" } });
   if (owners > 0) return user;
+  // No owner at all: only the earliest account can claim it, so a later sign-up
+  // can never take ownership of the platform.
+  const earliest = await prisma.user.findFirst({ orderBy: { createdAt: "asc" }, select: { id: true } });
+  if (earliest?.id !== user.id) return user;
   return promote(user);
 }
 
