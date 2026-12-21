@@ -36,6 +36,9 @@ export async function POST(request: NextRequest) {
 
   try {
     if (parsed.data.action === "open") {
+      // Narrowed here, outside the transaction callback: TypeScript drops
+      // property narrowing once you are inside a closure.
+      const openingBalance = parsed.data.openingBalance;
       const session = await prisma.$transaction(async (tx) => {
         const existing = await tx.cashSession.findFirst({
           where: { userId: user.id, closedAt: null },
@@ -44,7 +47,7 @@ export async function POST(request: NextRequest) {
         if (existing) throw new Error("SHIFT_ALREADY_OPEN");
 
         const created = await tx.cashSession.create({
-          data: { userId: user.id, openingBalance: parsed.data.openingBalance },
+          data: { userId: user.id, openingBalance },
         });
         await tx.auditLog.create({
           data: buildAuditRecord({
@@ -59,6 +62,9 @@ export async function POST(request: NextRequest) {
       });
       return NextResponse.json({ session }, { status: 201 });
     }
+
+    // The open branch returned above, so this is the close payload.
+    const closingBalance = parsed.data.closingBalance;
 
     const result = await prisma.$transaction(async (tx) => {
       const session = await tx.cashSession.findFirst({
@@ -97,10 +103,10 @@ export async function POST(request: NextRequest) {
       const closed = await tx.cashSession.update({
         where: { id: session.id },
         data: {
-          closingBalance: parsed.data.closingBalance,
+          closingBalance,
           expectedAmount,
           difference: computeCashDifference({
-            closingBalance: parsed.data.closingBalance,
+            closingBalance,
             expectedAmount,
           }),
           closedAt: new Date(),
