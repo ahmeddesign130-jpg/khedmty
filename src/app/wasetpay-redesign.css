@@ -34,11 +34,11 @@ main section article, main section [class*="rounded-2xl"][class*="border"], main
 main section article:hover, main section [class*="rounded-2xl"][class*="border"]:hover {
   border-color:rgba(244,119,33,.32) !important;
 }
-main a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],main button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],main button[type="submit"] {
+main a[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],main button[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],main button[type="submit"] {
   box-shadow:0 7px 16px rgba(244,119,33,.17);
   transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
 }
-main a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"]:hover,main button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"]:hover,main button[type="submit"]:hover {
+main a[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"]:hover,main button[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"]:hover,main button[type="submit"]:hover {
   transform:translateY(-1px);
   box-shadow:0 10px 22px rgba(244,119,33,.23);
 }

@@ -1149,7 +1149,7 @@ html[data-theme="dark"] main :where(input,textarea,select)::placeholder {
 }
 html[data-theme="dark"] main :where(a:not([class*="bg-"]),button:not([class*="bg-"])) {
 }
-html[data-theme="dark"] main :where(button[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],a[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],button[class*="bg-[#14213d]"],a[class*="bg-[#14213d]"]) {
+html[data-theme="dark"] main :where(button[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],a[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],button[class*="bg-[#14213d]"],a[class*="bg-[#14213d]"]) {
 }
 html[data-theme="dark"] main :where(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) {
 }
@@ -1191,7 +1191,7 @@ html[data-theme="dark"] main :where(input,textarea,select) {
 html[data-theme="dark"] main :where(input,textarea,select)::placeholder {
   opacity:1 !important;
 }
-html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-amber"] {
 }
 html[data-theme="dark"] main :where(.text-orange-400,.text-orange-500,.text-orange-600,.text-amber-400,.text-amber-500,.text-amber-600) {
@@ -1259,7 +1259,7 @@ html[data-theme="dark"] main :where(.text-slate-400,.text-slate-500,.text-slate-
 html[data-theme="dark"] main :where(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) {
   color:#ffb477 !important;
 }
-html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"] { color:#fff !important; }
+html[data-theme="dark"] main :where(button,a)[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"] { color:#fff !important; }
 html[data-theme="dark"] main :where(button,a)[class*="bg-amber"] { color:#211b0b !important; }
 
 .home-nav-shell {
@@ -1766,7 +1766,7 @@ html[data-theme="dark"] main :where(button,a)[class*="bg-gray-50"] {
   color:#17233d !important;
   -webkit-text-fill-color:#17233d !important;
 }
-html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-green"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-red"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gradient-to-"] {
@@ -2004,7 +2004,10 @@ main :where(label,p,li,td,th,small) { line-height:1.8; }
 }
 
 /* Light theme: never allow pale copy on white or pale cards. */
-html:not([data-theme="dark"]) main :where(.bg-white,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100,.bg-\[\#f7f8fa\],.bg-\[\#f6f7fb\]) :where(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-gray-100,.text-gray-200,.text-gray-300) {
+/* Pale copy inside a pale card takes dark ink. A control that carries its own
+   solid brand fill is excluded: it is white text on green, and repainting it
+   dark made a disabled submit button read as #344258 on #0F5132 (1.09:1). */
+html:not([data-theme="dark"]) main :where(.bg-white,.bg-slate-50,.bg-slate-100,.bg-gray-50,.bg-gray-100,.bg-\[\#f7f8fa\],.bg-\[\#f6f7fb\]) :where(.text-white,.text-slate-100,.text-slate-200,.text-slate-300,.text-gray-100,.text-gray-200,.text-gray-300):not([class*="bg-orange-5"]):not([class*="bg-orange-6"]):not([class*="bg-orange-7"]):not([class*="bg-orange-4"]) {
   color:#344258 !important; -webkit-text-fill-color:#344258 !important;
 }
 html:not([data-theme="dark"]) main :where(.text-slate-400,.text-gray-400,.text-zinc-400) { color:#596579 !important; }
@@ -2030,7 +2033,7 @@ html[data-theme="dark"] main :where(button,a)[class*="bg-slate-50"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gray-50"] {
   background:#fff !important; color:#17233d !important; -webkit-text-fill-color:#17233d !important;
 }
-html[data-theme="dark"] main :where(button,a)[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
+html[data-theme="dark"] main :where(button,a)[class~="bg-orange-400"],[class~="bg-orange-500"],[class~="bg-orange-600"],[class~="bg-orange-700"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-green"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-red"],
 html[data-theme="dark"] main :where(button,a)[class*="bg-gradient-to-"] {
@@ -2629,9 +2632,13 @@ button[aria-disabled="true"][class*="bg-[#14213d]"] {
   color: #fff !important;
   background-color: #14213d !important;
 }
-button:disabled[class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"],
-button[aria-disabled="true"][class~="bg-400"],[class~="bg-500"],[class~="bg-600"],[class~="bg-700"] {
-  color: #fff !important;
+/* A disabled primary action looks disabled and stays readable: the pale tint
+   with dark ink, 8.5:1, instead of white text faded by opacity. */
+button:disabled[class~="bg-orange-400"],button:disabled[class~="bg-orange-500"],button:disabled[class~="bg-orange-600"],button:disabled[class~="bg-orange-700"],
+button[aria-disabled="true"][class~="bg-orange-400"],button[aria-disabled="true"][class~="bg-orange-500"],button[aria-disabled="true"][class~="bg-orange-600"],button[aria-disabled="true"][class~="bg-orange-700"] {
+  background-color: var(--brand-tint-strong) !important;
+  color: var(--brand-navy) !important;
+  -webkit-text-fill-color: var(--brand-navy) !important;
 }
 button:disabled[class*="bg-white"],
 button[aria-disabled="true"][class*="bg-white"] {
