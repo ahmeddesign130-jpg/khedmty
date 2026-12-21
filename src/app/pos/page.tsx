@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-const money = (value: number) => new Intl.NumberFormat("ar-EG", { style: "currency", currency: "EGP", maximumFractionDigits: 0 }).format(value);
+const money = (value: number) => EGP(value);
 
 export default async function PosDashboard() {
   const user = await getCurrentUser();
@@ -18,6 +18,9 @@ export default async function PosDashboard() {
   const [settings, productsCount, stockRows, salesToday, salesCount, recentSales, activeSuppliers] = await Promise.all([
     prisma.storeSettings.findUnique({ where: { id: "main" } }),
     prisma.product.count({ where: { isActive: true } }),
+// Money is Western digits with the Egyptian pound sign, per the brand rule.
+const EGP=(v:number)=>`${new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(Math.round(Number(v)||0))} ج.م`;
+
     prisma.product.findMany({ where: { isActive: true }, select: { stockQuantity: true, minStock: true } }),
     prisma.sale.aggregate({ where: { createdAt: { gte: start }, status: "COMPLETED" }, _sum: { total: true } }),
     prisma.sale.count({ where: { createdAt: { gte: start }, status: "COMPLETED" } }),

@@ -1,9 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+// Money is Western digits with the Egyptian pound sign, per the brand rule.
+const EGP=(v:number)=>`${new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(Math.round(Number(v)||0))} ج.م`;
+
 
 type Product = { id:string; sku:string; barcode:string|null; name:string; unit:string; salePrice:number; stockQuantity:number; minStock:number; category?:{name:string}|null };
 type CartLine = { product:Product; quantity:number };
-const money=(value:number)=>new Intl.NumberFormat("ar-EG",{style:"currency",currency:"EGP",maximumFractionDigits:0}).format(value);
+const money=(value:number)=>EGP(value);
 
 export function PosTerminal({hasOpenSession}:{hasOpenSession:boolean}){
  const [products,setProducts]=useState<Product[]>([]);
