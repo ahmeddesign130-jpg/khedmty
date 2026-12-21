@@ -231,6 +231,17 @@ enum MerchantStoreStatus {
   EXPIRED
 }
 
+/// How a store takes money. The merchant picks the kinds it accepts and writes
+/// the details for each, so the list is data rather than a fixed cash-or-online
+/// choice.
+enum StorePaymentKind {
+  CASH_ON_DELIVERY
+  WALLET
+  INSTAPAY
+  BANK_TRANSFER
+  OTHER
+}
+
 enum StorePaymentStatus {
   PENDING
   APPROVED
@@ -260,7 +271,12 @@ model Store {
   activatedAt           DateTime?
   activatedById         String?
   suspendedReason       String?             @db.Text
+  // The store's own look: one of the considered palettes the platform ships,
+  // optionally with a custom primary that is checked for contrast on save.
+  themePalette          String              @default("brand")
+  themePrimary          String?
   payments              StorePayment[]
+  paymentMethods        StorePaymentMethod[]
   createdAt             DateTime            @default(now())
   updatedAt             DateTime            @updatedAt
 
@@ -299,6 +315,23 @@ model PaymentDestination {
   isActive  Boolean  @default(true)
   sortOrder Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+/// One payment method a merchant accepts, with the details the customer needs:
+/// a wallet number, an InstaPay handle, a bank account. The label is what the
+/// customer reads at checkout.
+model StorePaymentMethod {
+  id        String           @id @default(cuid())
+  storeId   String
+  store     Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  kind      StorePaymentKind
+  label     String
+  details   String?          @db.Text
+  isActive  Boolean          @default(true)
+  sortOrder Int              @default(0)
+  createdAt DateTime         @default(now())
+
+  @@index([storeId, sortOrder])
 }
 
 model AuditLog {

@@ -23,6 +23,12 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'StorePaymentKind') THEN
+    CREATE TYPE "StorePaymentKind" AS ENUM ('CASH_ON_DELIVERY', 'WALLET', 'INSTAPAY', 'BANK_TRANSFER', 'OTHER');
+  END IF;
+END $$;
+
 ALTER TABLE "PlatformSettings" ADD COLUMN IF NOT EXISTS "paymentInstructions" TEXT;
 
 CREATE TABLE IF NOT EXISTS "SubscriptionPlan" (
@@ -53,6 +59,8 @@ CREATE TABLE IF NOT EXISTS "Store" (
   "activatedAt" TIMESTAMP(3),
   "activatedById" TEXT,
   "suspendedReason" TEXT,
+  "themePalette" TEXT NOT NULL DEFAULT 'brand',
+  "themePrimary" TEXT,
   "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "updatedAt" TIMESTAMP(3) NOT NULL,
   CONSTRAINT "Store_pkey" PRIMARY KEY ("id"),
@@ -89,12 +97,27 @@ CREATE TABLE IF NOT EXISTS "PaymentDestination" (
   CONSTRAINT "PaymentDestination_pkey" PRIMARY KEY ("id")
 );
 
+-- Each store writes the payment methods it accepts, with its own details.
+CREATE TABLE IF NOT EXISTS "StorePaymentMethod" (
+  "id" TEXT NOT NULL,
+  "storeId" TEXT NOT NULL,
+  "kind" "StorePaymentKind" NOT NULL,
+  "label" TEXT NOT NULL,
+  "details" TEXT,
+  "isActive" BOOLEAN NOT NULL DEFAULT true,
+  "sortOrder" INTEGER NOT NULL DEFAULT 0,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "StorePaymentMethod_pkey" PRIMARY KEY ("id"),
+  CONSTRAINT "StorePaymentMethod_storeId_fkey" FOREIGN KEY ("storeId") REFERENCES "Store"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);
+
 CREATE UNIQUE INDEX IF NOT EXISTS "Store_slug_key" ON "Store"("slug");
 CREATE UNIQUE INDEX IF NOT EXISTS "Store_ownerId_key" ON "Store"("ownerId");
 CREATE INDEX IF NOT EXISTS "Store_status_idx" ON "Store"("status");
 CREATE INDEX IF NOT EXISTS "Store_subscriptionExpiresAt_idx" ON "Store"("subscriptionExpiresAt");
 CREATE INDEX IF NOT EXISTS "StorePayment_storeId_createdAt_idx" ON "StorePayment"("storeId", "createdAt");
 CREATE INDEX IF NOT EXISTS "StorePayment_status_createdAt_idx" ON "StorePayment"("status", "createdAt");
+CREATE INDEX IF NOT EXISTS "StorePaymentMethod_storeId_sortOrder_idx" ON "StorePaymentMethod"("storeId", "sortOrder");
 
 -- The two plans the business opened with. They are rows so an admin can change
 -- a price, or add a third plan, without a deploy.

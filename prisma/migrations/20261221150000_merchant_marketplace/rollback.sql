@@ -9,12 +9,15 @@
 -- that rewrite would fail. Removing it is a separate, deliberate step:
 --   UPDATE "User" SET "role" = 'CUSTOMER' WHERE "role" = 'MERCHANT';
 
+DROP TABLE IF EXISTS "StorePaymentMethod";
 DROP TABLE IF EXISTS "StorePayment";
 DROP TABLE IF EXISTS "Store";
 DROP TABLE IF EXISTS "SubscriptionPlan";
 DROP TABLE IF EXISTS "PaymentDestination";
 
 ALTER TABLE "PlatformSettings" DROP COLUMN IF EXISTS "paymentInstructions";
+
+DROP TYPE IF EXISTS "StorePaymentKind";
 
 DROP TYPE IF EXISTS "StorePaymentStatus";
 DROP TYPE IF EXISTS "MerchantStoreStatus";
