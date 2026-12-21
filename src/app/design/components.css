@@ -236,7 +236,10 @@ img.gx-brand-mark { background: transparent; object-fit: contain; }
 .gx-hero-actions { display: flex; gap: var(--s-2); margin-top: var(--s-4); flex-wrap: wrap; }
 .gx-hero-badges { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 .gx-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-3); }
-.gx-row-head h2 { font-size: var(--text-lg); font-weight: 800; color: var(--ink-strong); }
+.gx-row-head h1, .gx-row-head h2 { font-size: var(--text-lg); font-weight: 800; color: var(--ink-strong); }
+/* A row head is a section title, not a document title: it keeps the design scale
+   whichever heading level the page happens to use. */
+.gx-row-head h1 { margin: 0; }
 .gx-store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--s-3); }
 .gx-store-card { display: flex; align-items: center; gap: var(--s-3); text-decoration: none; color: inherit; }
 .gx-store-logo { width: 44px; height: 44px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent-text); display: grid; place-items: center; font-weight: 800; overflow: hidden; flex: 0 0 auto; }
