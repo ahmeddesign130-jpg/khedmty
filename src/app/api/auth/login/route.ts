@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { createSession, ensurePrimaryAdmin } from "@/lib/auth";
+import { rateLimit } from "@/lib/rate-limit.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,13 @@ export async function POST(req: NextRequest) {
     const email = String(form.get("email") || "").trim().toLowerCase();
     const password = String(form.get("password") || "");
     if (!email || !password) return redirect303(req, "/login?error=missing");
+
+    // Guessing a password should cost more than trying. The window is per
+    // address and per caller, so one person fumbling their own password does not
+    // lock anyone else out.
+    const caller = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+    const attempt = rateLimit(`login:${email}:${caller}`, { limit: 8, windowMs: 10 * 60 * 1000 });
+    if (!attempt.allowed) return redirect303(req, "/login?error=too_many");
 
     const account = await prisma.user.findUnique({ where: { email } });
     if (!account) return redirect303(req, "/login?error=invalid");

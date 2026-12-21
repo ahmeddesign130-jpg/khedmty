@@ -5,6 +5,7 @@ import { Alert, Button } from "@/components/ui/primitives";
 
 const errors: Record<string, string> = {
   missing: "اكتب البريد الإلكتروني وكلمة المرور.",
+  too_many: "محاولات كثيرة في وقت قصير. استنى شوية وجرب تاني.",
   staff_only: "افتح متجرك من صفحة إنشاء حساب جديد.",
   pos_access: "الحساب ده مش مرتبط بمتجر على تجاري. تقدر تفتح متجرك وتدخل بعد ما يتراجع.",
   google_pos_access: "حساب Google ده مش مرتبط بمتجر على تجاري.",
