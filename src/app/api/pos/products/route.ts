@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { buildAuditRecord } from "@/lib/pos-audit.mjs";
 
 export const dynamic = "force-dynamic";
 const allowed = ["SUPER_ADMIN", "STORE_MANAGER", "CASHIER"];
@@ -51,6 +52,21 @@ export async function POST(request: NextRequest) {
         unit: data.unit, costPrice: data.costPrice, salePrice: data.salePrice, stockQuantity: data.stockQuantity, minStock: data.minStock, categoryId: data.categoryId || null,
       } });
       if (data.stockQuantity > 0) await tx.stockMovement.create({ data: { productId: created.id, actorId: user.id, type: "ADJUSTMENT_IN", quantity: data.stockQuantity, beforeQty: 0, afterQty: data.stockQuantity, note: "رصيد افتتاحي عند إنشاء المنتج" } });
+      await tx.auditLog.create({
+        data: buildAuditRecord({
+          action: "POS_PRODUCT_CREATED",
+          actorId: user.id,
+          targetType: "PRODUCT",
+          targetId: created.id,
+          details: {
+            sku: created.sku,
+            name: created.name,
+            costPrice: created.costPrice,
+            salePrice: created.salePrice,
+            openingStock: created.stockQuantity,
+          },
+        }),
+      });
       return created;
     });
     return NextResponse.json({ product }, { status: 201 });

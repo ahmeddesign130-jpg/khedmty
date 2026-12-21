@@ -95,6 +95,7 @@ model User {
   createdPurchases Purchase[] @relation("PurchaseCreator")
   stockMovements   StockMovement[] @relation("StockMovementActor")
   expenses         Expense[] @relation("ExpenseCreator")
+  refundsIssued    SaleRefund[] @relation("RefundActor")
 }
 
 model EmailOtp {
@@ -278,6 +279,7 @@ model StoreSettings {
   address     String?
   currency    String   @default("EGP")
   taxRate     Int      @default(0)
+  maxCashierDiscountPercent Int @default(10)
   receiptNote String?  @db.Text
   updatedAt   DateTime @updatedAt
 }
@@ -350,9 +352,39 @@ model Sale {
   cashSession    CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
   items          SaleItem[]
   payments       SalePayment[]
+  refunds        SaleRefund[]
   createdAt      DateTime    @default(now())
   @@index([createdAt])
   @@index([status, createdAt])
+}
+
+enum SaleReversalKind {
+  VOID
+  REFUND
+}
+
+/// Money that went back out for a sale.
+///
+/// A VOID is a same shift cancellation and a REFUND is money returned later,
+/// but both are recorded here so the drawer arithmetic has the same shape for
+/// both, and so there is always a row saying what left and why.
+model SaleRefund {
+  id            String           @id @default(cuid())
+  saleId        String
+  sale          Sale             @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  kind          SaleReversalKind
+  amount        Int
+  method        String           @default("CASH")
+  reason        String           @db.Text
+  actorId       String
+  actor         User             @relation("RefundActor", fields: [actorId], references: [id])
+  cashSessionId String?
+  cashSession   CashSession?     @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+  createdAt     DateTime         @default(now())
+
+  @@index([saleId])
+  @@index([cashSessionId, createdAt])
+  @@index([createdAt])
 }
 
 model SaleItem {
@@ -442,6 +474,7 @@ model CashSession {
   user           User     @relation("CashSessionUser", fields: [userId], references: [id])
   sales          Sale[]
   expenses       Expense[]
+  refunds        SaleRefund[]
   @@index([userId, closedAt])
 }
 

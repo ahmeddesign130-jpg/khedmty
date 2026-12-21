@@ -43,15 +43,60 @@ export function assertStockAvailable({ stockQuantity, quantity }) {
 
 /**
  * Expected drawer contents at shift close: the float, plus cash taken,
- * minus cash paid out of the drawer.
+ * minus cash paid out of the drawer, minus cash handed back to customers.
  */
-export function computeExpectedCash({ openingBalance, cashSales, cashExpenses }) {
-  return openingBalance + cashSales - cashExpenses;
+export function computeExpectedCash({ openingBalance, cashSales, cashExpenses, cashRefunds = 0 }) {
+  return openingBalance + cashSales - cashExpenses - cashRefunds;
 }
 
 /** Positive means the drawer holds more than expected, negative means short. */
 export function computeCashDifference({ closingBalance, expectedAmount }) {
   return closingBalance - expectedAmount;
+}
+
+/** The largest discount a cashier may give, in whole pounds. */
+export function cashierDiscountLimit({ subtotal, maxCashierDiscountPercent }) {
+  if (!Number.isFinite(maxCashierDiscountPercent) || maxCashierDiscountPercent < 0) return 0;
+  const percent = Math.min(100, maxCashierDiscountPercent);
+  return Math.floor((subtotal * percent) / 100);
+}
+
+/**
+ * A cashier may only discount up to the store's configured percentage.
+ * Managers and the owner are not capped here, but their discount is still
+ * recorded, so an unusual one is visible afterwards either way.
+ */
+export function assertDiscountAllowed({ role, discount, subtotal, maxCashierDiscountPercent }) {
+  if (discount <= 0) return;
+  if (role !== "CASHIER") return;
+  if (discount > cashierDiscountLimit({ subtotal, maxCashierDiscountPercent })) {
+    throw new RangeError("DISCOUNT_LIMIT");
+  }
+}
+
+/**
+ * A void means the sale never happened, so it is only allowed while the shift
+ * that took the money is still open. Once that shift has closed the money is
+ * already accounted for in a closed drawer and the only honest action is a
+ * refund, which records money going back out.
+ */
+export function assertReversalAllowed({ action, shiftClosed }) {
+  if (action === "VOID" && shiftClosed) throw new RangeError("SHIFT_CLOSED");
+}
+
+/**
+ * What actually goes back to the customer: the amount the sale charged, by the
+ * method it was paid with. A sale carries one payment row today; if it ever
+ * carries more, the largest decides the method, because that is where most of
+ * the money came from.
+ */
+export function resolveRefundMoney({ total, payments }) {
+  if (!payments || payments.length === 0) throw new RangeError("PAYMENT_MISSING");
+  const primary = payments.reduce(
+    (largest, payment) => (payment.amount > largest.amount ? payment : largest),
+    payments[0],
+  );
+  return { amount: total, method: primary.method };
 }
 
 /**
