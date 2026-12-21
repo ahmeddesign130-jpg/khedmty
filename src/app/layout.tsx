@@ -11,6 +11,8 @@ import { PreferenceInitializer } from "@/components/preference-initializer";
 import { SiteSoundEffects } from "@/components/site-sound-effects";
 import { getCurrentUser } from "@/lib/auth";
 import { PRODUCT, productBaseUrl, productUrl } from "@/config/product.mjs";
+import { arabicSans } from "./fonts";
+import { FontPreferenceLoader } from "@/components/font-preference-loader";
 
 // The mark and its sizes come from the config, next to the name.
 const logoUrl = productUrl(PRODUCT.logo.icon512);
@@ -89,7 +91,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const user = await getCurrentUser();
   const activeRole = user?.status === "ACTIVE" ? user.role : null;
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" className={arabicSans.variable}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -97,6 +99,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </head>
       <body className={activeRole ? "has-side-navigation" : undefined}>
         <PreferenceInitializer userId={user?.id ?? "guest"} />
+        <FontPreferenceLoader />
         <SiteSoundEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand flex items-center gap-2 text-xl font-black leading-none tracking-normal sm:text-2xl">

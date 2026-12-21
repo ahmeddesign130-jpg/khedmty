@@ -79,8 +79,14 @@
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
   --s-5: 20px; --s-6: 24px; --s-7: 32px; --s-8: 40px;
 
-  /* Type scale, Cairo for Arabic and IBM Plex as the fallback. */
-  --font-sans: "Cairo", "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  /* Type scale. One family for both scripts, self-hosted through next/font, so
+     Arabic and Latin share a skeleton and there is no third-party request. */
+  --font-sans: var(--font-arabic), "IBM Plex Sans Arabic", "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  /* Arabic needs more room than Latin: the dots sit above and the tails hang
+     below, so a line that looks airy in Latin clips Arabic. */
+  --leading-tight: 1.35;
+  --leading-body: 1.75;
+  --leading-loose: 1.9;
   --text-xs: 11.5px;
   --text-sm: 12.5px;
   --text-base: 14px;
@@ -89,6 +95,8 @@
   --text-xl: 22px;
   --text-2xl: 28px;
   --text-3xl: 34px;
+  --text-4xl: 42px;
+  --text-5xl: 54px;
 
   /* Motion: short, eased, and off when the system asks for less. */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
