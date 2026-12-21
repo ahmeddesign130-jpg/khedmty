@@ -120,6 +120,7 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
           ) : (
             <form action={decide} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 520 }}>
               <input type="hidden" name="id" value={complaint.id} />
+              <input type="hidden" name="decision" value="UPHELD" />
               <label>ملاحظة القرار
                 <textarea name="note" rows={3} className="gx-input" style={{ marginTop: 6 }} />
               </label>
@@ -133,8 +134,7 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
                 <input name="confirm" className="gx-input" style={{ marginTop: 6 }} />
               </label>
               <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-                <Button type="submit" name="decision" value="UPHELD">تأييد الشكوى</Button>
-                <Button type="submit" name="decision" value="DISMISSED" variant="secondary">رفض الشكوى</Button>
+                <Button type="submit">تأييد الشكوى</Button>
               </div>
             </form>
           )}
