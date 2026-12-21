@@ -1,11 +1,10 @@
 import Link from "next/link";
+import { TERMS_VERSION } from "@/lib/terms";
 
 export const metadata = {
   title: "الشروط والأحكام | تجاري",
   description: "ما تجمعه تجاري، وماذا يوافق عليه التاجر والعميل والمندوب.",
 };
-
-export const TERMS_VERSION = "2026-12-21";
 
 /**
  * The terms, in plain Arabic rather than legal boilerplate.

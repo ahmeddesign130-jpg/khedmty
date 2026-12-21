@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { TERMS_VERSION } from "@/lib/terms";
 
 const CATEGORIES = ["بقالة وسوبر ماركت", "ملابس وأحذية", "إلكترونيات", "مطاعم ومشروبات", "صيدلية", "أدوات منزلية", "مستحضرات تجميل", "أخرى"];
 
@@ -35,7 +36,7 @@ export default function OpenStorePage() {
         body: JSON.stringify({
           ...payload,
           termsAccepted: form.get("termsAccepted") === "on",
-          termsVersion: "2026-12-21",
+          termsVersion: TERMS_VERSION,
         }),
       });
       const data = await response.json();
