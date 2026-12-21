@@ -2699,3 +2699,25 @@ html[data-palette] body {
 }
 /* The palette variables themselves, so anything else reading them follows. */
 html[data-palette] { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; }
+
+/* The winners, found by asking the page which rules actually apply.
+   The login submit button is painted by a gradient on
+   .auth-v7-page .auth-v7-card button[type="submit"], and a gradient paints over
+   any background-color, so both have to be reset. The menu chip and the "back to
+   home" link carry their own colours with equal or higher weight. */
+html[data-palette] body .auth-v7-page .auth-v7-card button[type="submit"],
+html[data-palette] body .auth-v7-card button[type="submit"] {
+  background-image: none !important;
+  background-color: var(--brand-primary) !important;
+  color: var(--brand-on-primary) !important;
+  box-shadow: 0 8px 24px rgba(15, 81, 50, .22) !important;
+}
+html[data-palette] body .khedmty-menu-trigger {
+  background-image: none !important;
+  background-color: var(--brand-primary) !important;
+  color: var(--brand-on-primary) !important;
+}
+html[data-palette] body .auth-v7-card a[class*="text-"],
+html[data-palette] body .auth-v7-card a:not([class*="google"]) {
+  color: var(--brand-accent) !important;
+}
