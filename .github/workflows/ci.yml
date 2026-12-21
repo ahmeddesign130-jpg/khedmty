@@ -5,12 +5,12 @@ on:
     branches:
       - main
       - "rebuild/**"
-      - "pos-complete-rebuild"
+      - "pos-**"
       - "fix/**"
       - "audit/**"
       - "feature/**"
   pull_request:
-    branches: ["main"]
+    branches: ["main", "pos-complete-rebuild"]
 
 concurrency:
   group: khedmty-ci-${{ github.workflow }}-${{ github.ref }}
