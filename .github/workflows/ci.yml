@@ -44,20 +44,26 @@ jobs:
       - run: npm install
       - run: npx prisma generate
       - run: npx prisma db push
-      - name: Migration applies, rolls back, and applies again
+      - name: Migrations apply, roll back newest first, and apply again
         run: |
           DB="${DATABASE_URL%%\?*}"
-          M=prisma/migrations/20261221150000_merchant_marketplace
-          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
-          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/rollback.sql"
-          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
-      - name: Storefront catalogue migration applies, rolls back, and applies again
-        run: |
-          DB="${DATABASE_URL%%\?*}"
-          M=prisma/migrations/20261221190000_storefront_catalogue_orders
-          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
-          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/rollback.sql"
-          psql "$DB" -v ON_ERROR_STOP=1 -q -f "$M/migration.sql"
+          # Only the migrations that carry a rollback script can be tested this
+          # way. They are applied oldest first, rolled back newest first, which is
+          # the only order that works once a newer migration depends on an older
+          # migration's tables, then applied again.
+          DIRS=$(for d in prisma/migrations/*/; do [ -f "$d/rollback.sql" ] && echo "$d"; done | sort)
+          for d in $DIRS; do
+            echo "apply $d"
+            psql "$DB" -v ON_ERROR_STOP=1 -q -f "$d/migration.sql"
+          done
+          for d in $(echo "$DIRS" | tac); do
+            echo "rollback $d"
+            psql "$DB" -v ON_ERROR_STOP=1 -q -f "$d/rollback.sql"
+          done
+          for d in $DIRS; do
+            echo "reapply $d"
+            psql "$DB" -v ON_ERROR_STOP=1 -q -f "$d/migration.sql"
+          done
       - name: The migration leaves the database matching the Prisma schema
         run: |
           DB="${DATABASE_URL%%\?*}"
