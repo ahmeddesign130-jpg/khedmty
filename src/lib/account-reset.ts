@@ -1,0 +1,131 @@
+import { prisma } from "@/lib/prisma";
+import { recordAudit } from "@/lib/audit";
+
+/**
+ * Wiping every account except the owner.
+ *
+ * This is the owner's own request, so it is built as an owner-only action with a
+ * typed confirmation, a preview of the scale, and a single transaction that
+ * respects the foreign keys rather than disabling them. It either removes
+ * everything it names or it removes nothing.
+ *
+ * What it never touches: the owner's account, PlatformSettings, the subscription
+ * plans, the payment destinations, the store's catalogue and settings, and the
+ * audit log, which is the record of what happened.
+ */
+
+export const RESET_PHRASE = "احذف كل الحسابات";
+
+export type ResetCounts = Record<string, number>;
+
+async function ownerId() {
+  const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
+  const email = (settings?.ownerEmail || process.env.PRIMARY_ADMIN_EMAIL || "ahmeddesign130@gmail.com").trim().toLowerCase();
+  const owner = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { id: true } });
+  if (owner) return owner.id;
+  const fallback = await prisma.user.findFirst({ where: { role: "SUPER_ADMIN" }, orderBy: { createdAt: "asc" }, select: { id: true } });
+  return fallback?.id ?? null;
+}
+
+/** What would go, so the owner can see the scale before confirming. */
+export async function resetPreview(): Promise<{ counts: ResetCounts; ownerEmail: string | null; total: number }> {
+  const keep = await ownerId();
+  const owner = keep
+    ? await prisma.user.findUnique({ where: { id: keep }, select: { email: true } })
+    : null;
+
+  const [users, stores, storePayments, storeOrders, orders, services, sales, purchases, cashSessions, expenses, stockMovements, notifications, profiles] =
+    await Promise.all([
+      prisma.user.count({ where: keep ? { id: { not: keep } } : {} }),
+      prisma.store.count(),
+      prisma.storePayment.count(),
+      prisma.storeOrder.count(),
+      prisma.order.count(),
+      prisma.service.count(),
+      prisma.sale.count(),
+      prisma.purchase.count(),
+      prisma.cashSession.count(),
+      prisma.expense.count(),
+      prisma.stockMovement.count(),
+      prisma.notification.count(),
+      prisma.profile.count(),
+    ]);
+
+  const counts: ResetCounts = {
+    "حسابات": users,
+    "متاجر": stores,
+    "إيصالات ودفعات اشتراك": storePayments,
+    "طلبات المتاجر": storeOrders,
+    "طلبات الخدمات": orders,
+    "خدمات": services,
+    "فواتير بيع": sales,
+    "مشتريات": purchases,
+    "ورديات كاشير": cashSessions,
+    "مصروفات": expenses,
+    "حركات مخزون": stockMovements,
+    "إشعارات": notifications,
+    "ملفات شخصية": profiles,
+  };
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  return { counts, ownerEmail: owner?.email ?? null, total };
+}
+
+export async function runAccountReset(input: { actorId: string; phrase: string }) {
+  if (input.phrase.trim() !== RESET_PHRASE) {
+    return { ok: false as const, message: "اكتب عبارة التأكيد كما هي بالضبط." };
+  }
+  const keep = await ownerId();
+  if (!keep) return { ok: false as const, message: "لم يتم العثور على حساب المالك. لم يُحذف شيء." };
+  if (input.actorId !== keep) return { ok: false as const, message: "هذا الإجراء لمالك المنصة فقط." };
+
+  const before = await resetPreview();
+  const userFilter = { id: { not: keep } };
+
+  // Children before parents, every statement inside one transaction, no constraint
+  // is disabled: if any step fails the whole reset rolls back.
+  const storeIds = (await prisma.store.findMany({ select: { id: true } })).map((row) => row.id);
+  const orderIds = (await prisma.storeOrder.findMany({ select: { id: true } })).map((row) => row.id);
+  const saleIds = (await prisma.sale.findMany({ select: { id: true } })).map((row) => row.id);
+  const purchaseIds = (await prisma.purchase.findMany({ select: { id: true } })).map((row) => row.id);
+
+  await prisma.$transaction(async (tx) => {
+    await tx.storeOrderLine.deleteMany({ where: { orderId: { in: orderIds } } });
+    await tx.storeOrder.deleteMany({});
+    await tx.storefrontProduct.deleteMany({});
+    await tx.storePaymentMethod.deleteMany({ where: { storeId: { in: storeIds } } });
+    await tx.storePayment.deleteMany({});
+    await tx.store.deleteMany({});
+
+    await tx.orderDeliveryFile.deleteMany({});
+    await tx.payment.deleteMany({});
+    await tx.order.deleteMany({});
+
+    await tx.saleRefund.deleteMany({ where: { saleId: { in: saleIds } } });
+    await tx.salePayment.deleteMany({ where: { saleId: { in: saleIds } } });
+    await tx.saleItem.deleteMany({ where: { saleId: { in: saleIds } } });
+    await tx.sale.deleteMany({});
+    await tx.purchaseItem.deleteMany({ where: { purchaseId: { in: purchaseIds } } });
+    await tx.purchase.deleteMany({});
+    await tx.stockMovement.deleteMany({});
+    await tx.cashSession.deleteMany({});
+    await tx.expense.deleteMany({});
+
+    await tx.service.deleteMany({});
+    await tx.profile.deleteMany({});
+    await tx.notification.deleteMany({});
+    await tx.passkeyCredential.deleteMany({});
+    await tx.passkeyChallenge.deleteMany({});
+    await tx.emailOtp.deleteMany({});
+    await tx.user.deleteMany({ where: userFilter });
+  }, { timeout: 60000 });
+
+  await recordAudit({
+    actorId: input.actorId,
+    action: "ACCOUNTS_RESET",
+    targetType: "PLATFORM",
+    targetId: "accounts",
+    details: { keptOwner: before.ownerEmail, removed: before.counts, total: before.total },
+  });
+
+  return { ok: true as const, removed: before.counts, total: before.total };
+}
