@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import {
+  assertPaymentCoversTotal,
+  assertStockAvailable,
+  computeChangeAmount,
+  computeSaleTotals,
+} from "@/lib/pos-calculations.mjs";
 
 export const dynamic = "force-dynamic";
 const saleSchema = z.object({
@@ -28,21 +34,22 @@ export async function POST(request: NextRequest) {
       const byId = new Map(products.map((product) => [product.id, product]));
       const lines = parsed.data.items.map((item) => {
         const product = byId.get(item.productId)!;
-        if (product.stockQuantity < item.quantity) throw new Error("INSUFFICIENT_STOCK");
+        assertStockAvailable({ stockQuantity: product.stockQuantity, quantity: item.quantity });
         return { product, quantity: item.quantity, lineTotal: product.salePrice * item.quantity };
       });
-      const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-      if (parsed.data.discount > subtotal) throw new Error("INVALID_DISCOUNT");
       const settings = await tx.storeSettings.findUnique({ where: { id: "main" }, select: { taxRate: true } });
-      const tax = Math.round((subtotal - parsed.data.discount) * (settings?.taxRate || 0) / 100);
-      const total = subtotal - parsed.data.discount + tax;
-      if (parsed.data.paid < total) throw new Error("INSUFFICIENT_PAYMENT");
-      if (parsed.data.method !== "CASH" && parsed.data.paid !== total) throw new Error("NON_CASH_EXACT");
+      const { subtotal, tax, total } = computeSaleTotals({
+        lines,
+        discount: parsed.data.discount,
+        taxRate: settings?.taxRate || 0,
+      });
+      assertPaymentCoversTotal({ paid: parsed.data.paid, total, method: parsed.data.method });
       const invoiceNo = `POS-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`;
       const cashSession = activeSession;
       const created = await tx.sale.create({ data: {
         invoiceNo, customerName: parsed.data.customerName || null, customerPhone: parsed.data.customerPhone || null,
-        subtotal, discount: parsed.data.discount, tax, total, paid: parsed.data.paid, changeAmount: parsed.data.method === "CASH" ? parsed.data.paid - total : 0,
+        subtotal, discount: parsed.data.discount, tax, total, paid: parsed.data.paid,
+        changeAmount: computeChangeAmount({ method: parsed.data.method, paid: parsed.data.paid, total }),
         createdById: user.id, cashSessionId: cashSession?.id || null,
         items: { create: lines.map(({ product, quantity, lineTotal }) => ({ productId: product.id, productName: product.name, sku: product.sku, quantity, unitPrice: product.salePrice, unitCost: product.costPrice, lineTotal })) },
         payments: { create: { method: parsed.data.method, amount: total } },
