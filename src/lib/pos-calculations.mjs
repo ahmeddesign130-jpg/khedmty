@@ -116,3 +116,25 @@ export function buildRefundStockPlan({ saleItems, currentStockByProductId }) {
     };
   });
 }
+
+/**
+ * Which drawer pays for a cash expense.
+ *
+ * The person recording it uses their own open shift when they have one. If they
+ * do not, the expense belongs to the only other open drawer in the store, which
+ * is the common case of a manager recording something during a cashier's shift.
+ * With several drawers open there is no safe guess, so it refuses rather than
+ * charging the wrong one.
+ */
+/**
+ * Pick the cash drawer a cash movement belongs to.
+ * @param {{ actorSessionId?: string | null, otherOpenSessionIds?: string[] }} input
+ * @returns {string | null} the session to charge, or null when there is nothing open
+ * @throws {RangeError} DRAWER_AMBIGUOUS when more than one drawer is open and none is the actor's
+ */
+export function chooseDrawerSession({ actorSessionId = null, otherOpenSessionIds = [] }) {
+  if (actorSessionId) return actorSessionId;
+  if (otherOpenSessionIds.length === 0) return null;
+  if (otherOpenSessionIds.length === 1) return otherOpenSessionIds[0];
+  throw new RangeError("DRAWER_AMBIGUOUS");
+}

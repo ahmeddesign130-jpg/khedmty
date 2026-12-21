@@ -4,11 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { UiIcon } from "@/components/ui-icon";
 
-type Role = "CUSTOMER" | "PROVIDER" | "STORE_MANAGER" | "CASHIER" | "SUPER_ADMIN";
+type Role = "CUSTOMER" | "PROVIDER" | "STORE_MANAGER" | "CASHIER" | "SUPER_ADMIN" | "MERCHANT";
 type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
   CUSTOMER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
+  MERCHANT: [
+    { href: "/merchant", label: "متجري", icon: "briefcase" },
+    { href: "/merchant/products", label: "المنتجات", icon: "grid" },
+    { href: "/merchant/orders", label: "الطلبات", icon: "clipboard-list" },
+    { href: "/merchant/subscription", label: "الاشتراك", icon: "wallet" },
+  ],
   PROVIDER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
   STORE_MANAGER: [
     { href: "/pos", label: "لوحة المتجر", icon: "grid" },
@@ -84,7 +90,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
       document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
       document.documentElement.dataset.locale = nextLocale;
       document.documentElement.dataset.theme = saved.theme === "dark" ? "dark" : "light";
-      document.documentElement.dataset.palette = saved.palette || "orange";
+      document.documentElement.dataset.palette = saved.palette || "brand";
       document.documentElement.dataset.font = saved.font || "alexandria";
     } catch {}
   }, [userId]);
@@ -102,7 +108,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     document.documentElement.dataset.locale = nextLocale;
     const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}");
     document.documentElement.dataset.theme = saved.theme === "dark" ? "dark" : "light";
-    document.documentElement.dataset.palette = saved.palette || "orange";
+    document.documentElement.dataset.palette = saved.palette || "brand";
     document.documentElement.dataset.font = saved.font || "alexandria";
     window.dispatchEvent(new Event("khedmty-preferences-change"));
   }
