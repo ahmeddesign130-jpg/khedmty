@@ -2754,8 +2754,10 @@ html[data-palette] body .khedmty-menu-trigger {
   color: var(--brand-on-primary) !important;
 }
 html[data-palette] body .auth-v7-card a[class~="text-white"] { color: var(--brand-on-primary) !important; }
+/* The secondary links in the auth card sat at 4.22:1 (#166534 on the page
+   background #F5F7FB). They take the deeper green instead, 8.98:1. */
 html[data-palette] body .auth-v7-card a:not([class*="google"]):not([class~="text-white"]) {
-  color: var(--brand-accent) !important;
+  color: var(--brand-primary) !important;
 }
 
 /* The passkey label renders white because a rule elsewhere sets
