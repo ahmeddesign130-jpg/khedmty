@@ -100,8 +100,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteSoundEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand flex items-center gap-2 text-xl font-black leading-none tracking-normal sm:text-2xl">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={PRODUCT.logo.mark} alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-[7px]" />
+          <span className="gx-brand-mark" aria-hidden="true">
+            {PRODUCT.nameAr.slice(0, 1)}
+          </span>
           <span>{PRODUCT.nameAr}</span>
         </Link>
         {children}

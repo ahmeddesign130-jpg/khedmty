@@ -109,7 +109,11 @@
 
 /* ---- Phone -------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .gx-header-inner .gx-search { display: none; }
+  /* The phone header keeps the search: an empty pill with the field hidden
+     inside it is what made the top strip look unresolved. */
+  .gx-header-inner { background: transparent; box-shadow: none; padding: 0; gap: var(--s-2); }
+  .gx-header-inner .gx-search { display: flex; flex: 1; min-width: 0; }
+  .gx-header-inner .gx-search input { min-width: 0; }
   .gx-body { grid-template-columns: 1fr; }
   .gx-side { position: fixed; inset: 0 auto 0 0; width: 280px; z-index: 40; transform: translateX(-100%); transition: transform var(--dur-slow) var(--ease); }
   [dir="rtl"] .gx-side { inset: 0 0 0 auto; transform: translateX(100%); }
@@ -117,6 +121,8 @@
   .gx-scrim { position: fixed; inset: 0; z-index: 30; background: rgba(11, 46, 32, 0.44); }
   .gx-content { padding: 0 var(--s-3) var(--s-8); }
   .gx-page-title h1 { font-size: var(--text-xl); }
+  .gx-page-title { flex-wrap: wrap; align-items: flex-start; }
+  .gx-page-title > a.gx-btn, .gx-page-title > button.gx-btn { width: 100%; justify-content: center; }
   .gx-stat-v { font-size: var(--text-xl); }
   .gx-card { padding: var(--s-3); }
 }
