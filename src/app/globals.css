@@ -2677,5 +2677,16 @@ html[data-palette] body .auth-v7-card button[type="button"][class*="bg-orange-50
 html[data-palette] body .auth-v7-card button[type="button"][class*="bg-orange-50"] span { color:var(--brand-navy) !important; }
 /* The two muted links that failed. */
 html[data-palette] body .auth-v7-card a[href*="forgot"] { color:var(--brand-accent) !important; }
+/* The palette variables themselves. site-preferences.css sets them on
+   html[data-palette="orange"], which outranks a plain :root rule, so this
+   redeclares them one level deeper and everything that reads the accent follows:
+   the filled buttons, the menu chip and the links. */
+html[data-palette="orange"] body,
+html[data-palette] body {
+  --khedmty-accent:#0F5132;
+  --khedmty-accent-strong:#0A3B25;
+  --khedmty-accent-soft:#E7F0EA;
+  --khedmty-accent-contrast:#FFFFFF;
+}
 /* The palette variables themselves, so anything else reading them follows. */
 html[data-palette] { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; }
