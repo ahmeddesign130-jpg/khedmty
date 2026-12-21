@@ -18,11 +18,10 @@ test("a discount equal to the subtotal is accepted", () => {
   assert.equal(totals.total, 0);
 });
 
-// This records the behaviour as it stands, not as it should be. A cashier can
-// discount a sale to zero today with no approval and no audit entry. The audit
-// flags it as a P0; the refund and permission phase changes it, and this test
-// should then assert the manager-approval path instead.
-test("KNOWN GAP: a full 100 percent discount is currently allowed without approval", () => {
+// computeSaleTotals deliberately knows nothing about roles: it answers what the
+// bill comes to. Whether a given person is allowed to give that discount is a
+// separate rule, assertDiscountAllowed, covered in pos-money-control.test.mjs.
+test("totals are role agnostic: a full discount still computes a zero bill", () => {
   const totals = computeSaleTotals({ lines: [{ lineTotal: 5000 }], discount: 5000 });
   assert.equal(totals.total, 0);
 });
