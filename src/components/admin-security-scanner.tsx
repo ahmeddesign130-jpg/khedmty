@@ -34,7 +34,7 @@ export function SecurityScanner() {
         <div>
           <h2 className="text-xl font-black">فحص أمان الموقع</h2>
           <p className="mt-2 text-sm leading-7 text-slate-600">الهدف ثابت على نطاق الإنتاج الرسمي لتجاري، ولا يمكن إدخال عنوان خارجي.</p>
-          <p dir="ltr" className="mt-2 inline-flex rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-800">{productBaseUrl()}</p>
+          <p dir="ltr" className="mt-2 inline-flex rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-800">{productBaseUrl() || "هذا الموقع"}</p>
         </div>
         <button type="button" onClick={runScan} disabled={busy} className="min-h-12 rounded-xl bg-orange-600 px-5 py-3 font-extrabold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:bg-slate-400">{busy ? "جارٍ الفحص..." : "ابدأ الفحص الأمني"}</button>
       </div>

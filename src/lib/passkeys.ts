@@ -2,14 +2,15 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
-import { PRODUCT, productBaseUrl } from "@/config/product.mjs";
+import { PRODUCT, productHost } from "@/config/product.mjs";
 
-// A passkey is bound to the host that created it, so this must stay the host the
-// app is served from. NEXT_PUBLIC_SITE_URL moves it when the domain points here.
-const SITE_HOST = process.env.NEXT_PUBLIC_SITE_URL ? new URL(productBaseUrl()).host : PRODUCT.currentHost;
+// A passkey is bound to the host that created it, so this reads the host the
+// deployment is served from rather than a name written into the code. When a
+// domain is configured in src/config/product.mjs, this follows it.
+const SITE_HOST = productHost();
 export const PASSKEY_RP_ID = SITE_HOST;
 export const PASSKEY_RP_NAME = PRODUCT.nameAr;
-export const PASSKEY_ORIGIN = `https://${SITE_HOST}`;
+export const PASSKEY_ORIGIN = SITE_HOST ? `https://${SITE_HOST}` : "";
 const COOKIE_NAME = "khedmty_passkey_flow";
 
 export function passkeyCookieOptions() {

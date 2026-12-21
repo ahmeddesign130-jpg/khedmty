@@ -1,12 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { PRODUCT } from "@/config/product.mjs";
+import { productHost } from "@/config/product.mjs";
 
 export const dynamic = "force-dynamic";
-const PRODUCTION_HOST = PRODUCT.currentHost;
+const PRODUCTION_HOST = productHost();
 
 function googleRedirectUri(req: NextRequest) {
-  const origin = process.env.VERCEL_ENV === "preview" ? req.nextUrl.origin : `https://${PRODUCTION_HOST}`;
+  // The redirect URI must be the host the app is actually served from. The
+  // configured base wins; without one, the request's own origin is the truth.
+  const origin = PRODUCTION_HOST && process.env.VERCEL_ENV !== "preview" ? `https://${PRODUCTION_HOST}` : req.nextUrl.origin;
   return new URL("/api/auth/google/callback", origin).toString();
 }
 

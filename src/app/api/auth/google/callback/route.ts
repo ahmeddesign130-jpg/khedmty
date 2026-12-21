@@ -2,14 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSession, ensurePrimaryAdmin, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import { PRODUCT } from "@/config/product.mjs";
+import { productHost } from "@/config/product.mjs";
 
 export const dynamic = "force-dynamic";
-const PRODUCTION_HOST = PRODUCT.currentHost;
+const PRODUCTION_HOST = productHost();
 const googleJwks = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 
 function googleRedirectUri(req: NextRequest) {
-  const origin = process.env.VERCEL_ENV === "preview" ? req.nextUrl.origin : `https://${PRODUCTION_HOST}`;
+  // The redirect URI must be the host the app is actually served from. The
+  // configured base wins; without one, the request's own origin is the truth.
+  const origin = PRODUCTION_HOST && process.env.VERCEL_ENV !== "preview" ? `https://${PRODUCTION_HOST}` : req.nextUrl.origin;
   return new URL("/api/auth/google/callback", origin).toString();
 }
 

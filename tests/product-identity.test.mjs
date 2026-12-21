@@ -1,40 +1,72 @@
 // Product identity guard.
 //
-// The name and the domain live in src/config/product.mjs and nowhere else, so a
-// rename is one edit. This test proves that, and stops the old name from
-// creeping back into copy.
+// The name and the base URL live in src/config/product.mjs and nowhere else, so
+// a rename is one edit and a new domain is one line. This test proves that, and
+// stops the old name from creeping back into copy.
 
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { PRODUCT, productBaseUrl, productTitle, productUrl } from "../src/config/product.mjs";
+import { PRODUCT, productBaseUrl, productHost, productTitle, productUrl } from "../src/config/product.mjs";
 
-test("the product name and domain are the ones the owner chose", () => {
+const BASE_ENV = [
+  "NEXT_PUBLIC_SITE_URL",
+  "VERCEL_PROJECT_PRODUCTION_URL",
+  "VERCEL_URL",
+  "NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL",
+  "NEXT_PUBLIC_VERCEL_URL",
+];
+
+function withEnv(values, run) {
+  const saved = {};
+  for (const name of BASE_ENV) {
+    saved[name] = process.env[name];
+    delete process.env[name];
+  }
+  Object.assign(process.env, values);
+  try {
+    return run();
+  } finally {
+    for (const name of BASE_ENV) {
+      if (saved[name] === undefined) delete process.env[name];
+      else process.env[name] = saved[name];
+    }
+  }
+}
+
+test("the product name is the one the owner chose", () => {
   assert.equal(PRODUCT.name, "Togarya");
   assert.equal(PRODUCT.nameAr, "تجاري");
-  assert.equal(PRODUCT.domain, "togarya.com");
 });
 
-test("links are built from the config, with a scheme and no trailing slash", () => {
-  assert.equal(productBaseUrl(), "https://togarya.com");
-  assert.equal(productUrl("/"), "https://togarya.com/");
-  assert.equal(productUrl("/pos"), "https://togarya.com/pos");
-  assert.equal(productUrl("merchant"), "https://togarya.com/merchant");
+test("there is no domain, and nothing invents one", () => {
+  assert.equal(PRODUCT.domain, "");
+  withEnv({}, () => {
+    assert.equal(productBaseUrl(), "");
+    assert.equal(productHost(), "");
+  });
 });
 
-test("a preview host can override the base without touching the name", () => {
-  const previous = process.env.NEXT_PUBLIC_SITE_URL;
-  process.env.NEXT_PUBLIC_SITE_URL = "https://preview.example.com/";
-  try {
-    assert.equal(productBaseUrl(), "https://preview.example.com");
-    assert.equal(productUrl("/login"), "https://preview.example.com/login");
-    assert.equal(PRODUCT.name, "Togarya");
-  } finally {
-    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
-    else process.env.NEXT_PUBLIC_SITE_URL = previous;
-  }
+test("links stay relative when no base is configured", () => {
+  withEnv({}, () => {
+    assert.equal(productUrl("/"), "/");
+    assert.equal(productUrl("/pos"), "/pos");
+    assert.equal(productUrl("merchant"), "/merchant");
+  });
+});
+
+test("a configured base makes links absolute, and the domain setting wins over the deployment", () => {
+  withEnv({ NEXT_PUBLIC_SITE_URL: "https://example.test/" }, () => {
+    assert.equal(productBaseUrl(), "https://example.test");
+    assert.equal(productUrl("/login"), "https://example.test/login");
+    assert.equal(productHost(), "example.test");
+  });
+  withEnv({ VERCEL_PROJECT_PRODUCTION_URL: "deploy-abc.vercel.app" }, () => {
+    assert.equal(productBaseUrl(), "https://deploy-abc.vercel.app");
+    assert.equal(productUrl("/"), "https://deploy-abc.vercel.app/");
+  });
 });
 
 test("page titles read in Arabic", () => {
@@ -48,28 +80,20 @@ test("the old name is gone from the source", () => {
     if (!/\.(tsx|ts|mjs|css)$/.test(file)) continue;
     const text = readFileSync(file, "utf8");
     if (text.includes("خِدمتي")) offenders.push(`${file} still says خِدمتي`);
-    // The current deployment host is allowed in exactly one place: the config,
-    // where it is documented as the host the app is served from today.
-    if (text.includes("khedmty-swart.vercel.app") && !file.endsWith("/src/config/product.mjs")) {
-      offenders.push(`${file} still links the old hostname`);
-    }
   }
   assert.deepEqual(offenders, []);
 });
 
-test("the current deployment host is written in one place only", () => {
-  const config = readFileSync(new URL("../src/config/product.mjs", import.meta.url), "utf8");
-  assert.equal(config.split("khedmty-swart.vercel.app").length - 1, 1);
-});
-
-test("the domain is written in one place only", () => {
+test("no source file hardcodes a hostname", () => {
   const offenders = [];
   for (const file of walk(new URL("../src/", import.meta.url))) {
     if (!/\.(tsx|ts|mjs|css)$/.test(file)) continue;
-    if (file.endsWith("/src/config/product.mjs")) continue;
-    if (readFileSync(file, "utf8").includes("togarya.com")) offenders.push(file);
+    const text = readFileSync(file, "utf8");
+    for (const host of ["khedmty-swart.vercel.app", "togarya.com", ".vercel.app"]) {
+      if (text.includes(host)) offenders.push(`${file} contains ${host}`);
+    }
   }
-  assert.deepEqual(offenders, [], "build links with productUrl() instead of writing the hostname");
+  assert.deepEqual(offenders, [], "build URLs with productUrl() and read the host from the environment");
 });
 
 function walk(dirUrl) {

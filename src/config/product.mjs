@@ -1,12 +1,15 @@
 /**
  * The product's identity, in one place.
  *
- * The name and the domain appear in metadata, in copy and in links. They live
- * here so a rename is one edit, not a search across the app, and so no page
- * hardcodes a hostname. The palette has its own single place: the --brand-*
- * tokens in src/app/globals.css.
+ * The name and the base URL appear in metadata, in copy and in links. They live
+ * here so a rename or a new domain is one edit, and so no page hardcodes a
+ * hostname. The palette has its own single place: the --brand-* tokens in
+ * src/app/globals.css.
  *
- * Nothing in here is a secret and nothing here reads the database.
+ * There is no domain today. `domain` stays empty until there is one; when it is
+ * set, every absolute URL in the app follows it. Until then the base comes from
+ * the deployment environment, and links fall back to paths relative to the page,
+ * which always work.
  */
 
 export const PRODUCT = Object.freeze({
@@ -14,34 +17,62 @@ export const PRODUCT = Object.freeze({
   name: "Togarya",
   /** The product name in Arabic, which is what the interface shows. */
   nameAr: "تجاري",
-  /** The public hostname, without a scheme. */
-  domain: "togarya.com",
-  /**
-   * The host the app is served from today. This is the deployment, not the
-   * identity: when togarya.com points here, this line changes and nothing else.
-   * Passkeys and the Google OAuth redirect URI are bound to it, which is why it
-   * is not derived from the product domain automatically.
-   */
-  currentHost: "khedmty-swart.vercel.app",
+  /** The public domain, without a scheme. Empty until there is one. */
+  domain: "",
   /** The product line, used next to the name where a second line is wanted. */
   lineAr: "منصة المتاجر",
   line: "Stores",
 });
 
-/** The canonical origin, without a trailing slash. */
-export function productBaseUrl() {
-  const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-  return configured || `https://${PRODUCT.domain}`;
+function withoutSlash(value) {
+  return String(value || "").trim().replace(/\/+$/, "");
 }
 
 /**
- * An absolute URL for a path on this product.
+ * The canonical origin, without a trailing slash, or "" when none is configured.
+ * Order: an explicit setting, then the domain in this file, then the host the
+ * deployment is served from.
+ * @returns {string}
+ */
+export function productBaseUrl() {
+  const configured = withoutSlash(process.env.NEXT_PUBLIC_SITE_URL);
+  if (configured) return configured;
+  if (PRODUCT.domain) return `https://${PRODUCT.domain}`;
+  const deployed = withoutSlash(
+    process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+      process.env.NEXT_PUBLIC_VERCEL_URL ||
+      process.env.VERCEL_URL,
+  );
+  if (!deployed) return "";
+  return deployed.startsWith("http") ? deployed : `https://${deployed}`;
+}
+
+/**
+ * An absolute URL when a base is known, and a page-relative path when it is not.
  * @param {string} [path]
  * @returns {string}
  */
 export function productUrl(path = "/") {
   const clean = path.startsWith("/") ? path : `/${path}`;
-  return `${productBaseUrl()}${clean === "/" ? "/" : clean}`;
+  const base = productBaseUrl();
+  return base ? `${base}${clean}` : clean;
+}
+
+/**
+ * The host this deployment is served from, without a scheme, or "" when unknown.
+ * Passkeys and the Google redirect URI are bound to it, which is why it is read
+ * from the environment rather than written down.
+ * @returns {string}
+ */
+export function productHost() {
+  const base = productBaseUrl();
+  if (!base) return "";
+  try {
+    return new URL(base).host;
+  } catch {
+    return "";
+  }
 }
 
 /**

@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   title: `${PRODUCT.nameAr} | نظام نقاط البيع`,
   description: "نظام نقاط بيع لإدارة الكاشير والفواتير والمنتجات والمخزون والمشتريات وتقارير المتجر.",
   applicationName: `${PRODUCT.name} ${PRODUCT.line}`,
-  metadataBase: new URL(productBaseUrl()),
+  ...(productBaseUrl() ? { metadataBase: new URL(productBaseUrl()) } : {}),
   icons: {
     icon: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],
     apple: [{ url: "/khedmty-logo.jpg", type: "image/jpeg" }],

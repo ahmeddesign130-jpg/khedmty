@@ -1,0 +1,20 @@
+No hostname in the code: the base URL comes from the environment
+
+There is no domain and none is being bought, so the app keeps running on its
+Vercel address and nothing may write a hostname down.
+
+- PRODUCT.domain is empty, with a comment saying to set it when a domain exists.
+- productBaseUrl() reads NEXT_PUBLIC_SITE_URL, then PRODUCT.domain, then the
+  deployment's own host from the Vercel environment variables, and returns ""
+  when none is known.
+- productUrl() returns an absolute URL when a base is known and a page-relative
+  path when it is not, so links keep working either way.
+- metadataBase is only set when there is a base; the sitemap is empty rather
+  than pointing somewhere wrong; robots only emits sitemap and host when there
+  is one.
+- Passkeys take their relying party from the configured host, and the Google
+  redirect URI falls back to the request's own origin, so neither is pinned to a
+  name in the source.
+- The security scanner resolves its target against the incoming request.
+
+The test now fails if any source file contains a hostname at all.
