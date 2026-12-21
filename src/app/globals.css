@@ -2646,3 +2646,93 @@ button[aria-disabled="true"][class*="bg-white"] {
   .pos-print-receipt { position: absolute !important; inset: 0 auto auto 0 !important; width: 80mm !important; max-width: 80mm !important; margin: 0 !important; padding: 6mm !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
   .pos-print-actions { display: none !important; }
 }
+
+
+/* POS visual system: one light palette across every point-of-sale screen. */
+:root {
+  --pos-bg: #f5f7fb;
+  --pos-surface: #ffffff;
+  --pos-navy: #14213d;
+  --pos-orange: #f47721;
+  --pos-orange-hover: #df6415;
+  --pos-text: #17233d;
+  --pos-muted: #64748b;
+  --pos-border: #e2e8f0;
+}
+main[class*="bg-[#f5f7fb]"] {
+  background: var(--pos-bg) !important;
+  color: var(--pos-text) !important;
+}
+main[class*="bg-[#f5f7fb]"] section,
+main[class*="bg-[#f5f7fb]"] article,
+main[class*="bg-[#f5f7fb]"] [class*="rounded-2xl"][class*="bg-white"],
+main[class*="bg-[#f5f7fb]"] [class*="rounded-3xl"][class*="bg-white"] {
+  border-color: var(--pos-border);
+}
+main[class*="bg-[#f5f7fb]"] [class*="text-[#14213d]"],
+main[class*="bg-[#f5f7fb]"] h1,
+main[class*="bg-[#f5f7fb]"] h2,
+main[class*="bg-[#f5f7fb]"] h3 {
+  color: var(--pos-navy);
+}
+main[class*="bg-[#f5f7fb]"] [class*="text-slate-500"],
+main[class*="bg-[#f5f7fb]"] [class*="text-slate-400"] {
+  color: var(--pos-muted) !important;
+}
+main[class*="bg-[#f5f7fb]"] [class*="bg-orange-500"],
+main[class*="bg-[#f5f7fb]"] [class*="bg-orange-600"],
+main[class*="bg-[#f5f7fb]"] [class*="bg-orange-700"] {
+  background-color: var(--pos-orange) !important;
+  color: #fff !important;
+}
+main[class*="bg-[#f5f7fb]"] [class*="bg-orange-500"]:hover,
+main[class*="bg-[#f5f7fb]"] [class*="bg-orange-600"]:hover,
+main[class*="bg-[#f5f7fb]"] [class*="bg-orange-700"]:hover {
+  background-color: var(--pos-orange-hover) !important;
+}
+main[class*="bg-[#f5f7fb]"] [class*="text-orange-700"],
+main[class*="bg-[#f5f7fb]"] [class*="text-orange-600"] {
+  color: var(--pos-orange-hover) !important;
+}
+main[class*="bg-[#f5f7fb]"] [class*="bg-slate-800"],
+main[class*="bg-[#f5f7fb]"] [class*="bg-slate-900"],
+main[class*="bg-[#f5f7fb]"] [class*="bg-[#14213d]"] {
+  background-color: var(--pos-navy) !important;
+  color: #fff !important;
+}
+main[class*="bg-[#f5f7fb]"] [class*="border-slate-100"],
+main[class*="bg-[#f5f7fb]"] [class*="border-slate-200"] {
+  border-color: var(--pos-border) !important;
+}
+main[class*="bg-[#f5f7fb]"] [class*="bg-slate-50"],
+main[class*="bg-[#f5f7fb]"] [class*="bg-gray-50"] {
+  background-color: #f8fafc !important;
+}
+main[class*="bg-[#f5f7fb]"] input:not([type="checkbox"]):not([type="radio"]),
+main[class*="bg-[#f5f7fb]"] select,
+main[class*="bg-[#f5f7fb]"] textarea {
+  border-color: var(--pos-border) !important;
+  background: #fff !important;
+  color: var(--pos-text) !important;
+}
+main[class*="bg-[#f5f7fb]"] input:focus,
+main[class*="bg-[#f5f7fb]"] select:focus,
+main[class*="bg-[#f5f7fb]"] textarea:focus {
+  border-color: var(--pos-orange) !important;
+  box-shadow: 0 0 0 4px rgb(244 119 33 / 12%) !important;
+}
+main[class*="bg-[#f5f7fb]"] table thead {
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+}
+main[class*="bg-[#f5f7fb]"] button,
+main[class*="bg-[#f5f7fb]"] a {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  main[class*="bg-[#f5f7fb]"] {
+    color-scheme: light;
+    background: var(--pos-bg) !important;
+    color: var(--pos-text) !important;
+  }
+}
