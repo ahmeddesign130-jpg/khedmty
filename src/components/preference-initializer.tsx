@@ -440,6 +440,7 @@ const translations: Record<string, string> = {
   "ألوان الموقع": "Website colors",
   "7 لوحات ألوان متناسقة، ويمكنك تغيير اللون الأساسي في أي وقت.": "7 coordinated color palettes. Change the accent color at any time.",
   "برتقالي": "Orange",
+  "أخضر خِدمتي": "Khedmty green",
   "أزرق": "Blue",
   "أخضر": "Green",
   "بنفسجي": "Purple",
@@ -533,7 +534,7 @@ export function PreferenceInitializer({ userId }: { userId: string }) {
       const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}") as { locale?: string; theme?: string; palette?: string; font?: string };
       locale = saved.locale === "en" ? "en" : "ar";
       root.dataset.theme = "light";
-      root.dataset.palette = saved.palette || "orange";
+      root.dataset.palette = saved.palette || "brand";
       root.dataset.font = saved.font || "alexandria";
     } catch {}
     const apply = () => {
@@ -547,7 +548,7 @@ export function PreferenceInitializer({ userId }: { userId: string }) {
         const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}") as { locale?: string; theme?: string; palette?: string; font?: string };
         locale = saved.locale === "en" ? "en" : "ar";
         root.dataset.theme = "light";
-        root.dataset.palette = saved.palette || "orange";
+        root.dataset.palette = saved.palette || "brand";
         root.dataset.font = saved.font || "alexandria";
       } catch {}
       apply();

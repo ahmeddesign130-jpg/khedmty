@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800;900&family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&family=Readex+Pro:wght@400;500;600;700&family=Changa:wght@400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=Amiri:wght@400;700&family=Mada:wght@400;500;600;700;800;900&family=Harmattan:wght@400;500;600;700&family=Reem+Kufi:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;600;700;800&display=swap");
-:root { --khedmty-accent:#f47721; --khedmty-accent-strong:#df6415; --khedmty-accent-soft:#fff3e9; --khedmty-accent-contrast:#fff; }
+:root { --khedmty-accent:#0F5132; --khedmty-accent-strong:#0A3B25; --khedmty-accent-soft:#E7F0EA; --khedmty-accent-contrast:#fff; }
 html[data-font="alexandria"] body { font-family:"Alexandria","DM Sans",sans-serif!important; }
 html[data-font="cairo"] body { font-family:"Cairo","DM Sans",sans-serif!important; }
 html[data-font="tajawal"] body { font-family:"Tajawal","DM Sans",sans-serif!important; }
