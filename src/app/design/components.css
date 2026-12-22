@@ -228,12 +228,17 @@ img.gx-brand-mark { background: transparent; object-fit: contain; }
 .gx-cat { color: #D5DBE3; font-size: var(--text-sm); font-weight: 700; text-decoration: none; padding: 6px 10px; border-radius: var(--r-xs); white-space: nowrap; }
 .gx-cat:hover { background: rgba(255,255,255,.12); color: #fff; }
 .gx-public-main { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: var(--s-4); display: flex; flex-direction: column; gap: var(--s-5); }
-/* The brand is fixed over every public page. These pages draw no bar of their
-   own, so their content starts below it instead of underneath it: without this
-   the first card sits under the mark and its top corner is clipped. The home
-   page hides the brand and draws its own header, so it is left alone. */
-body:not(:has(.khedmty-home)) .gx-public-main {
+/* Where the fixed brand still floats over a page, the content starts below it
+   instead of underneath it, so the first card is never clipped by the mark. */
+body:not(:has(.gx-market)) .gx-public-main {
   padding-top: calc(62px + env(safe-area-inset-top));
+}
+/* Pages on the new shell hide that brand because they are meant to bring their
+   own header. The ones that bring none were starting flush against the top edge
+   of the screen, which reads as a clipped card on a phone. They get room. The
+   home page draws its own header and is left as it is. */
+body:has(.gx-market):not(:has(.khedmty-home)) .gx-public-main {
+  padding-top: var(--s-6);
 }
 .gx-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-xl);
   background: var(--glass-2); border: 1px solid var(--glass-border); box-shadow: var(--shadow-2);
