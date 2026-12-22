@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { recordAudit } from "@/lib/audit";
+import { checkExportForReset } from "@/lib/account-export";
 import { removeStorageObjects } from "@/lib/storage";
 
 /**
@@ -87,13 +88,21 @@ export async function resetPreview(): Promise<{ counts: ResetCounts; ownerEmail:
   return { counts, ownerEmail: owner?.email ?? null, total };
 }
 
-export async function runAccountReset(input: { actorId: string; phrase: string }) {
+export async function runAccountReset(input: { actorId: string; phrase: string; exportId?: string }) {
   if (input.phrase.trim() !== RESET_PHRASE) {
     return { ok: false as const, message: "اكتب عبارة التأكيد كما هي بالضبط." };
   }
   const keep = await ownerId();
   if (!keep) return { ok: false as const, message: "لم يتم العثور على حساب المالك. لم يُحذف شيء." };
   if (input.actorId !== keep) return { ok: false as const, message: "هذا الإجراء لمالك المنصة فقط." };
+
+  // The file comes first. Nothing is deleted until there is a readable export in
+  // the owner's hand whose row counts still match what is about to go.
+  if (!input.exportId) {
+    return { ok: false as const, message: "أنشئ ملف التصدير أولًا: الحذف لا يبدأ قبل أن يكون في يدك ملف بما سيُحذف." };
+  }
+  const gate = await checkExportForReset(input.exportId, keep);
+  if (!gate.ok) return { ok: false as const, message: gate.message };
 
   const before = await resetPreview();
   const userFilter = { id: { not: keep } };
@@ -179,6 +188,7 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
       keptOwner: before.ownerEmail,
       removed: before.counts,
       total: before.total,
+      exportId: input.exportId,
       files: filesRemoved,
     },
   });

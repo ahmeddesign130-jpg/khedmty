@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
@@ -6,10 +7,11 @@ import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, PageTitle } from "@/components/ui/primitives";
 import { resetPreview, runAccountReset, RESET_PHRASE } from "@/lib/account-reset";
+import { saveAccountExport } from "@/lib/account-export";
 import { rateLimit } from "@/lib/rate-limit.mjs";
 import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { ensurePlans, transferDestination } from "@/lib/merchant-onboarding";
-import { formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTime, formatMoney, formatNumber } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -21,18 +23,42 @@ async function reset(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "ACCOUNTS_RESET"), { limit: 3, windowMs: 60 * 60 * 1000 }).allowed) return;
-  await runAccountReset({ actorId: owner.id, phrase: String(formData.get("phrase") || "") });
+  const result = await runAccountReset({
+    actorId: owner.id,
+    phrase: String(formData.get("phrase") || ""),
+    exportId: String(formData.get("exportId") || ""),
+  });
   revalidatePath("/admin/settings");
   revalidatePath("/admin");
+  redirect(result.ok ? "/admin/settings?reset=done" : `/admin/settings?reset=${encodeURIComponent(result.message)}`);
 }
 
-export default async function AdminSettings() {
+async function createExport() {
+  "use server";
   const owner = await requireOwner();
-  const [preview, plans, destination, settings] = await Promise.all([
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "ACCOUNTS_EXPORT"), { limit: 6, windowMs: 60 * 60 * 1000 }).allowed) return;
+  const result = await saveAccountExport({ actorId: owner.id, keep: owner.id });
+  revalidatePath("/admin/settings");
+  redirect(
+    result.ok
+      ? `/admin/settings?exported=${result.export.id}`
+      : `/admin/settings?reset=${encodeURIComponent(result.problems.join(" · ") || "تعذر إنشاء ملف التصدير.")}`,
+  );
+}
+
+export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ reset?: string; exported?: string }> }) {
+  const owner = await requireOwner();
+  const params = await searchParams;
+  const [preview, plans, destination, settings, latestExport] = await Promise.all([
     resetPreview(),
     ensurePlans(),
     transferDestination(),
     prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true, paymentInstructions: true } }),
+    prisma.dataExport.findFirst({ orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, totalRows: true, sizeBytes: true } }),
   ]);
 
   return (
@@ -64,6 +90,8 @@ export default async function AdminSettings() {
           <Alert tone="warn">
             حذف كل الحسابات ما عدا حسابك. لا يمكن التراجع. اقرأ الأرقام قبل التأكيد.
           </Alert>
+          {params.reset && params.reset !== "done" ? <Alert tone="error">{params.reset}</Alert> : null}
+          {params.reset === "done" ? <Alert tone="ok">تم الحذف. ملف التصدير باقٍ كما هو ويمكن تنزيله.</Alert> : null}
           <ul style={{ margin: "var(--s-3) 0", display: "grid", gap: 6 }}>
             {Object.entries(preview.counts).map(([label, count]) => (
               <li key={label} style={{ display: "flex", justifyContent: "space-between", maxWidth: 420 }}>
@@ -79,13 +107,41 @@ export default async function AdminSettings() {
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
             يبقى: حسابك ومفاتيح الدخول الخاصة به، إعدادات المنصة، الخطط، أرقام التحويل، كتالوج نقاط البيع (المنتجات والتصنيفات والموردين وإعداداته)، وسجل العمليات.
           </p>
-          <form action={reset} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 420, marginTop: "var(--s-3)" }}>
-            <label style={{ fontSize: "var(--text-sm)" }}>
-              اكتب «{RESET_PHRASE}» للتأكيد
-              <input name="phrase" required className="gx-input" style={{ marginTop: 6 }} />
-            </label>
-            <Button type="submit" variant="secondary">حذف كل الحسابات</Button>
-          </form>
+          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--s-3)", marginTop: "var(--s-3)" }}>
+            <h3 style={{ margin: 0 }}>١. ملف بما سيُحذف</h3>
+            <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginTop: 6 }}>
+              ملف تصدير بيانات، وليس نسخة احتياطية لقاعدة البيانات. يحفظ صفوف كل الجداول التي يحذفها هذا الإجراء،
+              ولا يحفظ الملفات المرفوعة (صور البطاقات والإيصالات وملفات التسليم)، ولا كلمات المرور، ولا مفاتيح الدخول.
+            </p>
+            {latestExport ? (
+              <p style={{ display: "grid", gap: 4 }}>
+                <span>آخر ملف: {formatDateTime(latestExport.createdAt)} · {formatNumber(latestExport.totalRows)} صف · {formatNumber(Math.max(1, Math.round(latestExport.sizeBytes / 1024)))} ك.ب</span>
+                <a href={`/api/admin/exports/${latestExport.id}`} style={{ fontWeight: 700 }}>تنزيل الملف</a>
+              </p>
+            ) : (
+              <p style={{ color: "var(--ink-muted)" }}>لا يوجد ملف بعد. أنشئ ملفًا ثم احفظه عندك قبل أي حذف.</p>
+            )}
+            <form action={createExport} style={{ marginTop: "var(--s-2)" }}>
+              <Button type="submit" variant="secondary">إنشاء ملف التصدير</Button>
+            </form>
+          </div>
+
+          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--s-3)", marginTop: "var(--s-3)" }}>
+            <h3 style={{ margin: 0 }}>٢. التأكيد والحذف</h3>
+            <form action={reset} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 420, marginTop: "var(--s-2)" }}>
+              <input type="hidden" name="exportId" value={latestExport?.id ?? ""} />
+              <label style={{ fontSize: "var(--text-sm)" }}>
+                اكتب «{RESET_PHRASE}» للتأكيد
+                <input name="phrase" required disabled={!latestExport} className="gx-input" style={{ marginTop: 6 }} />
+              </label>
+              <Button type="submit" variant="secondary" disabled={!latestExport}>حذف كل الحسابات</Button>
+            </form>
+            {!latestExport ? (
+              <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                الحذف معطّل حتى يوجد ملف تصدير جاهز. ولو تغيّرت البيانات بعد التصدير يتوقف الحذف ويطلب ملفًا جديدًا.
+              </p>
+            ) : null}
+          </div>
         </div>
       </Card>
     </Shell>

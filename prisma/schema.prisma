@@ -373,6 +373,23 @@ model Complaint {
   @@index([complainantId])
 }
 
+/// The file the owner downloads before the account reset removes anything.
+///
+/// A data export, not a database backup: it holds the rows of every table the
+/// reset empties, so the delete is never the only copy of anything. It survives
+/// the reset, which is the whole point of it.
+model DataExport {
+  id          String   @id @default(cuid())
+  createdById String
+  counts      String   @db.Text
+  totalRows   Int
+  sizeBytes   Int
+  content     String   @db.Text
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
 model AuditLog {
   id        String   @id @default(cuid())
   actorId   String

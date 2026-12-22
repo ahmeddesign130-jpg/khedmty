@@ -188,6 +188,22 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // The file the owner keeps before a reset: a data export, not a backup.
+      await basePrisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS public."DataExport" (
+          "id" TEXT NOT NULL,
+          "createdById" TEXT NOT NULL,
+          "counts" TEXT NOT NULL,
+          "totalRows" INTEGER NOT NULL,
+          "sizeBytes" INTEGER NOT NULL,
+          "content" TEXT NOT NULL,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "DataExport_pkey" PRIMARY KEY ("id")
+        )`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `CREATE INDEX IF NOT EXISTS "DataExport_createdAt_idx" ON public."DataExport"("createdAt")`
+      );
       // The host each passkey was made on, so a host change stops orphaning keys.
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."PasskeyCredential"
