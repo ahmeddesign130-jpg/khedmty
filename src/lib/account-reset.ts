@@ -108,11 +108,20 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
   const identityPaths = stores.flatMap((row) => [row.idFrontPath, row.idBackPath]).filter((path): path is string => Boolean(path));
   // A store's logo and the receipts it uploaded are object paths, not URLs; a
   // legacy row that holds a full URL is left alone rather than guessed at.
-  const logoPaths = stores.map((row) => row.logoUrl).filter((path): path is string => Boolean(path) && !path.startsWith("http"));
-  const receiptPaths = (await prisma.storePayment.findMany({ select: { receiptUrl: true } }))
-    .map((row) => row.receiptUrl)
-    .filter((path): path is string => Boolean(path) && !path.startsWith("http"));
-  const deliveryPaths = (await prisma.orderDeliveryFile.findMany({ select: { objectPath: true } })).map((row) => row.objectPath);
+  const logoPaths: string[] = [];
+  for (const row of stores) {
+    const path = row.logoUrl;
+    if (typeof path === "string" && path.length > 0 && !path.startsWith("http")) logoPaths.push(path);
+  }
+  const receiptPaths: string[] = [];
+  for (const row of await prisma.storePayment.findMany({ select: { receiptUrl: true } })) {
+    const path = row.receiptUrl;
+    if (typeof path === "string" && path.length > 0 && !path.startsWith("http")) receiptPaths.push(path);
+  }
+  const deliveryPaths: string[] = [];
+  for (const row of await prisma.orderDeliveryFile.findMany({ select: { objectPath: true } })) {
+    if (typeof row.objectPath === "string" && row.objectPath.length > 0) deliveryPaths.push(row.objectPath);
+  }
   const orderIds = (await prisma.storeOrder.findMany({ select: { id: true } })).map((row) => row.id);
   const saleIds = (await prisma.sale.findMany({ select: { id: true } })).map((row) => row.id);
   const purchaseIds = (await prisma.purchase.findMany({ select: { id: true } })).map((row) => row.id);
