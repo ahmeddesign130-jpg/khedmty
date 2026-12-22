@@ -238,7 +238,7 @@ body:not(:has(.gx-market)) .gx-public-main {
    of the screen, which reads as a clipped card on a phone. They get room. The
    home page draws its own header and is left as it is. */
 body:has(.gx-market):not(:has(.khedmty-home)) .gx-public-main {
-  padding-top: var(--s-6);
+  padding-top: var(--s-7);
 }
 .gx-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-xl);
   background: var(--glass-2); border: 1px solid var(--glass-border); box-shadow: var(--shadow-2);
