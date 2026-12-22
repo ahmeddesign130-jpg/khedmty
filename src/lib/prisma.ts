@@ -41,6 +41,12 @@ async function ensureCompatibilitySchema() {
         `ALTER TABLE IF EXISTS public."User"
          ADD COLUMN IF NOT EXISTS "emailVerifiedAt" TIMESTAMPTZ`
       );
+      // Admin sections are granted per account; an existing database gets the
+      // column here so a deploy does not wait for a migration to be applied.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."User"
+         ADD COLUMN IF NOT EXISTS "adminPermissions" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[]`
+      );
       // Existing accounts predate email OTP and remain usable; new registrations
       // explicitly keep this column NULL until the submitted code is verified.
       await basePrisma.$executeRawUnsafe(

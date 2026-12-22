@@ -2,8 +2,10 @@
 // the decision, kept pure so it can be tested without a database and used by
 // every route that can touch a user row.
 //
-// Nobody may delete, disable, demote, re-role or change the email of the owner.
-// Adding people with permissions is fine; touching the owner is not.
+// The owner is an address, not a role. An admin is a SUPER_ADMIN who is not that
+// address: he can be added, demoted, suspended and removed by the owner, because
+// otherwise the first admin added could never be undone. The only row nobody may
+// delete, disable, demote, re-role or change the email of is the owner's own.
 
 export class OwnerProtectedError extends Error {
   constructor(message = "لا يمكن تعديل حساب مالك المنصة.") {
@@ -13,10 +15,16 @@ export class OwnerProtectedError extends Error {
   }
 }
 
-/** Is this user record the platform owner, by role or by configured address? */
+/**
+ * Is this user record the platform owner?
+ *
+ * By address only. A SUPER_ADMIN is an admin, not the owner: the role grants the
+ * section it was given, the address is what cannot be touched. When no address
+ * is configured at all the caller's fallback list is what decides, and the
+ * default in that list is the product's own owner address.
+ */
 export function isOwnerRecord(target, ownerEmails) {
   if (!target) return false;
-  if (target.role === "SUPER_ADMIN") return true;
   const email = String(target.email || "").trim().toLowerCase();
   if (!email) return false;
   for (const candidate of ownerEmails || []) {

@@ -5,11 +5,14 @@ import { isOwnerRecord, touchesOwner, assertNotOwner, OwnerProtectedError } from
 
 const OWNER_EMAILS = ["ahmeddesign130@gmail.com"];
 
-test("the owner is recognised by role, whatever its email is", () => {
-  assert.equal(isOwnerRecord({ role: "SUPER_ADMIN", email: "someone@else.test" }, OWNER_EMAILS), true);
+test("the owner is an address, not a role", () => {
+  // The failure this guards against: if the role were enough, the first admin
+  // added could never be demoted again.
+  assert.equal(isOwnerRecord({ role: "SUPER_ADMIN", email: "someone@else.test" }, OWNER_EMAILS), false);
 });
 
 test("the owner is recognised by address, whatever its role is", () => {
+  assert.equal(isOwnerRecord({ role: "SUPER_ADMIN", email: "ahmeddesign130@gmail.com" }, OWNER_EMAILS), true);
   assert.equal(isOwnerRecord({ role: "CUSTOMER", email: "AhmedDesign130@Gmail.com " }, OWNER_EMAILS), true);
 });
 
@@ -42,4 +45,11 @@ test("the same changes are allowed on an ordinary account", () => {
   const staff = { role: "CASHIER", email: "cashier@example.com" };
   assert.doesNotThrow(() => assertNotOwner(staff, { status: "SUSPENDED" }, OWNER_EMAILS));
   assert.doesNotThrow(() => assertNotOwner(staff, { role: "STORE_MANAGER" }, OWNER_EMAILS));
+});
+
+test("an admin who is not the owner can be demoted by the owner", () => {
+  const admin = { role: "SUPER_ADMIN", email: "admin@example.com" };
+  assert.doesNotThrow(() => assertNotOwner(admin, { role: "CUSTOMER" }, OWNER_EMAILS));
+  assert.doesNotThrow(() => assertNotOwner(admin, { status: "SUSPENDED" }, OWNER_EMAILS));
+  assert.doesNotThrow(() => assertNotOwner(admin, { delete: true }, OWNER_EMAILS));
 });

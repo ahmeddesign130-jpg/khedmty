@@ -77,6 +77,9 @@ model User {
   passwordHash    String
   role            UserRole   @default(CUSTOMER)
   status          UserStatus @default(ACTIVE)
+  /// Which admin sections this account may open, when its role is SUPER_ADMIN.
+  /// The owner's address ignores this list: the owner opens every section.
+  adminPermissions String[]  @default([])
   displayName     String     @default("مستخدم")
   emailVerifiedAt DateTime?
   termsAcceptedAt DateTime?
