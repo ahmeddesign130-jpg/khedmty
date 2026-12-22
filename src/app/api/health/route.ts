@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { storageBuckets } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -68,15 +69,17 @@ export async function GET() {
         }
       : null;
     const schemaReady = missingTables.length === 0;
+    const storage = await storageBuckets();
+    const storageReady = storage.configured && Object.values(storage.present).every(Boolean);
     if (!schemaReady) {
       return NextResponse.json(
-        { status: "degraded", database: "schema_incomplete", missingTables, merchant, build: BUILD },
+        { status: "degraded", database: "schema_incomplete", missingTables, merchant, storage, build: BUILD },
         { status: 503 }
       );
     }
 
     return NextResponse.json(
-      { status: "ok", database: "connected", schema: "ready", merchant, build: BUILD },
+      { status: storageReady ? "ok" : "degraded", database: "connected", schema: "ready", merchant, storage, build: BUILD },
       { status: 200 }
     );
   } catch (error) {

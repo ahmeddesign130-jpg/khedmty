@@ -104,3 +104,30 @@ export async function removeStorageObjects(bucket: string, objectPaths: string[]
     return { removed: 0, failed: paths.length };
   }
 }
+
+/**
+ * Which of the storage buckets the product needs actually exist.
+ *
+ * Uploads fail at signing when a bucket was never created, and that failure is
+ * indistinguishable from a wrong key at the point where a merchant sees it. This
+ * answers the question server-side, for the health check, with booleans only.
+ */
+export async function storageBuckets(): Promise<{ configured: boolean; present: Record<string, boolean> }> {
+  const wanted = ["service-media", "payment-receipts", "provider-verification", "order-deliveries"];
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+    return { configured: false, present: Object.fromEntries(wanted.map((name) => [name, false])) };
+  }
+  try {
+    const response = await fetch(`${SUPABASE_URL}/storage/v1/bucket`, {
+      headers: { apikey: SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return { configured: true, present: Object.fromEntries(wanted.map((name) => [name, false])) };
+    const list = (await response.json().catch(() => [])) as Array<{ name?: string; id?: string }>;
+    const names = new Set(list.map((bucket) => bucket.name || bucket.id || ""));
+    return { configured: true, present: Object.fromEntries(wanted.map((name) => [name, names.has(name)])) };
+  } catch {
+    return { configured: true, present: Object.fromEntries(wanted.map((name) => [name, false])) };
+  }
+}
