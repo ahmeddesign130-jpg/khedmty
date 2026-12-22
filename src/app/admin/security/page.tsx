@@ -6,6 +6,8 @@ import { SecurityScanner } from "@/components/admin-security-scanner";
 export const metadata = { title: "مركز الأمن السيبراني | تجاري" };
 
 export default async function AdminSecurityPage() {
+  // TEMPORARY verification throw: removed in the next commit.
+  throw new Error("FORCED_STORE_FAILURE_FOR_VERIFICATION");
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role !== "SUPER_ADMIN" || user.status !== "ACTIVE") redirect("/account");
