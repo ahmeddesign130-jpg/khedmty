@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createStorageUpload, ensureBucketsOnce, serviceMediaPublicUrl, storageDiagnostics, storageReady, storageUrlShape } from "@/lib/storage";
+import { createUploadTicket, mediaProvider } from "@/lib/media-storage";
 export const dynamic = "force-dynamic";
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
@@ -86,6 +87,18 @@ export async function POST(request: Request) {
       : objectFolder
         ? `${objectFolder}${kind}-${Date.now()}-${crypto.randomUUID()}.${extension}`
         : `${user.id}/${folder}${Date.now()}-${crypto.randomUUID()}${verificationSide}.${extension}`;
+    // Cloudinary first when it is configured: it takes the browser's upload
+    // directly, so a phone photo never passes through a serverless function,
+    // and private files come back only through a signed link.
+    if (mediaProvider() === "cloudinary") {
+      const folder = (objectFolder || `${user.id}/`).replace(/\/+$/, "");
+      const visibility = kind === "store-logo" || kind === "service" || kind === "provider-portfolio" ? "public" : "private";
+      const ticket = createUploadTicket({ folder, visibility });
+      if (ticket) {
+        return NextResponse.json({ ...ticket, bucket, mimeType, maxSize, publicUrl: null });
+      }
+    }
+
     const signed = await createStorageUpload(bucket, objectPath);
     return NextResponse.json({ ...signed, bucket, mimeType, maxSize, publicUrl: kind === "service" ? serviceMediaPublicUrl(objectPath) : null });
   } catch (error) {

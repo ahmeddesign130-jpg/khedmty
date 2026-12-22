@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createStorageDownload } from "@/lib/storage";
+import { privateReadUrl } from "@/lib/media-storage";
 import { canAccessAdmin, resolveOwnerEmails } from "@/lib/admin-access.mjs";
 import { isOwnerRecord } from "@/lib/owner-guard.mjs";
 
@@ -55,6 +56,11 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
   if (stored.startsWith("http://") || stored.startsWith("https://")) {
     return NextResponse.redirect(stored);
   }
+
+  // Cloudinary hands back a signed download URL; the Supabase path asks storage
+  // for one. Either way the browser is sent to a link that expires.
+  const direct = privateReadUrl(stored);
+  if (direct) return NextResponse.redirect(direct);
 
   const signed = await createStorageDownload("payment-receipts", stored.replace(/^\/+/, ""));
   if (!signed) return NextResponse.json({ message: "تعذر فتح الإيصال الآن." }, { status: 502 });

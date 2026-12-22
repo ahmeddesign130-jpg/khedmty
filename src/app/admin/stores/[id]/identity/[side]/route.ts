@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { createStorageDownload } from "@/lib/storage";
+import { privateReadUrl } from "@/lib/media-storage";
 import { recordAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,10 @@ export async function GET(
     targetId: store.id,
     details: { side },
   });
+
+  // A short-lived signed link, whichever provider holds the file.
+  const direct = privateReadUrl(objectPath);
+  if (direct) redirect(direct);
 
   const signed = await createStorageDownload("provider-verification", objectPath, 120);
   if (!signed) redirect("/admin/stores");
