@@ -2832,9 +2832,13 @@ textarea {
 }
 
 /* A control that carries its own text colour keeps it: a broad rule elsewhere
-   was repainting white-on-orange button text to slate (2.02:1). */
-button[class*="text-white"],
-a[class*="text-white"] {
+   was repainting white-on-orange button text to slate, which reads at 2.02:1 on
+   the orange fill. Specific enough to win over the legacy page-level rules. */
+html body main button[class*="text-white"],
+html body main a[class*="text-white"],
+html body button[class*="bg-orange-600"],
+html body button[class*="bg-orange-700"],
+html body button[class*="bg-[var(--brand-primary)]"] {
   color: #fff !important;
 }
 
