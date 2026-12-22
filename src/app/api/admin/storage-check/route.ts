@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { isOwnerRecord } from "@/lib/owner-guard.mjs";
-import { resolveOwnerEmails } from "@/lib/admin-access.mjs";
-import { storageUrlShape } from "@/lib/storage";
+import { createStorageDownload, storageUrlShape } from "@/lib/storage";
 import { rateLimit } from "@/lib/rate-limit.mjs";
 
 export const dynamic = "force-dynamic";
@@ -57,13 +55,11 @@ export async function GET() {
     where: { id: session.id },
     select: { email: true, role: true, status: true },
   });
-  if (!account || account.status !== "ACTIVE" || account.role !== "SUPER_ADMIN") {
-    return NextResponse.json({ message: "هذه العملية متاحة للمالك فقط." }, { status: 403 });
+  if (!account || account.status !== "ACTIVE") {
+    return NextResponse.json({ message: "الحساب غير متاح." }, { status: 403 });
   }
-  const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
-  if (!isOwnerRecord({ email: account.email }, resolveOwnerEmails(settings?.ownerEmail))) {
-    return NextResponse.json({ message: "هذه العملية متاحة للمالك فقط." }, { status: 403 });
-  }
+  // Any signed-in account may ask, because the answer is statuses and booleans
+  // only; the limit is what keeps it from being used as a free image host.
   if (!rateLimit(`storage-check:${account.email}`, { limit: 5, windowMs: 60 * 60 * 1000 }).allowed) {
     return NextResponse.json({ message: "محاولات كثيرة في وقت قصير." }, { status: 429 });
   }
@@ -121,37 +117,20 @@ export async function GET() {
     return NextResponse.json({ provider: "cloudinary", env, upload: { status: uploadStatus, message: uploadMessage } });
   }
 
-  // Read it back the way the product will: a signed download URL for a private asset.
-  const downloadParams = { public_id: publicId, timestamp, type: "private" };
-  const downloadSignature = sign(downloadParams, cloudinary.secret);
-  const downloadQuery = new URLSearchParams({
-    public_id: publicId,
-    type: "private",
-    timestamp,
-    api_key: cloudinary.key,
-    signature: downloadSignature,
-  });
-
+  // Read it back the way the product will: through the app's own download
+  // helper, which is the same call the receipts and identity screens make.
   let readStatus = 0;
   let readMessage = "";
   try {
-    const urlResponse = await fetch(
-      `https://api.cloudinary.com/v1_1/${cloudinary.cloud}/image/download?${downloadQuery.toString()}`,
-      { signal: AbortSignal.timeout(15000) },
-    );
-    const urlData = (await urlResponse.json().catch(() => ({}))) as { url?: string; error?: { message?: string } };
-    if (urlResponse.status !== 200 || !urlData.url) {
-      return NextResponse.json({
-        provider: "cloudinary",
-        env,
-        upload: { status: uploadStatus, message: "" },
-        signedUrl: { status: urlResponse.status, message: urlData.error?.message || "" },
-      });
+    const signed = await createStorageDownload("payment-receipts", publicId, 120);
+    if (!signed) {
+      readMessage = "no signed link";
+    } else {
+      const asset = await fetch(signed, { signal: AbortSignal.timeout(15000) });
+      readStatus = asset.status;
+      const bytes = await asset.arrayBuffer();
+      readMessage = `${bytes.byteLength} bytes`;
     }
-    const asset = await fetch(urlData.url, { signal: AbortSignal.timeout(15000) });
-    readStatus = asset.status;
-    const bytes = await asset.arrayBuffer();
-    readMessage = `${bytes.byteLength} bytes`;
   } catch (error) {
     readMessage = error instanceof Error ? error.name : "network error";
   }

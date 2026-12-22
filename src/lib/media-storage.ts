@@ -45,6 +45,15 @@ export function cloudinaryConfig(): CloudinaryConfig | null {
   return null;
 }
 
+/**
+ * The one verdict about storage. Every endpoint that answers "can this
+ * deployment store a file" asks this, so two status reads can never disagree.
+ */
+export function storageStatus(): { provider: "cloudinary" | "supabase" | "none"; ready: boolean } {
+  const provider = mediaProvider();
+  return { provider, ready: provider !== "none" };
+}
+
 export function mediaProvider(): "cloudinary" | "supabase" | "none" {
   if (cloudinaryConfig()) return "cloudinary";
   if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) return "supabase";

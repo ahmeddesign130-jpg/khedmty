@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mediaProvider } from "@/lib/media-storage";
+import { storageStatus } from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +11,6 @@ export const dynamic = "force-dynamic";
  * been picked. Booleans and a provider name only.
  */
 export async function GET() {
-  const provider = mediaProvider();
-  return NextResponse.json({ ready: provider !== "none", provider }, { headers: { "cache-control": "no-store" } });
+  const status = storageStatus();
+  return NextResponse.json(status, { headers: { "cache-control": "no-store" } });
 }

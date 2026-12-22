@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { storageBuckets, storageDiagnostics } from "@/lib/storage";
-import { mediaProvider } from "@/lib/media-storage";
+import { storageStatus } from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -73,10 +73,13 @@ export async function GET() {
     // The provider in use decides readiness. The Supabase bucket probe is still
     // reported, because it is what the older path needs, but it is not the
     // verdict any more.
-    const provider = mediaProvider();
-    const buckets = provider === "supabase" ? await storageBuckets() : { configured: false, present: {} };
-    const storage = { provider, ...buckets, last: storageDiagnostics };
-    const storageReady = provider === "cloudinary" || (provider === "supabase" && Object.values(buckets.present).every(Boolean));
+    // The verdict comes from the same function the storage status endpoint
+    // uses. The Supabase bucket detail is reported separately, and only as
+    // detail, so "configured" can never mean two different things in two places.
+    const status = storageStatus();
+    const supabase = status.provider === "supabase" ? await storageBuckets() : null;
+    const storage = { provider: status.provider, ready: status.ready, supabase, last: storageDiagnostics };
+    const storageReady = status.ready;
     if (!schemaReady) {
       return NextResponse.json(
         { status: "degraded", database: "schema_incomplete", missingTables, merchant, storage, build: BUILD },
