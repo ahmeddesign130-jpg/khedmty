@@ -1,3 +1,5 @@
+import { mediaProvider, privateReadUrl } from "./media-storage";
+
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 /** The shape of the configured URL, as booleans: never the URL itself. */
@@ -12,6 +14,9 @@ export function storageUrlShape() {
 }
 
 export function storageReady() {
+  // Any provider that is configured counts: the rest of the app only asks
+  // "can this deployment store a file at all".
+  if (mediaProvider() !== "none") return true;
   return Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 }
 function config() {
@@ -56,6 +61,11 @@ export async function createStorageUpload(bucket: string, objectPath: string) {
   return { uploadUrl: signedUploadUrl.toString(), token: data.token, objectPath };
 }
 export async function createStorageDownload(bucket: string, objectPath: string, expiresIn = 3600) {
+  // Cloudinary answers with a signed link of its own; every caller keeps the
+  // same function and does not care which provider is behind it.
+  const direct = privateReadUrl(objectPath);
+  if (direct) return direct;
+
   const { url, key } = config();
   const encoded = objectPath.split("/").map(encodeURIComponent).join("/");
   const response = await fetch(`${url}/storage/v1/object/sign/${bucket}/${encoded}`, {

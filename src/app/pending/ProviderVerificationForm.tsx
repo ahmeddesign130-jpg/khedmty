@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { uploadFile } from "@/lib/upload-client";
 
 type Draft = { fullName?: string; phone?: string; dateOfBirth?: string; idFrontPath?: string; idBackPath?: string };
 
@@ -64,25 +65,19 @@ export default function ProviderVerificationForm() {
     }catch{setNotice("تعذر حفظ المسودة مؤقتًا؛ يمكنك المحاولة مرة أخرى.");}
   }
 
-  async function uploadFile(file:File,side:"front"|"back"){
+  async function uploadSide(file:File,side:"front"|"back"){
     if(file.size>8*1024*1024)throw new Error("حجم الصورة يجب ألا يتجاوز 8 MB.");
     if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("الصيغ المسموحة JPG وPNG وWEBP فقط.");
-    const signedResponse=await fetch("/api/uploads/sign",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({kind:"provider-verification",side,name:file.name,mimeType:file.type,size:file.size})});
-    const signed=await signedResponse.json().catch(()=>null);
-    if(!signedResponse.ok||typeof signed?.uploadUrl!=="string"||typeof signed?.objectPath!=="string")
-      throw new Error(signed?.message||"تعذر تجهيز رفع الصورة.");
-    const uploaded=await fetch(signed.uploadUrl,{method:"PUT",headers:{"Content-Type":file.type,"x-upsert":"false"},body:file,cache:"no-store"});
-    if(!uploaded.ok)throw new Error("فشل رفع الصورة إلى التخزين الخاص.");
-    if(side==="front")setFrontPath(signed.objectPath);else setBackPath(signed.objectPath);
+    const storedPath=await uploadFile(file,"provider-verification","الصورة",{side});
+    if(side==="front")setFrontPath(storedPath);else setBackPath(storedPath);
     setNotice(side==="front"?"تم رفع صورة الوجه الأمامي.":"تم رفع صورة الوجه الخلفي.");
-    return signed.objectPath;
+    return storedPath;
   }
 
   async function handleFile(event:ChangeEvent<HTMLInputElement>,side:"front"|"back"){
     const file=event.target.files?.[0];if(!file)return;
     setError("");setUploading(side);
-    try{const path=await uploadFile(file,side);setTimeout(()=>void saveDraft(side==="front"?{front:path}:{back:path}),0);}
+    try{const path=await uploadSide(file,side);setTimeout(()=>void saveDraft(side==="front"?{front:path}:{back:path}),0);}
     catch(e){setError(e instanceof Error?e.message:"تعذر رفع الصورة.");}
     finally{setUploading(null);event.target.value="";}
   }

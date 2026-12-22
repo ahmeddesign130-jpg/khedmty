@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { TERMS_VERSION } from "@/lib/terms";
+import { uploadFile } from "@/lib/upload-client";
 
 const CATEGORIES = ["بقالة وسوبر ماركت", "ملابس وأحذية", "إلكترونيات", "مطاعم ومشروبات", "صيدلية", "أدوات منزلية", "مستحضرات تجميل", "أخرى"];
 
@@ -32,39 +33,6 @@ export default function OpenStorePage() {
       .catch(() => { if (alive) setStorageReady(null); });
     return () => { alive = false; };
   }, []);
-
-  /**
-   * One file up, one stored value back.
-   *
-   * The server decides where the file goes and hands back a ticket: Cloudinary
-   * takes a signed POST straight from the browser (so a phone photo never goes
-   * through a function), and the older Supabase path is a signed PUT. The
-   * stored value is a public URL for a logo and a private asset id for an ID.
-   */
-  async function uploadFile(file: File, kind: string, label: string): Promise<string> {
-    const ticket = await fetch("/api/uploads/sign", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ kind, name: file.name, mimeType: file.type, size: file.size }),
-    }).then((r) => r.json());
-    if (!ticket.uploadUrl) throw new Error(ticket.message || `تعذر تجهيز رفع ${label}.`);
-
-    if (ticket.provider === "cloudinary") {
-      const body = new FormData();
-      for (const [key, value] of Object.entries(ticket.fields || {})) body.append(key, String(value));
-      body.append("file", file);
-      const response = await fetch(ticket.uploadUrl, { method: "POST", body });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data?.error?.message || `فشل رفع ${label}.`);
-      const stored = ticket.store === "secure_url" ? data.secure_url : data.public_id;
-      if (!stored) throw new Error(`لم يُعِد التخزين مسار ${label}.`);
-      return String(stored);
-    }
-
-    const upload = await fetch(ticket.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-    if (!upload.ok) throw new Error(`فشل رفع ${label}.`);
-    return String(ticket.objectPath || "");
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

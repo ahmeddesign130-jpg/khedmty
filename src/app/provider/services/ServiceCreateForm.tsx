@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { SERVICE_CATEGORIES, SERVICE_CATEGORY_NAMES } from "@/lib/service-categories";
+import { uploadFile } from "@/lib/upload-client";
 
 type UploadedMedia = { url: string; type: "image" | "video" };
 export default function ServiceCreateForm() {
@@ -14,12 +15,8 @@ export default function ServiceCreateForm() {
  const [progress,setProgress]=useState("");
  const subcategories=(SERVICE_CATEGORIES as Record<string,readonly string[]>)[category]||[];
  async function upload(file:File):Promise<UploadedMedia>{
-  const signedResponse=await fetch("/api/uploads/sign",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"service",name:file.name,mimeType:file.type,size:file.size})});
-  const signed=await signedResponse.json();
-  if(!signedResponse.ok)throw new Error(signed.message||"تعذر تجهيز رفع الملف.");
-  const uploaded=await fetch(signed.uploadUrl,{method:"PUT",headers:{"Content-Type":file.type},body:file});
-  if(!uploaded.ok)throw new Error("فشل رفع الملف إلى التخزين.");
-  return {url:signed.publicUrl,type:file.type.startsWith("video/")?"video":"image"};
+  const storedUrl=await uploadFile(file,"service","الملف");
+  return {url:storedUrl,type:file.type.startsWith("video/")?"video":"image"};
  }
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setError("");

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { uploadFile } from "@/lib/upload-client";
 
 type Plan = { id: string; name: string; price: number; months: number };
 type Destination = { label: string; number: string };
@@ -33,19 +34,12 @@ export default function PaymentStep({ plans, destination }: { plans: Plan[]; des
     if (file.size > 8 * 1024 * 1024) { setError("حجم الصورة أكبر من ٨ ميجابايت."); return; }
     setBusy(true);
     try {
-      const signed = await fetch("/api/uploads/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "store-receipt", name: file.name, mimeType: file.type, size: file.size }),
-      }).then((response) => response.json());
-      if (!signed.uploadUrl) throw new Error(signed.message || "تعذر تجهيز رفع الإيصال.");
-      const upload = await fetch(signed.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-      if (!upload.ok) throw new Error("فشل رفع الإيصال.");
+      const receiptPath = await uploadFile(file, "store-receipt", "الإيصال");
 
       const response = await fetch("/api/open-store/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId, receiptUrl: signed.objectPath, reference }),
+        body: JSON.stringify({ planId, receiptUrl: receiptPath, reference }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "تعذر إرسال الإيصال.");

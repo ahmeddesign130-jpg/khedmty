@@ -1,6 +1,7 @@
 "use client";
 import { useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import { uploadFile } from "@/lib/upload-client";
 
 type Item = { file: File; objectPath: string };
 export default function DeliveryUploadForm({ orderId }: { orderId: string }) {
@@ -24,15 +25,8 @@ export default function DeliveryUploadForm({ orderId }: { orderId: string }) {
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
         setStatus(`جاري رفع الملف ${i + 1} من ${files.length}...`);
-        const signedResponse = await fetch("/api/uploads/sign", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "delivery", orderId, name: file.name, mimeType: file.type, size: file.size }),
-        });
-        const signed = await signedResponse.json();
-        if (!signedResponse.ok) throw new Error(signed.message || "تعذر تجهيز رفع الملف.");
-        const uploadResponse = await fetch(signed.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-        if (!uploadResponse.ok) throw new Error(`فشل رفع الملف: ${file.name}`);
-        uploaded.push({ file, objectPath: signed.objectPath });
+        const objectPath = await uploadFile(file, "delivery", `الملف ${file.name}`, { orderId });
+        uploaded.push({ file, objectPath });
       }
       setStatus("جاري إرسال الملفات للإدارة للمراجعة...");
       const saveResponse = await fetch(`/api/orders/${orderId}/delivery`, {

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { NetworkLogo, type NetworkCode } from "@/components/network-logo";
+import { uploadFile } from "@/lib/upload-client";
 
 export default function PaymentSubmissionForm({ orderId, amount }: { orderId: string; amount: number }) {
   const router = useRouter();
@@ -21,22 +22,13 @@ export default function PaymentSubmissionForm({ orderId, amount }: { orderId: st
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setError("ارفع صورة بصيغة JPG أو PNG أو WEBP."); return; }
     setBusy(true);
     try {
-      const signResponse = await fetch("/api/uploads/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "receipt", name: file.name, mimeType: file.type, size: file.size }),
-      });
-      const sign = await signResponse.json();
-      if (!signResponse.ok) throw new Error(sign.message || "تعذر تجهيز رفع الإيصال.");
-
-      const upload = await fetch(sign.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-      if (!upload.ok) throw new Error("فشل رفع صورة الإيصال.");
+      const receiptPath = await uploadFile(file, "receipt", "صورة الإيصال");
 
       const response = await fetch("/api/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          orderId, method, receiptUrl: sign.objectPath, amount,
+          orderId, method, receiptUrl: receiptPath, amount,
           transferReference: transferReference.trim() || undefined,
           transferDate: transferDate ? new Date(transferDate).toISOString() : undefined,
         }),
