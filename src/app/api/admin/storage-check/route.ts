@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isOwnerRecord } from "@/lib/owner-guard.mjs";
+import { resolveOwnerEmails } from "@/lib/admin-access.mjs";
 import { storageUrlShape } from "@/lib/storage";
 import { rateLimit } from "@/lib/rate-limit.mjs";
 
@@ -55,11 +57,13 @@ export async function GET() {
     where: { id: session.id },
     select: { email: true, role: true, status: true },
   });
-  if (!account || account.status !== "ACTIVE") {
-    return NextResponse.json({ message: "الحساب غير متاح." }, { status: 403 });
+  if (!account || account.status !== "ACTIVE" || account.role !== "SUPER_ADMIN") {
+    return NextResponse.json({ message: "هذه العملية متاحة للمالك فقط." }, { status: 403 });
   }
-  // Any signed-in account may ask, because the answer is booleans and statuses
-  // only; the rate limit is what keeps it from being used as a free uploader.
+  const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
+  if (!isOwnerRecord({ email: account.email }, resolveOwnerEmails(settings?.ownerEmail))) {
+    return NextResponse.json({ message: "هذه العملية متاحة للمالك فقط." }, { status: 403 });
+  }
   if (!rateLimit(`storage-check:${account.email}`, { limit: 5, windowMs: 60 * 60 * 1000 }).allowed) {
     return NextResponse.json({ message: "محاولات كثيرة في وقت قصير." }, { status: 429 });
   }
