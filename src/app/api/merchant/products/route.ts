@@ -29,7 +29,17 @@ const productSchema = z.object({
     .refine((value) => value === "" || /^https:\/\//i.test(value), "صورة المنتج يجب أن تكون رابطاً عاماً يبدأ بـ https.")
     .optional(),
   isPublished: z.boolean().optional(),
+  // The marketplace category the product is filed under. Checked against the
+  // live list below, so a stale or invented id is refused rather than stored.
+  categoryId: z.string().trim().max(40).nullable().optional(),
 });
+
+/** A category is usable only when it exists and is still active. */
+async function usableCategory(id: string | null | undefined) {
+  if (!id) return { ok: true as const, id: null };
+  const found = await prisma.category.findFirst({ where: { id, isActive: true }, select: { id: true } });
+  return found ? { ok: true as const, id: found.id } : { ok: false as const };
+}
 
 async function merchantStore() {
   const user = await getCurrentUser();
@@ -52,7 +62,18 @@ export async function GET() {
   const products = await prisma.storefrontProduct.findMany({
     where: { storeId: found.store.id },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    select: { id: true, name: true, description: true, unit: true, price: true, imageUrl: true, isPublished: true, createdAt: true },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      unit: true,
+      price: true,
+      imageUrl: true,
+      isPublished: true,
+      categoryId: true,
+      category: { select: { id: true, name: true } },
+      createdAt: true,
+    },
   });
   return NextResponse.json({ products });
 }
@@ -68,9 +89,13 @@ export async function POST(request: NextRequest) {
   const parsed = productSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "بيانات المنتج غير صحيحة. الاسم مطلوب والسعر أكبر من صفر." }, { status: 400 });
 
+  const category = await usableCategory(parsed.data.categoryId);
+  if (!category.ok) return NextResponse.json({ message: "القسم غير موجود أو غير متاح." }, { status: 400 });
+
   const product = await prisma.storefrontProduct.create({
     data: {
       storeId: found.store.id,
+      categoryId: category.id,
       name: parsed.data.name,
       description: parsed.data.description || null,
       unit: parsed.data.unit || "قطعة",
@@ -78,7 +103,7 @@ export async function POST(request: NextRequest) {
       imageUrl: parsed.data.imageUrl || null,
       isPublished: parsed.data.isPublished ?? false,
     },
-    select: { id: true, name: true, price: true, isPublished: true },
+    select: { id: true, name: true, price: true, isPublished: true, categoryId: true },
   });
 
   await recordAudit({

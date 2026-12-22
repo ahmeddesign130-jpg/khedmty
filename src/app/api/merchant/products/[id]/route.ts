@@ -22,7 +22,15 @@ const patchSchema = z.object({
   price: z.coerce.number().int().min(1).max(1_000_000).optional(),
   imageUrl: publicImage.nullable().optional(),
   isPublished: z.boolean().optional(),
+  categoryId: z.string().trim().max(40).nullable().optional(),
 });
+
+/** A category is usable only when it exists and is still active. */
+async function usableCategory(id: string | null | undefined) {
+  if (!id) return { ok: true as const, id: null };
+  const found = await prisma.category.findFirst({ where: { id, isActive: true }, select: { id: true } });
+  return found ? { ok: true as const, id: found.id } : { ok: false as const };
+}
 
 /** The product must belong to the signed-in merchant's own store. */
 async function owned(userId: string, productId: string) {
@@ -53,7 +61,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "بيانات غير صحيحة." }, { status: 400 });
 
-  await prisma.storefrontProduct.update({ where: { id: found.product.id }, data: parsed.data });
+  const category = await usableCategory(parsed.data.categoryId);
+  if (!category.ok) return NextResponse.json({ message: "القسم غير موجود أو غير متاح." }, { status: 400 });
+
+  await prisma.storefrontProduct.update({
+    where: { id: found.product.id },
+    data: { ...parsed.data, ...(parsed.data.categoryId === undefined ? {} : { categoryId: category.id }) },
+  });
   await recordAudit({
     actorId: user.id,
     action: "STOREFRONT_PRODUCT_UPDATED",

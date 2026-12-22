@@ -216,7 +216,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
             <div className="gx-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "var(--s-3)" }}>
               {products.map((product) => (
                 <Card key={product.id} as="article">
-                  <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+                  {/* A product has its own page, so the card is a link to it: the
+                      whole tile is tappable instead of a price with no way in. */}
+                  <a
+                    href={`/product/${product.id}`}
+                    style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)", textDecoration: "none" }}
+                  >
                     {product.imageUrl ? (
                       <img
                         src={product.imageUrl}
@@ -237,7 +242,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                     ) : null}
                     <span style={{ fontWeight: 800 }}>{product.price} ج.م</span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{product.unit}</span>
-                  </div>
+                  </a>
                 </Card>
               ))}
             </div>

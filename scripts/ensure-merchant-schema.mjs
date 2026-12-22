@@ -21,6 +21,7 @@ const MIGRATIONS = [
   "20261221190000_storefront_catalogue_orders",
   "20261221220000_merchant_identity",
   "20261221223000_complaints",
+  "20261222120000_storefront_categories",
 ];
 
 /**

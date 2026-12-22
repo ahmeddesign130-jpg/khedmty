@@ -27,11 +27,30 @@ export default async function MerchantProducts() {
   });
   if (!store) redirect("/open-store");
 
-  const products = await prisma.storefrontProduct.findMany({
-    where: { storeId: store.id },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    select: { id: true, name: true, description: true, unit: true, price: true, imageUrl: true, isPublished: true },
-  });
+  const [products, categories] = await Promise.all([
+    prisma.storefrontProduct.findMany({
+      where: { storeId: store.id },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        unit: true,
+        price: true,
+        imageUrl: true,
+        isPublished: true,
+        categoryId: true,
+        category: { select: { name: true } },
+      },
+    }),
+    // The marketplace's category list: the customer browses these across every
+    // store, so a product filed here is what puts it on a category page.
+    prisma.category.findMany({
+      where: { isActive: true },
+      orderBy: { name: "asc" },
+      select: { id: true, name: true },
+    }),
+  ]);
 
   return (
     <main dir="rtl" className="gx-shell gx-market">
@@ -54,7 +73,7 @@ export default async function MerchantProducts() {
 
         <Card>
           <CardHead title={`المنتجات (${products.length})`} />
-          <ProductManager products={products} storeStatus={store.status} storeSlug={store.slug} />
+          <ProductManager products={products} categories={categories} storeStatus={store.status} storeSlug={store.slug} />
         </Card>
       </div>
     </main>

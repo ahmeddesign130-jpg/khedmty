@@ -480,6 +480,9 @@ model Category {
   color     String   @default("#f47721")
   isActive  Boolean  @default(true)
   products  Product[]
+  /// Storefront products filed under this category. One list for the whole
+  /// marketplace, so a customer browsing a category sees every store's shelf.
+  storefrontProducts StorefrontProduct[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -705,6 +708,11 @@ model StorefrontProduct {
   unit               String   @default("قطعة")
   price              Int
   isPublished        Boolean  @default(false)
+  /// The marketplace category this product is filed under. Optional: a product
+  /// with no category is still sold from its store page, it just does not appear
+  /// on a category page.
+  categoryId         String?
+  category           Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   sortOrder          Int      @default(0)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
@@ -712,6 +720,7 @@ model StorefrontProduct {
 
   @@unique([storeId, inventoryProductId])
   @@index([storeId, isPublished])
+  @@index([categoryId])
 }
 
 enum StoreOrderStatus {

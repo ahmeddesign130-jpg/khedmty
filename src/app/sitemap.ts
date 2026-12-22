@@ -14,6 +14,34 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true }, take: 500 })
     .catch(() => []);
 
+  // Only a product a customer can actually open and buy from is a result: it has
+  // to be published, and its store has to be live.
+  const products = await prisma.storefrontProduct
+    .findMany({
+      where: { isPublished: true, store: { status: "ACTIVE" } },
+      select: { id: true, updatedAt: true },
+      orderBy: { updatedAt: "desc" },
+      take: 500,
+    })
+    .catch(() => []);
+
+  // A category with nothing on the shelf is not a result either.
+  const stocked = await prisma.storefrontProduct
+    .groupBy({
+      by: ["categoryId"],
+      where: { isPublished: true, categoryId: { not: null }, store: { status: "ACTIVE" } },
+      _count: { _all: true },
+    })
+    .catch(() => []);
+  const categories = stocked.length
+    ? await prisma.category
+        .findMany({
+          where: { isActive: true, id: { in: stocked.map((row) => row.categoryId as string) } },
+          select: { name: true, updatedAt: true },
+        })
+        .catch(() => [])
+    : [];
+
   return [
     { url: siteUrl, lastModified, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/search`, lastModified, changeFrequency: "daily", priority: 0.8 },
@@ -22,6 +50,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: store.updatedAt,
       changeFrequency: "weekly" as const,
       priority: 0.7,
+    })),
+    ...(categories.length ? [{ url: `${siteUrl}/categories`, lastModified, changeFrequency: "weekly" as const, priority: 0.6 }] : []),
+    ...categories.map((category) => ({
+      url: `${siteUrl}/category/${encodeURIComponent(category.name)}`,
+      lastModified: category.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...products.map((product) => ({
+      url: `${siteUrl}/product/${product.id}`,
+      lastModified: product.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
     { url: `${siteUrl}/terms`, lastModified, changeFrequency: "monthly", priority: 0.4 },
   ];

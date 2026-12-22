@@ -210,6 +210,13 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `CREATE INDEX IF NOT EXISTS "DataExport_createdAt_idx" ON public."DataExport"("createdAt")`
       );
+      // A storefront product's marketplace category, so a customer can browse one
+      // category across every store. Nullable: an uncategorised product still
+      // sells from its own store page.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."StorefrontProduct"
+         ADD COLUMN IF NOT EXISTS "categoryId" TEXT`
+      );
       // The host each passkey was made on, so a host change stops orphaning keys.
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."PasskeyCredential"

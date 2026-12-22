@@ -11,7 +11,11 @@ type Product = {
   price: number;
   imageUrl: string | null;
   isPublished: boolean;
+  categoryId: string | null;
+  category: { name: string } | null;
 };
+
+type Category = { id: string; name: string };
 
 /**
  * The merchant's product list and the one form that adds to it.
@@ -21,10 +25,12 @@ type Product = {
  */
 export default function ProductManager({
   products,
+  categories,
   storeStatus,
   storeSlug,
 }: {
   products: Product[];
+  categories: Category[];
   storeStatus: string;
   storeSlug: string;
 }) {
@@ -65,6 +71,7 @@ export default function ProductManager({
       unit: String(data.get("unit") || ""),
       price: Number(data.get("price")),
       imageUrl: String(data.get("imageUrl") || ""),
+      categoryId: String(data.get("categoryId") || "") || null,
     });
     if (ok) {
       form.reset();
@@ -88,6 +95,16 @@ export default function ProductManager({
           <input name="price" required type="number" min={1} step={1} placeholder="السعر بالجنيه" aria-label="السعر" className="gx-input" style={{ flex: "1 1 160px" }} />
           <input name="unit" placeholder="الوحدة (قطعة، كيلو…)" aria-label="الوحدة" className="gx-input" style={{ flex: "1 1 160px" }} />
         </div>
+        {categories.length ? (
+          <select name="categoryId" defaultValue="" aria-label="القسم" className="gx-input">
+            <option value="">بدون قسم</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
         <input name="description" placeholder="وصف قصير (اختياري)" aria-label="الوصف" className="gx-input" />
         <input name="imageUrl" placeholder="رابط صورة عام يبدأ بـ https (اختياري)" aria-label="رابط الصورة" className="gx-input" />
         <button type="submit" className="gx-btn gx-btn-primary" disabled={busy}>
@@ -105,11 +122,33 @@ export default function ProductManager({
                 <strong>{product.name}</strong>
                 <span>{product.price} ج.م</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{product.unit}</span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                  {product.category?.name || "بدون قسم"}
+                </span>
                 <span className={`gx-chip ${product.isPublished ? "gx-chip-ok" : "gx-chip-warn"}`}>
                   {product.isPublished ? "منشور" : "غير منشور"}
                 </span>
               </div>
               <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
+                {categories.length ? (
+                  <select
+                    className="gx-input"
+                    aria-label={`قسم ${product.name}`}
+                    defaultValue={product.categoryId || ""}
+                    disabled={busy}
+                    onChange={(event) =>
+                      call(`/api/merchant/products/${product.id}`, "PATCH", { categoryId: event.target.value || null })
+                    }
+                    style={{ flex: "0 1 180px" }}
+                  >
+                    <option value="">بدون قسم</option>
+                    {categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
                 <button
                   type="button"
                   className="gx-btn gx-btn-secondary"
