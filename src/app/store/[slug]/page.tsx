@@ -21,6 +21,15 @@ export const dynamic = "force-dynamic";
  * results, rather than guessing from a form.
  */
 
+/** A slug arrives percent-encoded when it is not ASCII, so decode it first. */
+function readableSlug(raw: string) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 const storeBySlug = async (slug: string) =>
   prisma.store
     .findFirst({
@@ -44,8 +53,8 @@ const storeBySlug = async (slug: string) =>
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const store = await storeBySlug(slug);
-  if (!store) return { title: `المتجر غير موجود | تجاري [${slug}]` };
+  const store = await storeBySlug(readableSlug(slug));
+  if (!store) return { title: "المتجر غير موجود | تجاري" };
 
   const description = store.description || `${store.name} على تجاري${store.city ? ` · ${store.city}` : ""}`;
   const canonical = productUrl(`/store/${store.slug}`);
@@ -75,7 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const store = await storeBySlug(slug);
+  const store = await storeBySlug(readableSlug(slug));
   if (!store) notFound();
 
   const user = await getCurrentUser().catch(() => null);
