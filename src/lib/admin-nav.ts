@@ -8,6 +8,7 @@ export const adminNav: NavItem[] = [
   { href: "/admin/orders", label: "الطلبات", icon: "receipt", group: "المنصة" },
   { href: "/admin/payments", label: "المدفوعات والإيصالات", icon: "wallet", group: "المنصة" },
   { href: "/admin/complaints", label: "الشكاوى", icon: "alert", group: "المنصة" },
+  { href: "/admin/administrators", label: "الإدارة والصلاحيات", icon: "users", group: "الإدارة" },
   { href: "/admin/settings", label: "الإعدادات", icon: "settings", group: "الإدارة" },
   { href: "/admin/security", label: "الأمان", icon: "alert", group: "الإدارة" },
 ];

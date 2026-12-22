@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { reviewServicePayment } from "@/lib/payment-review";
 import { rateLimit } from "@/lib/rate-limit.mjs";
 import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
@@ -26,7 +26,7 @@ const STORE_PAYMENT_LABEL: Record<string, string> = {
 
 async function decide(formData: FormData) {
   "use server";
-  const owner = await requireOwner();
+  const owner = await requireAdmin("PAYMENTS");
 
   const headerList = await headers();
   const origin = headerList.get("origin");
@@ -62,7 +62,7 @@ export default async function AdminPayments({
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
-  const owner = await requireOwner();
+  const owner = await requireAdmin("PAYMENTS");
   const params = await searchParams;
 
   const [pending, decidedCounts, storeHistory] = await Promise.all([

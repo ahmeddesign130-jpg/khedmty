@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { recordAudit } from "@/lib/audit";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 
 async function decide(formData: FormData) {
   "use server";
-  const owner = await requireOwner();
+  const owner = await requireAdmin("COMPLAINTS");
   const headerList = await headers();
   const origin = headerList.get("origin");
   const host = headerList.get("host");
@@ -70,7 +70,7 @@ async function decide(formData: FormData) {
 }
 
 export default async function ComplaintDetail({ params }: { params: Promise<{ id: string }> }) {
-  const owner = await requireOwner();
+  const owner = await requireAdmin("COMPLAINTS");
   const { id } = await params;
 
   const complaint = await prisma.complaint.findUnique({

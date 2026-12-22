@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { rateLimit } from "@/lib/rate-limit.mjs";
 import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { reviewStorePayment } from "@/lib/store-review";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
@@ -22,7 +22,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 async function review(formData: FormData) {
   "use server";
-  const owner = await requireOwner();
+  const owner = await requireAdmin("STORES");
 
   // The mutation must come from this site, and one owner cannot fire an
   // unlimited number of settlements in a window.
@@ -47,7 +47,7 @@ export default async function AdminStores({
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
-  const owner = await requireOwner();
+  const owner = await requireAdmin("STORES");
   const params = await searchParams;
 
   const [payments, stores] = await Promise.all([

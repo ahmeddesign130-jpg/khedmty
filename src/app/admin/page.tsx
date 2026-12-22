@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Card, CardHead, Chip, PageTitle, StatCard } from "@/components/ui/primitives";
@@ -16,7 +16,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function AdminHome() {
-  const owner = await requireOwner();
+  const owner = await requireAdmin();
 
   const [pendingPayments, storesByStatus, users, newUsers, orders] = await Promise.all([
     prisma.storePayment.count({ where: { status: "PENDING" } }),

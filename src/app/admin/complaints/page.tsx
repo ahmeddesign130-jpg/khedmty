@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Card, CardHead, EmptyState, PageTitle } from "@/components/ui/primitives";
@@ -9,7 +9,7 @@ import { formatDateTime } from "@/lib/pos-time.mjs";
 export const dynamic = "force-dynamic";
 
 export default async function AdminComplaints() {
-  const owner = await requireOwner();
+  const owner = await requireAdmin("COMPLAINTS");
   const complaints = await prisma.complaint.findMany({
     orderBy: [{ status: "asc" }, { createdAt: "desc" }],
     take: 50,

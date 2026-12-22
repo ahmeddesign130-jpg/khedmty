@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { guardUserMutation } from "@/lib/owner-protection";
 import { recordAudit } from "@/lib/audit";
 import { rateLimit } from "@/lib/rate-limit.mjs";
@@ -43,7 +43,7 @@ const statusSchema = z.enum(["ACTIVE", "PENDING", "SUSPENDED"]);
 
 async function updateUser(formData: FormData) {
   "use server";
-  const owner = await requireOwner();
+  const owner = await requireAdmin("USERS");
 
   const headerList = await headers();
   const origin = headerList.get("origin");
@@ -96,7 +96,7 @@ export default async function AdminUsers({
 }: {
   searchParams: Promise<{ q?: string; role?: string; status?: string; ok?: string; error?: string }>;
 }) {
-  const owner = await requireOwner();
+  const owner = await requireAdmin("USERS");
   const params = await searchParams;
 
   const query = (params.q || "").trim();

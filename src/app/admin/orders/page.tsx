@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireOwner } from "@/lib/admin";
+import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Card, CardHead, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
@@ -50,7 +50,7 @@ export default async function AdminOrders({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const owner = await requireOwner();
+  const owner = await requireAdmin("ORDERS");
   const params = await searchParams;
   const query = (params.q || "").trim();
   const where: Prisma.OrderWhereInput = {};
