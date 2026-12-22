@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 /**
@@ -29,9 +30,9 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
             <button type="button" className="gx-btn gx-btn-primary" onClick={() => reset()}>
               حاول مرة أخرى
             </button>
-            <a className="gx-btn gx-btn-secondary" href="/">
+            <Link className="gx-btn gx-btn-secondary" href="/">
               الرئيسية
-            </a>
+            </Link>
           </div>
           {error.digest ? (
             <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-xs)" }} dir="ltr">
