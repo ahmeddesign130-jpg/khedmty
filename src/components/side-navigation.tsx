@@ -9,11 +9,11 @@ type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
   CUSTOMER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
+  // Only pages that exist. The merchant's own screens (products, orders,
+  // renewal) are built on top of these, and are added here as they land.
   MERCHANT: [
-    { href: "/merchant", label: "متجري", icon: "briefcase" },
-    { href: "/merchant/products", label: "المنتجات", icon: "grid" },
-    { href: "/merchant/orders", label: "الطلبات", icon: "clipboard-list" },
-    { href: "/merchant/subscription", label: "الاشتراك", icon: "wallet" },
+    { href: "/open-store/status", label: "متجري", icon: "briefcase" },
+    { href: "/open-store/payment", label: "الاشتراك", icon: "wallet" },
   ],
   PROVIDER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
   STORE_MANAGER: [
