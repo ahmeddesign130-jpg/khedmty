@@ -1,0 +1,110 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PrismaClient } from "@prisma/client";
+
+/**
+ * The merchant marketplace schema, applied to whatever database this build runs
+ * against.
+ *
+ * Production was built by `prisma db push` and the ensure scripts, so it has no
+ * migration history: a migration folder only reaches it when something runs it.
+ * This script runs the merchant migrations themselves — the same files CI
+ * applies, rolls back and applies again — so the files stay the single source of
+ * truth and production cannot drift from them.
+ *
+ * Every statement in those files is idempotent, so running this on a database
+ * that already has the schema changes nothing.
+ */
+
+const MIGRATIONS = [
+  "20261221150000_merchant_marketplace",
+  "20261221190000_storefront_catalogue_orders",
+  "20261221220000_merchant_identity",
+  "20261221223000_complaints",
+];
+
+/**
+ * Split one migration file into single statements.
+ *
+ * Prisma sends one statement per call, so a file cannot go through in one piece.
+ * Dollar-quoted blocks (DO $$ ... $$) contain semicolons of their own, so they
+ * are tracked and kept whole, and `--` comments are dropped.
+ */
+export function splitStatements(sql) {
+  const statements = [];
+  let current = "";
+  let delimiter = null;
+
+  for (let index = 0; index < sql.length; index += 1) {
+    if (delimiter) {
+      if (sql.startsWith(delimiter, index)) {
+        current += delimiter;
+        index += delimiter.length - 1;
+        delimiter = null;
+        continue;
+      }
+      current += sql[index];
+      continue;
+    }
+
+    const open = /^\$[A-Za-z_]*\$/.exec(sql.slice(index));
+    if (open) {
+      delimiter = open[0];
+      current += open[0];
+      index += open[0].length - 1;
+      continue;
+    }
+
+    if (sql[index] === "-" && sql[index + 1] === "-") {
+      const end = sql.indexOf("\n", index);
+      if (end === -1) break;
+      index = end;
+      continue;
+    }
+
+    if (sql[index] === ";") {
+      if (current.trim()) statements.push(current.trim());
+      current = "";
+      continue;
+    }
+
+    current += sql[index];
+  }
+
+  if (current.trim()) statements.push(current.trim());
+  return statements;
+}
+
+async function main() {
+  if (process.env.VERCEL_ENV === "preview") {
+    console.log("Skipping merchant schema setup in Vercel Preview.");
+    return;
+  }
+
+  const prisma = new PrismaClient();
+  let applied = 0;
+
+  try {
+    for (const name of MIGRATIONS) {
+      const path = join(process.cwd(), "prisma", "migrations", name, "migration.sql");
+      const statements = splitStatements(readFileSync(path, "utf8"));
+      for (const statement of statements) {
+        await prisma.$executeRawUnsafe(statement);
+        applied += 1;
+      }
+      console.log(`Merchant schema: ${name} (${statements.length} statements)`);
+    }
+    console.log(`Merchant schema ready, ${applied} statements applied.`);
+  } finally {
+    await prisma.$disconnect();
+  }
+}
+
+const isDirectRun = process.argv[1] ? process.argv[1].endsWith("ensure-merchant-schema.mjs") : false;
+
+if (isDirectRun) {
+  main().catch((error) => {
+    console.error("Merchant schema setup failed:", error);
+    process.exitCode = 1;
+  });
+}

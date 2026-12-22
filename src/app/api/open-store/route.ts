@@ -79,6 +79,22 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, slug: created.store.slug });
   } catch (error) {
     console.error("OPEN_STORE_ERROR", error);
+
+    // A known cause gets a known answer. The generic message is only for the
+    // case we cannot name, never for one the database already told us.
+    const code = typeof error === "object" && error !== null && "code" in error ? String((error as { code?: unknown }).code) : "";
+    if (code === "P2002") {
+      return NextResponse.json(
+        { message: "هذا البريد مسجّل بالفعل. سجّل الدخول بحسابك بدلًا من إنشاء حساب جديد، أو استخدم بريدًا آخر." },
+        { status: 409 },
+      );
+    }
+    if (error instanceof Error && /invalid input value for enum|relation .* does not exist|column .* does not exist/i.test(error.message)) {
+      return NextResponse.json(
+        { message: "إعداد المتاجر على المنصة لم يكتمل بعد، ولم يُنشأ أي حساب. أبلغ إدارة المنصة." },
+        { status: 503 },
+      );
+    }
     return NextResponse.json({ message: "تعذر إنشاء المتجر. حاول مرة أخرى." }, { status: 500 });
   }
 }
