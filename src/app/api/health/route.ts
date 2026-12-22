@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { storageBuckets, storageDiagnostics } from "@/lib/storage";
+import { mediaProvider } from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -69,9 +70,13 @@ export async function GET() {
         }
       : null;
     const schemaReady = missingTables.length === 0;
-    const buckets = await storageBuckets();
-    const storage = { ...buckets, last: storageDiagnostics };
-    const storageReady = storage.configured && Object.values(storage.present).every(Boolean);
+    // The provider in use decides readiness. The Supabase bucket probe is still
+    // reported, because it is what the older path needs, but it is not the
+    // verdict any more.
+    const provider = mediaProvider();
+    const buckets = provider === "supabase" ? await storageBuckets() : { configured: false, present: {} };
+    const storage = { provider, ...buckets, last: storageDiagnostics };
+    const storageReady = provider === "cloudinary" || (provider === "supabase" && Object.values(buckets.present).every(Boolean));
     if (!schemaReady) {
       return NextResponse.json(
         { status: "degraded", database: "schema_incomplete", missingTables, merchant, storage, build: BUILD },
