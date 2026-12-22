@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { withStoreRetry } from "@/lib/session-retry.mjs";
 import { prisma } from "@/lib/prisma";
 
 const COOKIE_NAME = "khedmty_session";
@@ -149,24 +150,26 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     return null;
   }
 
-  try {
-    const account = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true, email: true, role: true, status: true, displayName: true },
-    });
+  // A read that fails here is a store failure, not a missing session: it is
+  // retried, and then raised, so the page can offer a retry instead of showing a
+  // login screen to someone who is still signed in.
+  {
+    const account = await withStoreRetry(
+      () =>
+        prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true, email: true, role: true, status: true, displayName: true },
+        }),
+      { label: "database_lookup" },
+    );
     if (!account) return null;
-    const user = await ensurePrimaryAdmin(account);
+    const user = await withStoreRetry(() => ensurePrimaryAdmin(account), { label: "primary_admin" });
     if (user.status === "SUSPENDED") return null;
     // Every signed-in person holds a session. Staff roles open the POS; customers
     // and merchants are the marketplace's own accounts and must be able to sign
     // in and stay signed in. The POS gates are on the POS routes, not here.
     if (!["SUPER_ADMIN", "STORE_MANAGER", "CASHIER", "MERCHANT", "CUSTOMER", "PROVIDER"].includes(user.role)) return null;
     return { id: user.id, role: user.role, status: user.status, displayName: user.displayName };
-  } catch (error) {
-    console.error("[auth-session] database_lookup_failed", {
-      errorName: error instanceof Error ? error.name : "UnknownError",
-    });
-    return null;
   }
 }
 

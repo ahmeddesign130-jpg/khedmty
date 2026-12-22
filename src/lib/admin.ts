@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { withStoreRetry } from "@/lib/session-retry.mjs";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { isOwnerRecord } from "@/lib/owner-guard.mjs";
@@ -25,14 +26,21 @@ export async function requireOwner() {
   const session = await getCurrentUser();
   if (!session) redirect("/login");
 
-  const account = await prisma.user.findUnique({
-    where: { id: session.id },
-    select: { id: true, email: true, role: true, status: true, displayName: true, adminPermissions: true },
-  });
+  const account = await withStoreRetry(
+    () =>
+      prisma.user.findUnique({
+        where: { id: session.id },
+        select: { id: true, email: true, role: true, status: true, displayName: true, adminPermissions: true },
+      }),
+    { label: "owner_account" },
+  );
   if (!account || account.status !== "ACTIVE") redirect("/login");
   if (account.role !== "SUPER_ADMIN") redirect("/");
 
-  const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
+  const settings = await withStoreRetry(
+    () => prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } }),
+    { label: "platform_settings" },
+  );
   const ownerEmails = resolveOwnerEmails(settings?.ownerEmail);
 
   // The owner is an address. An admin is not the owner, so the owner-only
@@ -54,20 +62,27 @@ export async function requireAdmin(permission?: AdminPermission) {
   const session = await getCurrentUser();
   if (!session) redirect("/login");
 
-  const account = await prisma.user.findUnique({
-    where: { id: session.id },
-    select: {
-      id: true,
-      email: true,
-      role: true,
-      status: true,
-      displayName: true,
-      adminPermissions: true,
-    },
-  });
+  const account = await withStoreRetry(
+    () =>
+      prisma.user.findUnique({
+        where: { id: session.id },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          status: true,
+          displayName: true,
+          adminPermissions: true,
+        },
+      }),
+    { label: "admin_account" },
+  );
   if (!account || account.status !== "ACTIVE") redirect("/login");
 
-  const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
+  const settings = await withStoreRetry(
+    () => prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } }),
+    { label: "platform_settings" },
+  );
   const ownerEmails = resolveOwnerEmails(settings?.ownerEmail);
   const owner = isOwnerRecord({ email: account.email }, ownerEmails);
 
