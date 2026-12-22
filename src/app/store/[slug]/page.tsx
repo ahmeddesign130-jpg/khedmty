@@ -45,7 +45,7 @@ const storeBySlug = async (slug: string) =>
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const store = await storeBySlug(slug);
-  if (!store) return { title: "المتجر غير موجود | تجاري" };
+  if (!store) return { title: `المتجر غير موجود | تجاري [${slug}]` };
 
   const description = store.description || `${store.name} على تجاري${store.city ? ` · ${store.city}` : ""}`;
   const canonical = productUrl(`/store/${store.slug}`);
