@@ -14,6 +14,9 @@ export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();
     const email = String(form.get("email") || "").trim().toLowerCase();
+    // A return path is honoured only inside this site.
+    const requested = String(form.get("next") || "");
+    const next = requested.startsWith("/") && !requested.startsWith("//") ? requested : "";
     const password = String(form.get("password") || "");
     if (!email || !password) return redirect303(req, "/login?error=missing");
 
@@ -38,6 +41,7 @@ export async function POST(req: NextRequest) {
     // The platform owner lands in the admin area, a store's staff land in the
     // POS, and everyone else is a marketplace account: they sign in to shop or to
     // run their own store, and go back to the marketplace.
+    if (next) return redirect303(req, next);
     if (user.role === "SUPER_ADMIN") return redirect303(req, "/admin");
     if (user.role === "STORE_MANAGER") return redirect303(req, "/pos");
     if (user.role === "CASHIER") return redirect303(req, "/pos/sales");

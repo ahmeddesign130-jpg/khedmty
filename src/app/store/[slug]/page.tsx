@@ -58,10 +58,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const published = store.status === "ACTIVE";
   if (!published) {
-    // A store that is not live is a preview for its owner only: the page itself
-    // refuses everyone else, so its title and description must not describe it.
+    // A store that is not live is a preview for its owner only. Anyone else gets
+    // a real 404: notFound() here, in the metadata, is what makes the status code
+    // agree with the page a person sees. Returning a title instead produced a
+    // 200 with a not-found body, which crawlers and link checkers read as a page.
     const user = await getCurrentUser().catch(() => null);
-    if (!user || user.id !== store.ownerId) return { title: "المتجر غير موجود | تجاري", robots: { index: false, follow: false } };
+    if (!user || user.id !== store.ownerId) notFound();
   }
 
   const description = store.description || `${store.name} على تجاري${store.city ? ` · ${store.city}` : ""}`;
