@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { createStorageUpload, ensureBucketsOnce, serviceMediaPublicUrl, storageReady } from "@/lib/storage";
+import { createStorageUpload, ensureBucketsOnce, serviceMediaPublicUrl, storageDiagnostics, storageReady } from "@/lib/storage";
 export const dynamic = "force-dynamic";
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
@@ -90,6 +90,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ...signed, bucket, mimeType, maxSize, publicUrl: kind === "service" ? serviceMediaPublicUrl(objectPath) : null });
   } catch (error) {
     console.error("UPLOAD_SIGN_ERROR", error);
-    return NextResponse.json({ message: "تعذر تجهيز رفع الملف. تحقق من إعدادات التخزين." }, { status: 500 });
+    // The reason is a storage status code, not a secret: it is what turns "check
+    // the storage settings" into something that can actually be fixed.
+    const reason = [
+      storageDiagnostics.create ? `bucket ${storageDiagnostics.create.status}${storageDiagnostics.create.code ? "/" + storageDiagnostics.create.code : ""}` : null,
+      storageDiagnostics.sign ? `sign ${storageDiagnostics.sign.status}${storageDiagnostics.sign.code ? "/" + storageDiagnostics.sign.code : ""}` : null,
+    ].filter(Boolean).join(", ");
+    return NextResponse.json(
+      { message: "تعذر تجهيز رفع الملف. تحقق من إعدادات التخزين.", reason: reason || "unknown" },
+      { status: 500 },
+    );
   }
 }
