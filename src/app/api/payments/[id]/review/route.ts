@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { reviewServicePayment } from "@/lib/payment-review";
+
+/* The rule itself lives in src/lib/payment-review.ts, because the admin screen
+   decides the same receipt through a server action. This route is the JSON door
+   to it, and adds nothing of its own. */
 
 const reviewSchema = z.object({
   status: z.enum(["APPROVED", "REJECTED"]),
@@ -26,70 +30,21 @@ export async function PATCH(
       return NextResponse.json({ message: "بيانات المراجعة غير صحيحة." }, { status: 400 });
     }
 
-    const { status, reviewNote, transferReference, transferDate } = parsed.data;
-    if (status === "REJECTED" && !reviewNote) {
-      return NextResponse.json({ message: "اكتب سبب رفض الإيصال أولاً." }, { status: 400 });
-    }
-
-    const payment = await prisma.payment.findUnique({ where: { id }, include: { order: true } });
-    if (!payment) return NextResponse.json({ message: "عملية الدفع غير موجودة." }, { status: 404 });
-    if (payment.status !== "PENDING_REVIEW" || payment.order.status !== "PAYMENT_REVIEW") {
-      return NextResponse.json({ message: "عملية الدفع لم تعد قيد المراجعة." }, { status: 409 });
-    }
-    if (status === "APPROVED" && payment.amount !== payment.order.total) {
-      return NextResponse.json({ message: "المبلغ لا يطابق إجمالي الطلب، لا يمكن اعتماد الدفع." }, { status: 400 });
-    }
-
-    await prisma.$transaction(async (tx) => {
-      const paymentUpdate = await tx.payment.updateMany({
-        where: { id, status: "PENDING_REVIEW" },
-        data: {
-          status,
-          reviewNote: reviewNote || null,
-          reviewedAt: new Date(),
-          transferReference: transferReference || null,
-          transferDate: transferDate ? new Date(transferDate) : null,
-        },
-      });
-      if (paymentUpdate.count !== 1) throw new Error("REVIEW_CONFLICT");
-
-      const orderUpdate = await tx.order.updateMany({
-        where: { id: payment.orderId, status: "PAYMENT_REVIEW" },
-        data: { status: status === "APPROVED" ? "PAID" : "PENDING_PAYMENT" },
-      });
-      if (orderUpdate.count !== 1) throw new Error("REVIEW_CONFLICT");
-
-      await tx.notification.create({
-        data: {
-          userId: payment.order.customerId,
-          title: status === "APPROVED" ? "تم اعتماد الدفع" : "تم رفض إثبات الدفع",
-          body: status === "APPROVED"
-            ? `تم تأكيد استلام مبلغ الطلب ${payment.order.orderNo}. يمكنك متابعة حالة الطلب من حسابك.`
-            : `تم رفض إثبات الدفع للطلب ${payment.order.orderNo}. السبب: ${reviewNote}`,
-          href: `/orders/${payment.orderId}`,
-        },
-      });
-
-      await tx.auditLog.create({
-        data: {
-          actorId: user.id,
-          action: status === "APPROVED" ? "PAYMENT_APPROVED" : "PAYMENT_REJECTED",
-          targetId: payment.id,
-          details: reviewNote || `تمت مراجعة الدفع للطلب ${payment.order.orderNo}`,
-        },
-      });
+    const result = await reviewServicePayment({
+      paymentId: id,
+      status: parsed.data.status,
+      reviewNote: parsed.data.reviewNote,
+      transferReference: parsed.data.transferReference,
+      transferDate: parsed.data.transferDate,
+      actorId: user.id,
     });
 
-    return NextResponse.json({
-      message: status === "APPROVED"
-        ? "تم اعتماد الدفع وتأكيد استلام المبلغ."
-        : "تم رفض الدفع وإعادة الطلب إلى انتظار الدفع.",
-      success: true,
-    });
+    if (!result.ok) {
+      return NextResponse.json({ message: result.message }, { status: result.status });
+    }
+
+    return NextResponse.json({ message: result.message, success: true });
   } catch (error) {
-    if (error instanceof Error && error.message === "REVIEW_CONFLICT") {
-      return NextResponse.json({ message: "تمت مراجعة عملية الدفع بالفعل بواسطة مسؤول آخر." }, { status: 409 });
-    }
     console.error("Payment review error:", error);
     return NextResponse.json({ message: "حدث خطأ أثناء مراجعة الدفع." }, { status: 500 });
   }
