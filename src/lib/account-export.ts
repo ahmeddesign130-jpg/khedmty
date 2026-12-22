@@ -41,8 +41,8 @@ export async function countAccountData(keep: string): Promise<ExportCounts> {
     cashSessions, expenses, notifications,
   ] = await Promise.all([
     prisma.user.count({ where }),
-    prisma.profile.count({ where: { userId: where } }),
-    prisma.passkeyCredential.count({ where: { userId: where } }),
+    prisma.profile.count({ where: { userId: { not: keep } } }),
+    prisma.passkeyCredential.count({ where: { userId: { not: keep } } }),
     prisma.store.count(),
     prisma.storefrontProduct.count(),
     prisma.storePaymentMethod.count(),
@@ -90,9 +90,9 @@ export async function collectAccountData(keep: string): Promise<ExportDocument> 
         emailVerifiedAt: true, termsAcceptedAt: true, termsVersion: true, createdAt: true,
       },
     }),
-    prisma.profile.findMany({ where: { userId: where } }),
+    prisma.profile.findMany({ where: { userId: { not: keep } } }),
     prisma.passkeyCredential.findMany({
-      where: { userId: where },
+      where: { userId: { not: keep } },
       select: { id: true, userId: true, credentialId: true, rpId: true, deviceType: true, backedUp: true, createdAt: true, lastUsedAt: true },
     }),
     prisma.store.findMany(),
