@@ -188,6 +188,11 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // The host each passkey was made on, so a host change stops orphaning keys.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."PasskeyCredential"
+         ADD COLUMN IF NOT EXISTS "rpId" TEXT`
+      );
       // The platform owner address, so it can be changed without a redeploy.
       // Recorded as a written migration with a rollback; this keeps existing
       // databases in step on the next build, the same way the columns above do.

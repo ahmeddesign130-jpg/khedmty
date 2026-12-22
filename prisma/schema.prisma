@@ -419,6 +419,9 @@ model PasskeyCredential {
   transports   String[] @default([])
   deviceType   String?
   backedUp     Boolean  @default(false)
+  /// The host the key was created on. A passkey is bound to it, so a later host
+  /// change must not make an existing key look like it belongs to the new host.
+  rpId         String?
   createdAt    DateTime @default(now())
   lastUsedAt   DateTime?
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)

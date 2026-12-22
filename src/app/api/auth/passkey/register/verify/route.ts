@@ -2,13 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyRegistrationResponse, type RegistrationResponseJSON } from "@simplewebauthn/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { consumePasskeyChallenge, PASSKEY_ORIGIN, PASSKEY_RP_ID } from "@/lib/passkeys";
+import { consumePasskeyChallenge, passkeyOrigin, passkeyRpId, requestHost } from "@/lib/passkeys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const host = requestHost(req.headers);
+    const rpID = passkeyRpId(host);
+    const origin = passkeyOrigin(host);
+    if (!rpID || !origin) return NextResponse.json({ error: "تعذر تحديد عنوان الموقع." }, { status: 400 });
     const session = await getCurrentUser();
     if (!session || session.status !== "ACTIVE") return NextResponse.json({ error: "انتهت الجلسة. سجّل الدخول مجددًا." }, { status: 401 });
     const body = await req.json() as RegistrationResponseJSON;
@@ -17,8 +21,8 @@ export async function POST(req: NextRequest) {
     const verification = await verifyRegistrationResponse({
       response: body,
       expectedChallenge: saved.challenge,
-      expectedOrigin: PASSKEY_ORIGIN,
-      expectedRPID: PASSKEY_RP_ID,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
       requireUserVerification: true,
     });
     if (!verification.verified || !verification.registrationInfo) {
@@ -29,6 +33,7 @@ export async function POST(req: NextRequest) {
       where: { credentialId: credential.id },
       update: {
         userId: session.id,
+        rpId: rpID,
         publicKey: Buffer.from(credential.publicKey).toString("base64"),
         counter: credential.counter,
         transports: credential.transports || body.response.transports || [],
@@ -37,6 +42,7 @@ export async function POST(req: NextRequest) {
       },
       create: {
         userId: session.id,
+        rpId: rpID,
         credentialId: credential.id,
         publicKey: Buffer.from(credential.publicKey).toString("base64"),
         counter: credential.counter,

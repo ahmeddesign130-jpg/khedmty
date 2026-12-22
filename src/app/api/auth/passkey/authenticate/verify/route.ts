@@ -2,13 +2,17 @@ import { NextRequest, NextResponse } from "next/server";
 import { verifyAuthenticationResponse, type AuthenticationResponseJSON } from "@simplewebauthn/server";
 import { prisma } from "@/lib/prisma";
 import { createSession, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
-import { consumePasskeyChallenge, PASSKEY_ORIGIN, PASSKEY_RP_ID } from "@/lib/passkeys";
+import { consumePasskeyChallenge, passkeyOrigin, passkeyRpId, requestHost } from "@/lib/passkeys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
+    const host = requestHost(req.headers);
+    const rpID = passkeyRpId(host);
+    const origin = passkeyOrigin(host);
+    if (!rpID || !origin) return NextResponse.json({ error: "تعذر تحديد عنوان الموقع." }, { status: 400 });
     const body = await req.json() as AuthenticationResponseJSON;
     const saved = await consumePasskeyChallenge("authenticate");
     if (!saved) return NextResponse.json({ error: "انتهت صلاحية المحاولة. ابدأ تسجيل الدخول مرة أخرى." }, { status: 400 });
@@ -19,11 +23,17 @@ export async function POST(req: NextRequest) {
     if (!credential || credential.user.status === "SUSPENDED") {
       return NextResponse.json({ error: "مفتاح الدخول غير مسجل أو الحساب موقوف." }, { status: 401 });
     }
+    // A key made on another address is not usable here. Keys recorded before the
+    // host was stored carry no rpId, and the browser has already refused them
+    // anywhere but their own host, so they are let through.
+    if (credential.rpId && credential.rpId !== rpID) {
+      return NextResponse.json({ error: "مفتاح الدخول هذا مسجّل على عنوان آخر. ادخل بكلمة المرور أو جوجل، ثم أضف مفتاحًا جديدًا." }, { status: 401 });
+    }
     const verification = await verifyAuthenticationResponse({
       response: body,
       expectedChallenge: saved.challenge,
-      expectedOrigin: PASSKEY_ORIGIN,
-      expectedRPID: PASSKEY_RP_ID,
+      expectedOrigin: origin,
+      expectedRPID: rpID,
       requireUserVerification: true,
       credential: {
         id: credential.credentialId,

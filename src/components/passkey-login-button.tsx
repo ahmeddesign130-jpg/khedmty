@@ -25,7 +25,17 @@ export function PasskeyLoginButton() {
       if (!verifyResponse.ok || !result.verified) throw new Error(result.error || "فشل التحقق.");
       window.location.assign(result.redirect || "/services");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "تعذر تسجيل الدخول بمفتاح الجهاز.");
+      // The browser refuses before the server ever hears about it when no key on
+      // this device belongs to this address. Say that plainly instead of showing
+      // a raw browser error, and name the way back in.
+      const name = err && typeof err === "object" && "name" in err ? String((err as { name?: unknown }).name) : "";
+      if (name === "NotAllowedError") {
+        setError("لا يوجد مفتاح دخول مسجّل لهذا العنوان على هذا الجهاز. إن كنت أنشأته قبل تغيير عنوان الموقع، ادخل بكلمة المرور أو جوجل، ثم أضف مفتاحًا جديدًا من إعدادات حسابك.");
+      } else if (name === "SecurityError") {
+        setError("عنوان الموقع لا يطابق العنوان الذي سُجّل عليه مفتاح الدخول. ادخل بكلمة المرور أو جوجل.");
+      } else {
+        setError(err instanceof Error ? err.message : "تعذر تسجيل الدخول بمفتاح الجهاز.");
+      }
     } finally {
       setBusy(false);
     }

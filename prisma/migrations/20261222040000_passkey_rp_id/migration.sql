@@ -1,0 +1,11 @@
+-- The host each passkey was created on.
+--
+-- A passkey is bound to the host that made it, and the server used to work that
+-- host out from the deployment's production URL. That meant a rename silently
+-- orphaned every key: the old host asked the browser for the new name, which a
+-- browser refuses. Storing the host with the key lets the sign-in path accept a
+-- key on the host it belongs to, and start a fresh set anywhere else.
+--
+-- Additive only: one nullable column, no default, no existing row rewritten.
+-- Rows created before this migration keep NULL, which means "host not recorded".
+ALTER TABLE IF EXISTS "PasskeyCredential" ADD COLUMN IF NOT EXISTS "rpId" TEXT;

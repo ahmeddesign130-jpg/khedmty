@@ -2,15 +2,22 @@ import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 
-import { PRODUCT, productHost } from "@/config/product.mjs";
+import { PRODUCT } from "@/config/product.mjs";
+import { passkeyHost, passkeyOrigin, passkeyRpId, requestHost } from "@/lib/passkey-host.mjs";
 
-// A passkey is bound to the host that created it, so this reads the host the
-// deployment is served from rather than a name written into the code. When a
-// domain is configured in src/config/product.mjs, this follows it.
-const SITE_HOST = productHost();
-export const PASSKEY_RP_ID = SITE_HOST;
+/**
+ * A passkey belongs to the host that created it, and a browser will not use it
+ * anywhere else. So the relying party is read from the request that is asking,
+ * never from a name written into the code or from the deployment's production
+ * URL: when the product moves to another host, the keys made on the old one keep
+ * working there, and the new host starts its own set.
+ */
 export const PASSKEY_RP_NAME = PRODUCT.nameAr;
-export const PASSKEY_ORIGIN = SITE_HOST ? `https://${SITE_HOST}` : "";
+
+// The host-bound helpers live in a plain module so the rules can be tested
+// without a browser or a database. See src/lib/passkey-host.mjs.
+export { passkeyHost, passkeyOrigin, passkeyRpId, requestHost };
+
 const COOKIE_NAME = "khedmty_passkey_flow";
 
 export function passkeyCookieOptions() {

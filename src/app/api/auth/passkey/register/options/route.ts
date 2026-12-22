@@ -1,14 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { generateRegistrationOptions } from "@simplewebauthn/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { PASSKEY_RP_ID, PASSKEY_RP_NAME, savePasskeyChallenge } from "@/lib/passkeys";
+import { passkeyRpId, PASSKEY_RP_NAME, requestHost, savePasskeyChallenge } from "@/lib/passkeys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   try {
+    const rpID = passkeyRpId(requestHost(req.headers));
+    if (!rpID) return NextResponse.json({ error: "تعذر تحديد عنوان الموقع." }, { status: 400 });
     const session = await getCurrentUser();
     if (!session || session.status !== "ACTIVE") return NextResponse.json({ error: "سجّل الدخول أولًا." }, { status: 401 });
     const account = await prisma.user.findUnique({
@@ -18,7 +20,7 @@ export async function POST() {
     if (!account) return NextResponse.json({ error: "الحساب غير موجود." }, { status: 404 });
     const options = await generateRegistrationOptions({
       rpName: PASSKEY_RP_NAME,
-      rpID: PASSKEY_RP_ID,
+      rpID,
       userID: new TextEncoder().encode(account.id),
       userName: account.email,
       userDisplayName: account.displayName || account.email,
