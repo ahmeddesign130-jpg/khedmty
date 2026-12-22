@@ -1,5 +1,16 @@
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/$/, "");
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+/** The shape of the configured URL, as booleans: never the URL itself. */
+export function storageUrlShape() {
+  const raw = process.env.SUPABASE_URL || "";
+  return {
+    configured: raw.length > 0,
+    hasScheme: /^https?:\/\//i.test(raw),
+    hasHost: /^https?:\/\/[^/\s]+/i.test(raw),
+    hasWhitespace: /\s/.test(raw),
+  };
+}
+
 export function storageReady() {
   return Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 }
