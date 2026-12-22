@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { Icon } from "@/components/ui/icon";
+import { Card, CardHead, PageTitle } from "@/components/ui/primitives";
+import ProductManager from "./ProductManager";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "منتجات متجري | تجاري", robots: { index: false, follow: false } };
+
+/**
+ * The merchant's own catalogue.
+ *
+ * Everything here belongs to the store resolved from the signed-in account, so
+ * there is no store to choose and nothing to swap. A product is created
+ * unpublished and the merchant publishes it explicitly; a published product is
+ * what customers see on the store page.
+ */
+export default async function MerchantProducts() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+
+  const store = await prisma.store.findUnique({
+    where: { ownerId: user.id },
+    select: { id: true, name: true, slug: true, status: true },
+  });
+  if (!store) redirect("/open-store");
+
+  const products = await prisma.storefrontProduct.findMany({
+    where: { storeId: store.id },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+    select: { id: true, name: true, description: true, unit: true, price: true, imageUrl: true, isPublished: true },
+  });
+
+  return (
+    <main dir="rtl" className="gx-shell gx-market">
+      <div className="gx-mesh" aria-hidden="true" />
+      <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
+        <div style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
+          <Link href="/" className="gx-brand" aria-label="تجاري">
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
+            <span>تجاري</span>
+          </Link>
+          <Link className="gx-link" href="/open-store/status" style={{ marginInlineStart: "auto" }}>
+            <Icon name="store" size={16} /> حالة المتجر
+          </Link>
+        </div>
+
+        <PageTitle
+          title="منتجات متجري"
+          subtitle={`${store.name} · المنتج لا يظهر للعملاء حتى تنشره.`}
+        />
+
+        <Card>
+          <CardHead title={`المنتجات (${products.length})`} />
+          <ProductManager products={products} storeStatus={store.status} storeSlug={store.slug} />
+        </Card>
+      </div>
+    </main>
+  );
+}
