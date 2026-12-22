@@ -14,10 +14,11 @@ export async function POST(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ message: "يجب تسجيل الدخول أولاً." }, { status: 401 });
-    if (!storageReady()) return NextResponse.json({ message: "التخزين غير مهيأ بعد. أضف إعدادات Supabase في Vercel." }, { status: 503 });
-    // The buckets are created on the first upload rather than by hand in a
-    // dashboard, so a fresh project and this one behave the same.
-    await ensureBucketsOnce();
+    const provider = mediaProvider();
+    if (provider === "none") return NextResponse.json({ message: "التخزين غير مهيأ بعد. أضف إعدادات التخزين في Vercel." }, { status: 503 });
+    // Only the Supabase path needs buckets, and only it should be contacted:
+    // asking a provider that is not in use is how a working upload gets refused.
+    if (provider === "supabase" && storageReady()) await ensureBucketsOnce();
     const body = await request.json();
     const kind = body?.kind;
     const name = typeof body?.name === "string" ? body.name : "";
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
     // Cloudinary first when it is configured: it takes the browser's upload
     // directly, so a phone photo never passes through a serverless function,
     // and private files come back only through a signed link.
-    if (mediaProvider() === "cloudinary") {
+    if (provider === "cloudinary") {
       const folder = (objectFolder || `${user.id}/`).replace(/\/+$/, "");
       const visibility = kind === "store-logo" || kind === "service" || kind === "provider-portfolio" ? "public" : "private";
       const ticket = createUploadTicket({ folder, visibility });
