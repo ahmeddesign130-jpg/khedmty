@@ -96,7 +96,7 @@ export default async function AdminStores({
                   <div>{payment.planName} · {formatMoney(payment.amount)}</div>
                   <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</div>
                   <span style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-                    <a className="gx-link" href={payment.receiptUrl} target="_blank" rel="noreferrer">الإيصال</a>
+                    <a className="gx-link" href={`/api/admin/receipts/store/${payment.id}`} target="_blank" rel="noreferrer">الإيصال</a>
                     {payment.store.idFrontPath ? (
                       <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/front`} target="_blank" rel="noreferrer">البطاقة: الوش</a>
                     ) : null}

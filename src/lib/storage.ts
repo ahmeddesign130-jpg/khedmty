@@ -131,3 +131,45 @@ export async function storageBuckets(): Promise<{ configured: boolean; present: 
     return { configured: true, present: Object.fromEntries(wanted.map((name) => [name, false])) };
   }
 }
+
+/**
+ * The buckets the product uploads into.
+ *
+ * `service-media` is the only one served publicly (service and storefront
+ * images). Receipts, national IDs and delivery files are private: they are read
+ * only through a short-lived signed link the server asks for.
+ */
+const REQUIRED_BUCKETS = [
+  { name: "service-media", public: true },
+  { name: "payment-receipts", public: false },
+  { name: "provider-verification", public: false },
+  { name: "order-deliveries", public: false },
+];
+
+async function createMissingBuckets(): Promise<void> {
+  const { url, key } = config();
+  for (const bucket of REQUIRED_BUCKETS) {
+    const response = await fetch(`${url}/storage/v1/bucket`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: bucket.name, name: bucket.name, public: bucket.public }),
+      cache: "no-store",
+    });
+    // A bucket that already exists is the normal case after the first upload.
+    if (response.ok || response.status === 400 || response.status === 409) continue;
+    console.error("SUPABASE_BUCKET_ENSURE_FAILED", bucket.name, response.status);
+  }
+}
+
+let bucketsPromise: Promise<void> | undefined;
+
+/** Create the buckets once per server instance, before the first upload is signed. */
+export function ensureBucketsOnce(): Promise<void> {
+  if (!bucketsPromise) {
+    bucketsPromise = createMissingBuckets().catch((error) => {
+      bucketsPromise = undefined;
+      throw error;
+    });
+  }
+  return bucketsPromise;
+}

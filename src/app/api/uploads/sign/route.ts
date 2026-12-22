@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { createStorageUpload, serviceMediaPublicUrl, storageReady } from "@/lib/storage";
+import { createStorageUpload, ensureBucketsOnce, serviceMediaPublicUrl, storageReady } from "@/lib/storage";
 export const dynamic = "force-dynamic";
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
@@ -14,6 +14,9 @@ export async function POST(request: Request) {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ message: "يجب تسجيل الدخول أولاً." }, { status: 401 });
     if (!storageReady()) return NextResponse.json({ message: "التخزين غير مهيأ بعد. أضف إعدادات Supabase في Vercel." }, { status: 503 });
+    // The buckets are created on the first upload rather than by hand in a
+    // dashboard, so a fresh project and this one behave the same.
+    await ensureBucketsOnce();
     const body = await request.json();
     const kind = body?.kind;
     const name = typeof body?.name === "string" ? body.name : "";

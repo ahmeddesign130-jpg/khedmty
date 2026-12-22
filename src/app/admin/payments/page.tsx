@@ -143,7 +143,7 @@ export default async function AdminPayments({
                     </span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</span>
                     {payment.receiptUrl ? (
-                      <a className="gx-link" href={payment.receiptUrl} target="_blank" rel="noreferrer">الإيصال</a>
+                      <a className="gx-link" href={`/api/admin/receipts/service/${payment.id}`} target="_blank" rel="noreferrer">الإيصال</a>
                     ) : (
                       <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>لا صورة إيصال</span>
                     )}
