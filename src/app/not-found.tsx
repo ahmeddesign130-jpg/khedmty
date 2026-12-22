@@ -11,9 +11,9 @@ export const metadata = {
  * A wrong address, in the product's own voice.
  *
  * Next's default 404 is English and left-to-right, which reads as a broken site
- * inside an Arabic marketplace. This one stays in the layout, keeps the brand
- * where every other page puts it, and offers the two ways back that actually
- * exist rather than a dead end.
+ * inside an Arabic marketplace. This one stays in the product's own shell, reads
+ * right to left like every other card, and offers the two ways back that
+ * actually exist rather than a dead end.
  */
 export default function NotFound() {
   return (
@@ -22,7 +22,7 @@ export default function NotFound() {
       <div className="gx-public-main">
         <div
           className="gx-card"
-          style={{ padding: "var(--s-6)", maxWidth: 620, margin: "0 auto", textAlign: "center" }}
+          style={{ padding: "var(--s-6)", maxWidth: 620, margin: "0 auto" }}
         >
           <p
             aria-hidden="true"
@@ -46,7 +46,7 @@ export default function NotFound() {
             style={{
               display: "flex",
               gap: "var(--s-2)",
-              justifyContent: "center",
+              justifyContent: "flex-start",
               flexWrap: "wrap",
               marginTop: "var(--s-4)",
             }}
