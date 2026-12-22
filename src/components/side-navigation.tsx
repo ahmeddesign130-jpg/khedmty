@@ -13,6 +13,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
   // renewal) are built on top of these, and are added here as they land.
   MERCHANT: [
     { href: "/open-store/status", label: "متجري", icon: "briefcase" },
+    { href: "/merchant/products", label: "المنتجات", icon: "grid" },
     { href: "/open-store/payment", label: "الاشتراك", icon: "wallet" },
   ],
   PROVIDER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
