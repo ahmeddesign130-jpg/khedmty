@@ -22,6 +22,7 @@ export async function createStorageUpload(bucket: string, objectPath: string) {
   const signedPath = [data.signedURL, data.signedUrl, data.url].find(
     (value): value is string => typeof value === "string" && value.length > 0,
   );
+  storageDiagnostics.sign = { status: response.status, code: String(data.error || data.statusCode || "") || null };
   if (!response.ok || !data.token || !signedPath) {
     // Never log the response body: it can contain a live signed upload token.
     console.error("SUPABASE_SIGN_UPLOAD_ERROR", response.status, {
@@ -146,6 +147,12 @@ const REQUIRED_BUCKETS = [
   { name: "order-deliveries", public: false },
 ];
 
+/** What the last bucket and signing attempts answered. Status codes only. */
+export const storageDiagnostics: {
+  create: { bucket: string; status: number; code: string | null } | null;
+  sign: { status: number; code: string | null } | null;
+} = { create: null, sign: null };
+
 async function createMissingBuckets(): Promise<void> {
   const { url, key } = config();
   for (const bucket of REQUIRED_BUCKETS) {
@@ -155,6 +162,12 @@ async function createMissingBuckets(): Promise<void> {
       body: JSON.stringify({ id: bucket.name, name: bucket.name, public: bucket.public }),
       cache: "no-store",
     });
+    const body = (await response.json().catch(() => ({}))) as { error?: string; statusCode?: string | number; message?: string };
+    storageDiagnostics.create = {
+      bucket: bucket.name,
+      status: response.status,
+      code: String(body.error || body.statusCode || "") || null,
+    };
     // A bucket that already exists is the normal case after the first upload.
     if (response.ok || response.status === 400 || response.status === 409) continue;
     console.error("SUPABASE_BUCKET_ENSURE_FAILED", bucket.name, response.status);

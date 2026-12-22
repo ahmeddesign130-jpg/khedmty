@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { storageBuckets } from "@/lib/storage";
+import { storageBuckets, storageDiagnostics } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -69,7 +69,8 @@ export async function GET() {
         }
       : null;
     const schemaReady = missingTables.length === 0;
-    const storage = await storageBuckets();
+    const buckets = await storageBuckets();
+    const storage = { ...buckets, last: storageDiagnostics };
     const storageReady = storage.configured && Object.values(storage.present).every(Boolean);
     if (!schemaReady) {
       return NextResponse.json(
