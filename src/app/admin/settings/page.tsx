@@ -77,7 +77,7 @@ export default async function AdminSettings() {
             </li>
           </ul>
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-            يبقى: حسابك ({preview.ownerEmail || "المالك"})، إعدادات المنصة، الخطط، أرقام التحويل، كتالوج المتجر وإعداداته، وسجل العمليات.
+            يبقى: حسابك ومفاتيح الدخول الخاصة به، إعدادات المنصة، الخطط، أرقام التحويل، كتالوج نقاط البيع (المنتجات والتصنيفات والموردين وإعداداته)، وسجل العمليات.
           </p>
           <form action={reset} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 420, marginTop: "var(--s-3)" }}>
             <label style={{ fontSize: "var(--text-sm)" }}>

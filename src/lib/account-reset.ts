@@ -10,9 +10,17 @@ import { removeStorageObjects } from "@/lib/storage";
  * respects the foreign keys rather than disabling them. It either removes
  * everything it names or it removes nothing.
  *
- * What it never touches: the owner's account, PlatformSettings, the subscription
- * plans, the payment destinations, the store's catalogue and settings, and the
- * audit log, which is the record of what happened.
+ * What it never touches: the owner's account and his passkeys, PlatformSettings,
+ * the subscription plans, the payment destinations, the point-of-sale catalogue
+ * (products, categories, suppliers, store settings) and the audit log, which is
+ * the record of what happened.
+ *
+ * What it does remove, and what the screen must therefore name: every account
+ * but the owner's, every merchant store with its listings, payment methods,
+ * subscription receipts and complaints, the service marketplace's orders and
+ * services, and the point-of-sale history (sales, purchases, stock movements,
+ * cash sessions, expenses). The files those rows pointed at go with them, so a
+ * private ID document or a receipt does not outlive the account that uploaded it.
  */
 
 export const RESET_PHRASE = "احذف كل الحسابات";
@@ -35,12 +43,15 @@ export async function resetPreview(): Promise<{ counts: ResetCounts; ownerEmail:
     ? await prisma.user.findUnique({ where: { id: keep }, select: { email: true } })
     : null;
 
-  const [users, stores, storePayments, storeOrders, orders, services, sales, purchases, cashSessions, expenses, stockMovements, notifications, profiles] =
+  const [users, stores, storeListings, storePaymentMethods, storePayments, storeOrders, complaints, orders, services, sales, purchases, cashSessions, expenses, stockMovements, notifications, profiles] =
     await Promise.all([
       prisma.user.count({ where: keep ? { id: { not: keep } } : {} }),
       prisma.store.count(),
+      prisma.storefrontProduct.count(),
+      prisma.storePaymentMethod.count(),
       prisma.storePayment.count(),
       prisma.storeOrder.count(),
+      prisma.complaint.count(),
       prisma.order.count(),
       prisma.service.count(),
       prisma.sale.count(),
@@ -52,11 +63,16 @@ export async function resetPreview(): Promise<{ counts: ResetCounts; ownerEmail:
       prisma.profile.count(),
     ]);
 
+  // Every table the reset empties is named here, because this list is the only
+  // thing the owner sees before he confirms.
   const counts: ResetCounts = {
     "حسابات": users,
     "متاجر": stores,
+    "معروضات المتاجر": storeListings,
+    "طرق دفع المتاجر": storePaymentMethods,
     "إيصالات ودفعات اشتراك": storePayments,
     "طلبات المتاجر": storeOrders,
+    "شكاوى": complaints,
     "طلبات الخدمات": orders,
     "خدمات": services,
     "فواتير بيع": sales,
@@ -90,6 +106,13 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
   const storeIds = stores.map((row) => row.id);
   // The identity documents go with the stores that justified keeping them.
   const identityPaths = stores.flatMap((row) => [row.idFrontPath, row.idBackPath]).filter((path): path is string => Boolean(path));
+  // A store's logo and the receipts it uploaded are object paths, not URLs; a
+  // legacy row that holds a full URL is left alone rather than guessed at.
+  const logoPaths = stores.map((row) => row.logoUrl).filter((path): path is string => Boolean(path) && !path.startsWith("http"));
+  const receiptPaths = (await prisma.storePayment.findMany({ select: { receiptUrl: true } }))
+    .map((row) => row.receiptUrl)
+    .filter((path): path is string => Boolean(path) && !path.startsWith("http"));
+  const deliveryPaths = (await prisma.orderDeliveryFile.findMany({ select: { objectPath: true } })).map((row) => row.objectPath);
   const orderIds = (await prisma.storeOrder.findMany({ select: { id: true } })).map((row) => row.id);
   const saleIds = (await prisma.sale.findMany({ select: { id: true } })).map((row) => row.id);
   const purchaseIds = (await prisma.purchase.findMany({ select: { id: true } })).map((row) => row.id);
@@ -119,15 +142,24 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
     await tx.service.deleteMany({});
     await tx.profile.deleteMany({});
     await tx.notification.deleteMany({});
-    await tx.passkeyCredential.deleteMany({});
+    // The owner keeps his own passkeys: deleting them would take away his way
+    // back into the account he is keeping.
+    await tx.passkeyCredential.deleteMany({ where: { userId: { not: keep } } });
     await tx.passkeyChallenge.deleteMany({});
     await tx.emailOtp.deleteMany({});
     await tx.user.deleteMany({ where: userFilter });
   }, { timeout: 60000 });
 
-  const identityRemoval = identityPaths.length
-    ? await removeStorageObjects("provider-verification", identityPaths)
-    : { removed: 0, failed: 0 };
+  const identityRemoval = await removeStorageObjects("provider-verification", identityPaths);
+  const receiptRemoval = await removeStorageObjects("payment-receipts", receiptPaths);
+  const logoRemoval = await removeStorageObjects("service-media", logoPaths);
+  const deliveryRemoval = await removeStorageObjects("order-deliveries", deliveryPaths);
+  const filesRemoved = {
+    identityDocuments: identityRemoval,
+    receipts: receiptRemoval,
+    logos: logoRemoval,
+    deliveryFiles: deliveryRemoval,
+  };
 
   await recordAudit({
     actorId: input.actorId,
@@ -138,7 +170,7 @@ export async function runAccountReset(input: { actorId: string; phrase: string }
       keptOwner: before.ownerEmail,
       removed: before.counts,
       total: before.total,
-      identityDocuments: identityRemoval,
+      files: filesRemoved,
     },
   });
 
