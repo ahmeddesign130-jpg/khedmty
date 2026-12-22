@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -47,7 +47,7 @@ function sign(params: Record<string, string>, secret: string) {
 // A 1x1 transparent PNG, so the test never depends on a file being present.
 const PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   const session = await getCurrentUser();
   if (!session) return NextResponse.json({ message: "يجب تسجيل الدخول." }, { status: 401 });
 
@@ -73,22 +73,6 @@ export async function GET(request: NextRequest) {
     supabaseKey: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),
     supabaseUrlShape: storageUrlShape(),
   };
-
-  // A named asset is read back through the app's own helper and nothing else is
-  // done, so a ticket-uploaded file can be proven readable without the probe
-  // uploading anything of its own.
-  const publicId = request.nextUrl.searchParams.get("publicId");
-  if (publicId) {
-    const signed = await createStorageDownload("payment-receipts", publicId, 120);
-    if (!signed) return NextResponse.json({ env, read: { status: 0, message: "no signed link" } });
-    try {
-      const asset = await fetch(signed, { signal: AbortSignal.timeout(15000) });
-      const bytes = await asset.arrayBuffer();
-      return NextResponse.json({ env, read: { status: asset.status, body: `${bytes.byteLength} bytes` } });
-    } catch (error) {
-      return NextResponse.json({ env, read: { status: 0, message: error instanceof Error ? error.name : "network error" } });
-    }
-  }
 
   const cloudinary = cloudinaryConfig();
   if (!cloudinary) {
