@@ -26,6 +26,12 @@ export async function GET() {
       providerNet: string | null;
       orderCommissionRate: string | null;
       adminPermissions: string | null;
+      stores: string | null;
+      subscriptionPlans: string | null;
+      storePayments: string | null;
+      storeOrders: string | null;
+      merchantRole: string | null;
+      storeThemePalette: string | null;
     }>>`
       SELECT
         to_regclass('public."User"')::text AS users,
@@ -38,20 +44,39 @@ export async function GET() {
         to_regclass('public."EmailOtp"')::text AS "emailOtps",
         (SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Order' AND column_name = 'providerNet') AS "providerNet",
         (SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Order' AND column_name = 'commissionRate') AS "orderCommissionRate",
-        (SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'User' AND column_name = 'adminPermissions') AS "adminPermissions"
+        (SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'User' AND column_name = 'adminPermissions') AS "adminPermissions",
+        to_regclass('public."Store"')::text AS stores,
+        to_regclass('public."SubscriptionPlan"')::text AS "subscriptionPlans",
+        to_regclass('public."StorePayment"')::text AS "storePayments",
+        to_regclass('public."StoreOrder"')::text AS "storeOrders",
+        (SELECT e.enumlabel FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid WHERE t.typname = 'UserRole' AND e.enumlabel = 'MERCHANT') AS "merchantRole",
+        (SELECT column_name FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'Store' AND column_name = 'themePalette') AS "storeThemePalette"
     `;
 
     const missingTables = tables.length === 1 ? Object.entries(tables[0]).filter(([, value]) => !value).map(([name]) => name) : ["User", "Profile", "Service", "Order", "Payment", "PlatformSettings", "AuditLog"];
+    // Which parts of the merchant marketplace the database actually has. Booleans
+    // only: a store that cannot be created is usually a missing table or enum
+    // value, and this says which without opening a dashboard.
+    const merchant = tables.length === 1
+      ? {
+          stores: Boolean(tables[0].stores),
+          subscriptionPlans: Boolean(tables[0].subscriptionPlans),
+          storePayments: Boolean(tables[0].storePayments),
+          storeOrders: Boolean(tables[0].storeOrders),
+          merchantRole: Boolean(tables[0].merchantRole),
+          storeThemePalette: Boolean(tables[0].storeThemePalette),
+        }
+      : null;
     const schemaReady = missingTables.length === 0;
     if (!schemaReady) {
       return NextResponse.json(
-        { status: "degraded", database: "schema_incomplete", missingTables, build: BUILD },
+        { status: "degraded", database: "schema_incomplete", missingTables, merchant, build: BUILD },
         { status: 503 }
       );
     }
 
     return NextResponse.json(
-      { status: "ok", database: "connected", schema: "ready", build: BUILD },
+      { status: "ok", database: "connected", schema: "ready", merchant, build: BUILD },
       { status: 200 }
     );
   } catch (error) {
