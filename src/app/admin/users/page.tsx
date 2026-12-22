@@ -146,7 +146,7 @@ export default async function AdminUsers({
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
       {params.ok ? <Alert tone="ok">تم تسجيل التغيير في سجل التدقيق.</Alert> : null}
 
-      <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "0 0 var(--s-3)" }}>
+      <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "0 0 var(--s-2)" }}>
         {Object.keys(ROLE_LABEL).map((role) => (
           <Chip key={role} tone={role === "SUPER_ADMIN" ? "info" : "neutral"}>
             {ROLE_LABEL[role]} · {countOf(role)}
@@ -154,34 +154,36 @@ export default async function AdminUsers({
         ))}
       </div>
 
+      {/* The filters live in the results card: a separate card above it pushed
+          every row below the fold on a laptop screen. */}
       <Card>
-        <CardHead title="بحث وتصفية" />
-        <form action="/admin/users" method="GET" style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "var(--s-3)" }}>
+        <CardHead title={`النتائج (${users.length})`} />
+        <form
+          action="/admin/users"
+          method="GET"
+          style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "0 var(--s-3) var(--s-2)", alignItems: "center" }}
+        >
           <input
             name="q"
             defaultValue={query}
             placeholder="بريد أو اسم"
             aria-label="بحث بالبريد أو الاسم"
-            style={{ flex: "1 1 220px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
+            style={{ flex: "1 1 220px", padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
           />
-          <select name="role" defaultValue={roleFilter.success ? roleFilter.data : ""} aria-label="الدور" style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}>
+          <select name="role" defaultValue={roleFilter.success ? roleFilter.data : ""} aria-label="الدور" style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}>
             <option value="">كل الأدوار</option>
             {Object.keys(ROLE_LABEL).map((role) => (
               <option key={role} value={role}>{ROLE_LABEL[role]}</option>
             ))}
           </select>
-          <select name="status" defaultValue={statusFilter.success ? statusFilter.data : ""} aria-label="الحالة" style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}>
+          <select name="status" defaultValue={statusFilter.success ? statusFilter.data : ""} aria-label="الحالة" style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}>
             <option value="">كل الحالات</option>
             {Object.keys(STATUS_LABEL).map((status) => (
               <option key={status} value={status}>{STATUS_LABEL[status]}</option>
             ))}
           </select>
-          <Button type="submit">عرض</Button>
+          <Button type="submit" variant="secondary">عرض</Button>
         </form>
-      </Card>
-
-      <Card>
-        <CardHead title={`النتائج (${users.length})`} />
         {users.length === 0 ? (
           <EmptyState icon="users" title="لا حسابات مطابقة" body="جرّب بحثاً أوسع أو أزل التصفية." />
         ) : (

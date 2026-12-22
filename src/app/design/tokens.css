@@ -49,6 +49,14 @@
   --accent-soft: #FFF4E5;
   --accent-ink: #111827;
   --accent-text: #B45309;   /* orange as text: 5.02:1 on white */
+  /* Measured, not chosen by eye. A field boundary has to read as a control on
+     every surface the app puts one on: 3.77:1 on white, 3.65:1 on the raised
+     card, 3.51:1 on the muted surface, 3.41:1 on the auth background. */
+  --field-border: #7B8494;
+  /* The focus ring is the brand's own darker orange: 5.02:1 on white, 4.55:1 on
+     the auth background, 3.52:1 on the navy sidebar, so one ring works
+     everywhere instead of a colour that vanishes on dark. */
+  --focus-ring: #B45309;
   --danger: #9B1C1C;
   --danger-soft: #FBEAEA;
   --warn: #7A4A05;

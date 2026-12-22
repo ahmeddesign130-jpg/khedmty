@@ -2803,3 +2803,43 @@ main[class*="bg-[#f5f7fb]"] a {
 main[class*="text-[#14213d]"],main [class*="text-[#14213d]"],main [class*="text-[#243451]"],main [class*="text-[#243957]"] { color:var(--brand-navy) !important; }
 main[class*="bg-[#14213d]"],main [class*="bg-[#14213d]"],main [class*="bg-[#243957]"] { background-color:var(--brand-navy) !important; }
 main[class*="bg-[#f3f5f9]"],main [class*="bg-[#f3f5f9]"],main [class*="bg-[#f7f8fa]"],main [class*="bg-[#f5f6f8]"],main [class*="bg-[#f7f8fb]"],main [class*="bg-[#f8f9fc]"],main [class*="from-[#eef1f7]"],main [class*="via-[#f8f9fc]"] { background-color:var(--brand-surface-muted) !important; }
+
+/* ---------------------------------------------------------------------------
+   Measured accessibility corrections.
+
+   Every value below was read off the rendered page and checked with the WCAG
+   contrast formula, not picked by eye. This block sits last so it wins over the
+   older focus, border and text rules above it, several of which were left over
+   from the previous green palette and failed on the surfaces they landed on.
+   --------------------------------------------------------------------------- */
+
+/* One focus ring for the whole app. The darker brand orange clears 3:1 against
+   every surface a control sits on, including the navy sidebar, so keyboard focus
+   is visible in one place instead of invisible on dark. */
+html body :is(a, button, input, select, textarea, summary, [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible,
+html body #khedmty-side-menu :is(a, button):focus-visible,
+html body .gx-side :is(a, button, input):focus-visible {
+  outline: 3px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+/* A field's boundary is what says "type here". The old line colour was 1.35:1 on
+   a white card, which is why inputs looked like plain text. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-color: var(--field-border) !important;
+}
+
+/* A control that carries its own text colour keeps it: a broad rule elsewhere
+   was repainting white-on-orange button text to slate (2.02:1). */
+button[class*="text-white"],
+a[class*="text-white"] {
+  color: #fff !important;
+}
+
+/* Stat cards were padded like content cards, which made two lines of text sit in
+   a box built for four. */
+.gx-stat { padding: var(--s-3) var(--s-3); }
+.gx-stat-v { margin-top: 0; }
+.gx-stat-foot { margin-top: var(--s-1); }
