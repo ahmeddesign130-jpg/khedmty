@@ -99,9 +99,17 @@ export async function POST(request: Request) {
       error instanceof Error ? `error ${error.name}` : null,
       `url scheme=${shape.hasScheme} host=${shape.hasHost} space=${shape.hasWhitespace}`,
     ].filter(Boolean).join(", ");
+    // A transport failure means the storage service itself is unreachable, which
+    // is not the merchant's problem to guess at: say so, and say nothing was saved.
+    const unreachable = error instanceof TypeError;
     return NextResponse.json(
-      { message: "تعذر تجهيز رفع الملف. تحقق من إعدادات التخزين.", reason: reason || "unknown" },
-      { status: 500 },
+      {
+        message: unreachable
+          ? "خدمة رفع الملفات غير متاحة الآن، ولم يُحفظ أي ملف. حاول بعد قليل أو أبلغ إدارة المنصة."
+          : "تعذر تجهيز رفع الملف. تحقق من إعدادات التخزين.",
+        reason: reason || "unknown",
+      },
+      { status: unreachable ? 503 : 500 },
     );
   }
 }
