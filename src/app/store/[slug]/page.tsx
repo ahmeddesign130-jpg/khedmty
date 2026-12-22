@@ -56,9 +56,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const store = await storeBySlug(readableSlug(slug));
   if (!store) return { title: "المتجر غير موجود | تجاري" };
 
+  const published = store.status === "ACTIVE";
+  if (!published) {
+    // A store that is not live is a preview for its owner only: the page itself
+    // refuses everyone else, so its title and description must not describe it.
+    const user = await getCurrentUser().catch(() => null);
+    if (!user || user.id !== store.ownerId) return { title: "المتجر غير موجود | تجاري", robots: { index: false, follow: false } };
+  }
+
   const description = store.description || `${store.name} على تجاري${store.city ? ` · ${store.city}` : ""}`;
   const canonical = productUrl(`/store/${store.slug}`);
-  const published = store.status === "ACTIVE";
 
   return {
     title: `${store.name} | تجاري`,
