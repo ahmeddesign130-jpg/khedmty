@@ -23,6 +23,7 @@ const MIGRATIONS = [
   "20261221223000_complaints",
   "20261222120000_storefront_categories",
   "20261223090000_category_color",
+  "20261223120000_cart_checkout",
 ];
 
 /**

@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Card, Chip } from "@/components/ui/primitives";
 import { ProductThumb } from "@/components/product-thumb";
+import { AddToCart } from "@/components/add-to-cart";
 
 export const dynamic = "force-dynamic";
 
@@ -171,7 +172,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               ) : null}
 
               <div style={{ display: "grid", gap: "var(--s-2)", marginTop: "var(--s-2)" }}>
-                <Link className="gx-btn gx-btn-primary" href={storeHref}>
+                <AddToCart productId={product.id} disabled={!live} />
+                <Link className="gx-btn gx-btn-secondary" href={storeHref}>
                   <Icon name="store" size={18} /> اذهب إلى المتجر
                 </Link>
                 {product.store.phone ? (

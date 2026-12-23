@@ -7,6 +7,7 @@ import { productUrl } from "@/config/product.mjs";
 import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
 import { ProductThumb } from "@/components/product-thumb";
+import { AddToCart } from "@/components/add-to-cart";
 
 export const dynamic = "force-dynamic";
 
@@ -233,6 +234,11 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                     <span style={{ fontWeight: 800 }}>{product.price} ج.م</span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{product.unit}</span>
                   </a>
+                  {published ? (
+                    <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
+                      <AddToCart productId={product.id} label="أضف إلى السلة" className="gx-btn gx-btn-secondary" />
+                    </div>
+                  ) : null}
                 </Card>
               ))}
             </div>

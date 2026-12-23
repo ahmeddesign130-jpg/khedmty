@@ -1,9 +1,144 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { formatDateTime } from "@/lib/pos-time.mjs";
+import { PublicFooter, PublicHeader } from "@/components/public-chrome";
+import { Card, Chip, PageTitle } from "@/components/ui/primitives";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "طلبك | تجاري",
+  robots: { index: false, follow: false },
+};
 
 /**
- * A single order's own page is not built yet. Until it is, the order list is
- * where a customer lands, never the till's sales history.
+ * One order, as its customer sees it: the number to quote, what was ordered, what
+ * it cost and where it is going. Nobody else can open it, and an order that is not
+ * yours answers exactly like an order that does not exist.
  */
-export default function LegacyOrderDetailRedirect() {
-  redirect("/orders");
+
+const STATUS_LABEL: Record<string, string> = {
+  PENDING_PAYMENT: "بانتظار التأكيد",
+  PAID: "مدفوع",
+  PREPARING: "قيد التجهيز",
+  SHIPPED: "في الطريق",
+  DELIVERED: "تم التسليم",
+  CANCELLED: "ملغي",
+  REFUNDED: "مرتجع",
+};
+
+export default async function OrderPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ placed?: string }>;
+}) {
+  const user = await getCurrentUser();
+  const { id } = await params;
+  if (!user) redirect(`/login?next=/orders/${id}`);
+
+  const { placed } = await searchParams;
+
+  const order = await prisma.storeOrder.findFirst({
+    where: { id, customerId: user.id },
+    select: {
+      id: true,
+      orderNo: true,
+      status: true,
+      goodsTotal: true,
+      deliveryFee: true,
+      total: true,
+      addressText: true,
+      customerPhone: true,
+      customerNote: true,
+      placedAt: true,
+      store: { select: { name: true, slug: true } },
+      lines: { select: { id: true, nameSnapshot: true, unitSnapshot: true, unitPrice: true, quantity: true, lineTotal: true } },
+    },
+  });
+  if (!order) notFound();
+
+  return (
+    <div className="gx-shell gx-market" dir="rtl">
+      <div className="gx-mesh" aria-hidden="true" />
+      <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
+
+      <main className="gx-public-main">
+        <PageTitle
+          title={placed ? "تم استلام طلبك" : `طلب ${order.orderNo}`}
+          subtitle={placed ? `رقم الطلب ${order.orderNo} · ${order.store.name} سيتواصل معك لتأكيد التوصيل.` : order.store.name}
+          action={
+            <Link className="gx-link" href="/orders">
+              كل طلباتي
+            </Link>
+          }
+        />
+
+        <Card as="section">
+          <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+            <div style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap" }}>
+              <Chip tone={order.status === "CANCELLED" ? "danger" : order.status === "DELIVERED" ? "ok" : "warn"}>
+                {STATUS_LABEL[order.status] ?? order.status}
+              </Chip>
+              <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(order.placedAt)}</span>
+              <span style={{ marginInlineStart: "auto", fontWeight: 800 }}>{order.total} ج.م</span>
+            </div>
+
+            {order.lines.map((line) => (
+              <div key={line.id} style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-2)", fontSize: "var(--text-sm)", borderTop: "1px solid var(--line-soft)", paddingTop: "var(--s-2)" }}>
+                <span>
+                  {line.nameSnapshot} × {line.quantity} <span style={{ color: "var(--ink-muted)" }}>({line.unitSnapshot})</span>
+                </span>
+                <span style={{ fontWeight: 700 }}>{line.lineTotal} ج.م</span>
+              </div>
+            ))}
+
+            <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid var(--line-soft)", paddingTop: "var(--s-2)" }}>
+              <span style={{ color: "var(--ink-muted)" }}>إجمالي المنتجات</span>
+              <span>{order.goodsTotal} ج.م</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ color: "var(--ink-muted)" }}>التوصيل</span>
+              <span>{order.deliveryFee ? `${order.deliveryFee} ج.م` : "مجاناً"}</span>
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
+              <span>الإجمالي</span>
+              <span>{order.total} ج.م</span>
+            </div>
+
+            <div style={{ borderTop: "1px solid var(--line-soft)", paddingTop: "var(--s-2)", display: "grid", gap: 4 }}>
+              <span style={{ fontSize: "var(--text-sm)" }}>
+                <strong>التوصيل إلى:</strong> {order.addressText || "—"}
+              </span>
+              {order.customerPhone ? (
+                <span style={{ fontSize: "var(--text-sm)", direction: "ltr", textAlign: "right" }}>
+                  <strong>الهاتف:</strong> {order.customerPhone}
+                </span>
+              ) : null}
+              {order.customerNote ? (
+                <span style={{ fontSize: "var(--text-sm)" }}>
+                  <strong>ملاحظة:</strong> {order.customerNote}
+                </span>
+              ) : null}
+            </div>
+
+            <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", marginTop: "var(--s-2)" }}>
+              <Link className="gx-btn gx-btn-secondary" href={`/store/${encodeURIComponent(order.store.slug)}`}>
+                زيارة المتجر
+              </Link>
+              <Link className="gx-btn gx-btn-secondary" href="/search">
+                أكمل التسوق
+              </Link>
+            </div>
+          </div>
+        </Card>
+      </main>
+
+      <PublicFooter />
+    </div>
+  );
 }

@@ -34,6 +34,10 @@ export function PublicHeader({
           </button>
         </form>
         <nav className="gx-public-links" aria-label="حسابك">
+          <Link href="/cart" className="gx-public-link">
+            <Icon name="cart" size={18} />
+            <span>السلة</span>
+          </Link>
           <Link href="/account" className="gx-public-link">
             <Icon name="users" size={18} />
             <span>حسابي</span>

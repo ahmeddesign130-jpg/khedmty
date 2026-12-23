@@ -1,0 +1,218 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { readCart } from "@/lib/cart-server";
+import { CART_COOKIE } from "@/lib/cart.mjs";
+import { productUrl } from "@/config/product.mjs";
+import { PublicFooter, PublicHeader } from "@/components/public-chrome";
+import { Alert, Card, EmptyState, PageTitle } from "@/components/ui/primitives";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "إتمام الطلب | تجاري",
+  robots: { index: false, follow: false },
+  alternates: { canonical: productUrl("/checkout") },
+};
+
+/**
+ * Checkout.
+ *
+ * The browser sends an address and a phone number. It sends no prices: the order's
+ * lines, its goods total, its delivery fee and its total are computed here, from
+ * the product rows, in the same transaction that writes the order. A cart cookie
+ * that was edited to a cheaper price changes nothing, because the cookie only ever
+ * held product ids and quantities.
+ */
+
+const phonePattern = /^01[0-9]{9}$/;
+
+async function placeOrder(formData: FormData) {
+  "use server";
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/checkout");
+
+  const address = String(formData.get("address") || "").trim();
+  const phone = String(formData.get("phone") || "").replace(/[\s-]/g, "");
+  const note = String(formData.get("note") || "").trim().slice(0, 400);
+
+  if (address.length < 10) {
+    redirect(`/checkout?error=${encodeURIComponent("اكتب عنوان التوصيل بالتفصيل: الشارع والمنطقة ورقم المبنى.")}`);
+  }
+  if (!phonePattern.test(phone)) {
+    redirect(`/checkout?error=${encodeURIComponent("اكتب رقم موبايل مصري صحيح مثل 01012345678.")}`);
+  }
+
+  const cart = await readCart();
+  if (cart.lines.length === 0) redirect("/cart");
+
+  // One order per store: a merchant only ever sees his own.
+  const byStore = new Map<string, typeof cart.lines>();
+  for (const line of cart.lines) {
+    const bucket = byStore.get(line.storeId) || [];
+    bucket.push(line);
+    byStore.set(line.storeId, bucket);
+  }
+
+  const createdIds: string[] = [];
+
+  for (const [storeId, lines] of byStore) {
+    const goodsTotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
+    const deliveryFee = Math.max(0, cart.deliveryFee);
+
+    const order = await prisma.$transaction(async (tx) => {
+      const sequence = await tx.numberSequence.upsert({
+        where: { scope: "store-order" },
+        create: { scope: "store-order", next: 1 },
+        update: { next: { increment: 1 } },
+      });
+      const orderNo = `TG-${String(sequence.next).padStart(6, "0")}`;
+
+      return tx.storeOrder.create({
+        data: {
+          orderNo,
+          storeId,
+          customerId: user.id,
+          goodsTotal,
+          deliveryFee,
+          total: goodsTotal + deliveryFee,
+          addressText: address,
+          customerPhone: phone,
+          customerNote: note || null,
+          lines: {
+            create: lines.map((line) => ({
+              storefrontProductId: line.productId,
+              nameSnapshot: line.name,
+              unitSnapshot: line.unit,
+              unitPrice: line.unitPrice,
+              quantity: line.quantity,
+              lineTotal: line.lineTotal,
+            })),
+          },
+        },
+        select: { id: true },
+      });
+    });
+
+    createdIds.push(order.id);
+  }
+
+  // The cart is spent. Emptying it after the orders exist means a failure above
+  // leaves the customer with their cart rather than with nothing.
+  const cookieStore = await cookies();
+  cookieStore.set(CART_COOKIE, "", { path: "/", maxAge: 0 });
+
+  redirect(`/orders/${createdIds[0]}?placed=1`);
+}
+
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/checkout");
+
+  const { error } = await searchParams;
+  const cart = await readCart();
+
+  return (
+    <div className="gx-shell gx-market" dir="rtl">
+      <div className="gx-mesh" aria-hidden="true" />
+      <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
+
+      <main className="gx-public-main">
+        <PageTitle title="إتمام الطلب" subtitle="اكتب عنوان التوصيل ورقم الموبايل، وصاحب المتجر يجهّز طلبك." />
+
+        {error ? <Alert tone="error">{error}</Alert> : null}
+
+        {cart.lines.length === 0 ? (
+          <Card>
+            <EmptyState
+              icon="cart"
+              title="سلتك فارغة"
+              body="أضف منتجاً أولاً ثم أكمل الطلب."
+              action={
+                <Link className="gx-btn gx-btn-primary" href="/search">
+                  تصفح المتاجر
+                </Link>
+              }
+            />
+          </Card>
+        ) : (
+          <div style={{ display: "grid", gap: "var(--s-3)", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", alignItems: "start" }}>
+            <Card as="section">
+              <form action={placeOrder} style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+                <label style={{ display: "grid", gap: 4 }}>
+                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>عنوان التوصيل</span>
+                  <textarea
+                    name="address"
+                    required
+                    minLength={10}
+                    rows={3}
+                    placeholder="الشارع، المنطقة، رقم المبنى، الدور"
+                    style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
+                  />
+                </label>
+                <label style={{ display: "grid", gap: 4 }}>
+                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>رقم الموبايل</span>
+                  <input
+                    name="phone"
+                    required
+                    inputMode="tel"
+                    pattern="01[0-9]{9}"
+                    placeholder="01012345678"
+                    dir="ltr"
+                    style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
+                  />
+                </label>
+                <label style={{ display: "grid", gap: 4 }}>
+                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>ملاحظة للمتجر (اختياري)</span>
+                  <input
+                    name="note"
+                    placeholder="مثلاً: اتصل قبل الوصول"
+                    style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
+                  />
+                </label>
+                <button type="submit" className="gx-btn gx-btn-primary" style={{ marginTop: "var(--s-2)" }}>
+                  تأكيد الطلب
+                </button>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                  الدفع عند الاستلام. سيتواصل معك صاحب المتجر لتأكيد التوصيل.
+                </span>
+              </form>
+            </Card>
+
+            <Card as="aside">
+              <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+                <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>ملخص الطلب</h2>
+                {cart.lines.map((line) => (
+                  <div key={line.productId} style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-2)", fontSize: "var(--text-sm)" }}>
+                    <span>
+                      {line.name} × {line.quantity}
+                    </span>
+                    <span style={{ fontWeight: 700 }}>{line.lineTotal} ج.م</span>
+                  </div>
+                ))}
+                <div style={{ height: 1, background: "var(--line-soft)" }} />
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--ink-muted)" }}>إجمالي المنتجات</span>
+                  <span style={{ fontWeight: 800 }}>{cart.goodsTotal} ج.م</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ color: "var(--ink-muted)" }}>التوصيل</span>
+                  <span style={{ fontWeight: 800 }}>{cart.deliveryFee ? `${cart.deliveryFee} ج.م` : "مجاناً"}</span>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span style={{ fontWeight: 800 }}>الإجمالي</span>
+                  <span style={{ fontWeight: 800 }}>{cart.total} ج.م</span>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+      </main>
+
+      <PublicFooter />
+    </div>
+  );
+}

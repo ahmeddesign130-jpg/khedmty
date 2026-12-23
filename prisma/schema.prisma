@@ -214,6 +214,10 @@ model PlatformSettings {
   commissionRate Int      @default(20)
   paymentInstructions String? @db.Text
   updatedAt      DateTime @updatedAt
+  /// The flat delivery fee, in piastres-free whole pounds, added by the server at
+  /// checkout. Zero until the owner sets a real number: the platform does not
+  /// invent a price.
+  deliveryFeeFlat Int @default(0)
 }
 
 /// What a merchant can subscribe to. A row, not a constant, so a third plan is
@@ -747,6 +751,9 @@ model StoreOrder {
   deliveryFee  Int              @default(0)
   total        Int
   addressText  String?          @db.Text
+  /// The phone the customer gave for this delivery. Kept on the order rather than
+  /// read from the account later, so the merchant always sees what was agreed.
+  customerPhone String?
   customerNote String?          @db.Text
   placedAt     DateTime         @default(now())
   updatedAt    DateTime         @updatedAt

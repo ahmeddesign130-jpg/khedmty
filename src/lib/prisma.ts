@@ -230,6 +230,13 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."Category" ALTER COLUMN "updatedAt" DROP DEFAULT`
       );
+      // Checkout: the phone agreed for a delivery, and a flat fee the owner sets.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."StoreOrder" ADD COLUMN IF NOT EXISTS "customerPhone" TEXT`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."PlatformSettings" ADD COLUMN IF NOT EXISTS "deliveryFeeFlat" INTEGER NOT NULL DEFAULT 0`
+      );
       // A leftover slug column in the category table is NOT NULL with no default,
       // which refused every insert. The platform addresses a category by name, so
       // the column is relaxed until a real slug field exists.
