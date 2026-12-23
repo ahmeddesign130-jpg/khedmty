@@ -50,6 +50,14 @@ img.gx-brand-mark { background: transparent; object-fit: contain; }
    native search input must not draw a second one inside it. */
 .gx-search input { flex: 1; border: 0; outline: 0; background: transparent; font: inherit; color: var(--ink); min-width: 0;
   appearance: none; -webkit-appearance: none; border-radius: 0; box-shadow: none; }
+/* globals.css paints every input inside <main> as its own framed field, which
+   drew a second box inside the search container. The container is the frame
+   here, so the field inside it is stripped back. */
+main .gx-search input:not([type="checkbox"]):not([type="radio"]),
+.gx-search input:not([type="checkbox"]):not([type="radio"]) {
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  border-radius: 0 !important; padding: 0 !important;
+}
 .gx-search input::-webkit-search-decoration,
 .gx-search input::-webkit-search-cancel-button,
 .gx-search input::-webkit-search-results-button { -webkit-appearance: none; appearance: none; }
