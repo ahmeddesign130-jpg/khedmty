@@ -392,3 +392,12 @@ body:has(.gx-side) { padding-top: 0 !important; }
   .gx-public-main { gap: var(--s-1); }
   .gx-row-head { margin-bottom: var(--s-2); }
 }
+
+/* The account page is short enough that the sign-out card arrived under the
+   phone dock. These rules lift it clear; the container carries its own inline
+   padding, hence the important. */
+@media (max-width: 768px) {
+  .gx-account { padding-top: var(--s-2) !important; }
+  .gx-account-brand { margin-bottom: var(--s-1) !important; }
+  .gx-account .gx-card { padding: var(--s-2) var(--s-3); }
+}

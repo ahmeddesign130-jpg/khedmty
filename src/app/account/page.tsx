@@ -36,8 +36,8 @@ export default async function AccountPage() {
   return (
     <main dir="rtl" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
-      <div className="gx-public-main" style={{ maxWidth: 720, margin: "0 auto", padding: "var(--s-4) var(--s-4) 96px" }}>
-        <div style={{ display: "flex", alignItems: "center", marginBottom: "var(--s-3)" }}>
+      <div className="gx-public-main gx-account" style={{ maxWidth: 720, margin: "0 auto", padding: "var(--s-4) var(--s-4) 96px" }}>
+        <div className="gx-account-brand" style={{ display: "flex", alignItems: "center", marginBottom: "var(--s-3)" }}>
           <Link href="/" className="gx-brand" aria-label="تجاري">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
             <span>تجاري</span>
