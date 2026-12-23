@@ -14,6 +14,8 @@ export const DEFAULT_PLANS = [
 ] as const;
 
 export const DEFAULT_TRANSFER_NUMBER = "01144091951";
+/** The owner's own words: any transfer method, not one wallet brand. */
+export const DEFAULT_TRANSFER_LABEL = "اتصالات كاش أو أي طريقة تحويل";
 
 /** The plans the payment screen offers. Seeded once, then editable as data. */
 export async function ensurePlans() {
@@ -43,7 +45,7 @@ export async function transferDestination() {
   });
   if (destination) return destination;
   const created = await prisma.paymentDestination.create({
-    data: { label: "فودافون كاش / إنستاباي", number: DEFAULT_TRANSFER_NUMBER, isActive: true, sortOrder: 1 },
+    data: { label: DEFAULT_TRANSFER_LABEL, number: DEFAULT_TRANSFER_NUMBER, isActive: true, sortOrder: 1 },
     select: { id: true, label: true, number: true },
   });
   return created;

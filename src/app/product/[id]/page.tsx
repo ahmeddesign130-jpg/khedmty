@@ -47,6 +47,7 @@ const productById = async (id: string) =>
             city: true,
             address: true,
             phone: true,
+            whatsapp: true,
             logoUrl: true,
             themePrimary: true,
           },
@@ -176,6 +177,16 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 <Link className="gx-btn gx-btn-secondary" href={storeHref}>
                   <Icon name="store" size={18} /> اذهب إلى المتجر
                 </Link>
+                {product.store.whatsapp ? (
+                  <a
+                    className="gx-btn gx-btn-secondary"
+                    href={`https://wa.me/2${product.store.whatsapp.replace(/^0/, "")}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Icon name="phone" size={18} /> واتساب المتجر
+                  </a>
+                ) : null}
                 {product.store.phone ? (
                   <a className="gx-btn gx-btn-secondary" href={`tel:${product.store.phone}`}>
                     <Icon name="phone" size={18} /> اتصل بالمتجر

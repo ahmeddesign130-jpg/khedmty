@@ -74,6 +74,48 @@ async function saveDeliveryFee(formData: FormData) {
   redirect(`/admin/settings?fee=${encodeURIComponent(value === null ? "التوصيل الآن غير محدد، ولن يكتمل أي طلب حتى تحدده." : `تم ضبط التوصيل على ${value} ج.م.`)}`);
 }
 
+/**
+ * Where merchants send the money. The label is the owner's words, not ours: it
+ * names the methods he accepts, so it is data he edits rather than copy in code.
+ */
+async function saveTransferDestination(formData: FormData) {
+  "use server";
+  const owner = await requireOwner();
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "TRANSFER_DESTINATION"), { limit: 10, windowMs: 10 * 60 * 1000 }).allowed) {
+    redirect(`/admin/settings?transfer=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+  }
+
+  const label = String(formData.get("label") || "").trim();
+  const number = String(formData.get("number") || "").replace(/[\s-]/g, "").trim();
+  if (label.length < 3 || label.length > 60) {
+    redirect(`/admin/settings?transfer=${encodeURIComponent("اكتب اسم الطريقة اللي بتقبلها، بين ٣ و٦٠ حرفاً.")}`);
+  }
+  if (!/^01[0-9]{9}$/.test(number)) {
+    redirect(`/admin/settings?transfer=${encodeURIComponent("رقم التحويل لازم يكون ١١ رقماً يبدأ بـ 01.")}`);
+  }
+
+  const current = await prisma.paymentDestination.findFirst({ where: { isActive: true }, orderBy: { sortOrder: "asc" } });
+  if (current) {
+    await prisma.paymentDestination.update({ where: { id: current.id }, data: { label, number } });
+  } else {
+    await prisma.paymentDestination.create({ data: { label, number, isActive: true, sortOrder: 1 } });
+  }
+  await recordAudit({
+    actorId: owner.id,
+    action: "TRANSFER_DESTINATION_UPDATED",
+    targetType: "PLATFORM",
+    targetId: "payment-destination",
+    details: { label, number },
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/open-store/payment");
+  redirect(`/admin/settings?transfer=${encodeURIComponent("تم تحديث بيانات التحويل.")}`);
+}
+
 async function createExport() {
   "use server";
   const owner = await requireOwner();
@@ -94,15 +136,16 @@ async function createExport() {
 export default async function AdminSettings({
   searchParams,
 }: {
-  searchParams: Promise<{ reset?: string; exported?: string; fee?: string }>;
+  searchParams: Promise<{ reset?: string; exported?: string; fee?: string; transfer?: string }>;
 }) {
   const owner = await requireOwner();
   const params = await searchParams;
-  const [preview, plans, destination, settings, latestExport] = await Promise.all([
+  const [preview, plans, destination, settings, transfer, latestExport] = await Promise.all([
     resetPreview(),
     ensurePlans(),
     transferDestination(),
     prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true, paymentInstructions: true, deliveryFeeFlat: true } }),
+    prisma.paymentDestination.findFirst({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { label: true, number: true } }),
     prisma.dataExport.findFirst({ orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, totalRows: true, sizeBytes: true } }),
   ]);
 
@@ -142,6 +185,35 @@ export default async function AdminSettings({
             <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
               اتركه فارغاً لإلغاء التحديد ووقف إتمام الطلبات.
             </span>
+          </form>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHead title="بيانات التحويل" />
+        <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
+          <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+            دي اللي بتظهر للتاجر في صفحة دفع الاشتراك: اسم الطريقة اللي بتقبلها، والرقم اللي بيحوّل عليه.
+          </p>
+          {params.transfer ? <Alert tone={params.transfer.startsWith("تم") ? "ok" : "warn"}>{params.transfer}</Alert> : null}
+          <form action={saveTransferDestination} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
+            <input
+              name="label"
+              defaultValue={transfer?.label ?? "اتصالات كاش أو أي طريقة تحويل"}
+              aria-label="اسم طريقة التحويل"
+              maxLength={60}
+              style={{ flex: "1 1 240px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
+            />
+            <input
+              name="number"
+              defaultValue={transfer?.number ?? "01144091951"}
+              aria-label="رقم التحويل"
+              dir="ltr"
+              inputMode="numeric"
+              maxLength={11}
+              style={{ flex: "0 1 170px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
+            />
+            <Button type="submit">حفظ بيانات التحويل</Button>
           </form>
         </div>
       </Card>

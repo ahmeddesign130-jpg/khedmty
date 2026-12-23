@@ -248,6 +248,17 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."PlatformSettings" ALTER COLUMN "deliveryFeeFlat" DROP NOT NULL`
       );
+      // What the merchant tells us at payment, and the number customers reach the
+      // store on. Additive and nullable, so an older row stays valid.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Store" ADD COLUMN IF NOT EXISTS "whatsapp" TEXT`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."StorePayment" ADD COLUMN IF NOT EXISTS "transferFrom" TEXT`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."StorePayment" ADD COLUMN IF NOT EXISTS "transferDate" TIMESTAMP(3)`
+      );
       // A leftover slug column in the category table is NOT NULL with no default,
       // which refused every insert. The platform addresses a category by name, so
       // the column is relaxed until a real slug field exists.

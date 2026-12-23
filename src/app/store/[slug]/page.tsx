@@ -44,6 +44,7 @@ const storeBySlug = async (slug: string) =>
         city: true,
         address: true,
         phone: true,
+        whatsapp: true,
         logoUrl: true,
         themePrimary: true,
         status: true,
@@ -197,6 +198,18 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
               </span>
               <Chip tone={published ? "ok" : "warn"}>{published ? "مفتوح" : "غير منشور"}</Chip>
             </div>
+            {store.whatsapp ? (
+              <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
+                <a
+                  className="gx-btn gx-btn-secondary"
+                  href={`https://wa.me/2${store.whatsapp.replace(/^0/, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon name="phone" size={18} /> واتساب المتجر
+                </a>
+              </div>
+            ) : null}
           </Card>
         </section>
 

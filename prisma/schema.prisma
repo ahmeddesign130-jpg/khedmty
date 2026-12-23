@@ -272,6 +272,10 @@ model Store {
   description           String?             @db.Text
   logoUrl               String?
   phone                 String?
+  /// The number customers should reach the store on WhatsApp. Separate from the
+  /// phone because a shop often answers one and not the other; shown on the store
+  /// and product pages as a wa.me link.
+  whatsapp              String?
   contactEmail          String?
   address               String?             @db.Text
   city                  String?
@@ -320,6 +324,10 @@ model StorePayment {
   amount        Int
   receiptUrl    String
   reference     String?
+  /// The wallet number the transfer came from and the day it was sent, as the
+  /// merchant typed them. They are what the owner matches the receipt against.
+  transferFrom  String?
+  transferDate  DateTime?
   status        StorePaymentStatus @default(PENDING)
   monthsGranted Int                @default(1)
   reviewedById  String?

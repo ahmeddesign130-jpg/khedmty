@@ -25,6 +25,24 @@ export async function POST(request: Request) {
   const planId = typeof body?.planId === "string" ? body.planId : "";
   const receiptUrl = typeof body?.receiptUrl === "string" ? body.receiptUrl : "";
   const reference = typeof body?.reference === "string" ? body.reference.trim() : "";
+  const transferFrom = typeof body?.transferFrom === "string" ? body.transferFrom.replace(/[\s-]/g, "").trim() : "";
+  const transferDateRaw = typeof body?.transferDate === "string" ? body.transferDate.trim() : "";
+  // The day the money left, as the merchant saw it. A future date or an
+  // unreadable one is refused rather than stored as a guess.
+  let transferDate: Date | null = null;
+  if (transferDateRaw) {
+    const parsed = new Date(`${transferDateRaw}T00:00:00`);
+    if (Number.isNaN(parsed.getTime())) {
+      return NextResponse.json({ message: "تاريخ التحويل غير مفهوم." }, { status: 400 });
+    }
+    if (parsed.getTime() > Date.now() + 24 * 60 * 60 * 1000) {
+      return NextResponse.json({ message: "تاريخ التحويل في المستقبل. اكتب يوم ما حوّلت." }, { status: 400 });
+    }
+    transferDate = parsed;
+  }
+  if (transferFrom && !/^01[0-9]{9}$/.test(transferFrom)) {
+    return NextResponse.json({ message: "رقم المحفظة اللي حوّلت منه لازم يكون ١١ رقماً يبدأ بـ 01." }, { status: 400 });
+  }
   if (!planId) return NextResponse.json({ message: "اختر الخطة." }, { status: 400 });
   if (!receiptUrl) return NextResponse.json({ message: "ارفع صورة إيصال التحويل." }, { status: 400 });
 
@@ -50,6 +68,8 @@ export async function POST(request: Request) {
         monthsGranted: plan.months,
         receiptUrl,
         reference: reference || null,
+        transferFrom: transferFrom || null,
+        transferDate,
         status: "PENDING",
       },
     }),
