@@ -3,15 +3,25 @@ import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
 import { PUBLIC_STORE } from "@/lib/public-store";
+import { ProductThumb } from "@/components/product-thumb";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "المتاجر | تجاري",
-  description: "ابحث في متاجر تجاري المنشورة بالاسم أو المدينة، وتصفح كل المتاجر المتاحة للطلب.",
+  title: "البحث | تجاري",
+  description: "ابحث عن منتج أو متجر في تجاري: أسعار المنتجات المنشورة ومتاجرها المتاحة للطلب.",
 };
 
 type SearchParams = { q?: string; sort?: string };
+
+type ProductRow = {
+  id: string;
+  name: string;
+  price: number;
+  unit: string;
+  imageUrl: string | null;
+  store: { name: string; slug: string };
+};
 
 type StoreRow = {
   id: string;
@@ -56,6 +66,30 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
     stores = [];
   }
 
+  // A shopper types what they want to buy, not the name of a shop. Products are
+  // matched by their own name and description, and only from a store the public
+  // may see, so a test or unpublished shop cannot surface here.
+  let products: ProductRow[] = [];
+  if (q) {
+    try {
+      products = await prisma.storefrontProduct.findMany({
+        where: {
+          isPublished: true,
+          store: PUBLIC_STORE,
+          OR: [
+            { name: { contains: q, mode: "insensitive" } },
+            { description: { contains: q, mode: "insensitive" } },
+          ],
+        },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+        select: { id: true, name: true, price: true, unit: true, imageUrl: true, store: { select: { name: true, slug: true } } },
+      });
+    } catch {
+      products = [];
+    }
+  }
+
   return (
     <div className="gx-shell gx-market" dir="rtl">
       <div className="gx-mesh" aria-hidden="true" />
@@ -72,7 +106,7 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                 type="search"
                 name="q"
                 defaultValue={q}
-                placeholder="ابحث عن متجر"
+                placeholder="ابحث عن منتج أو متجر"
                 aria-label="ابحث عن متجر"
               />
             </label>
@@ -98,6 +132,36 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
       </header>
 
       <main className="gx-public-main">
+        {q ? (
+          <section>
+            <div className="gx-row-head">
+              <h1>منتجات تطابق «{q}»</h1>
+              <span className="gx-link">{products.length ? `${products.length} منتج` : ""}</span>
+            </div>
+            {products.length ? (
+              <div className="gx-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "var(--s-3)" }}>
+                {products.map((product) => (
+                  <Card key={product.id} as="article">
+                    <a
+                      href={`/product/${product.id}`}
+                      style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)", textDecoration: "none" }}
+                    >
+                      <ProductThumb src={product.imageUrl} name={product.name} store={product.store.name} />
+                      <strong style={{ fontSize: "var(--text-sm)" }}>{product.name}</strong>
+                      <span style={{ fontWeight: 800 }}>{product.price} ج.م</span>
+                      <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                        {product.unit} · {product.store.name}
+                      </span>
+                    </a>
+                  </Card>
+                ))}
+              </div>
+            ) : (
+              <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>لا منتج بهذا الاسم. جرّب كلمة أخرى، أو ابحث في المتاجر تحت.</p>
+            )}
+          </section>
+        ) : null}
+
         <section>
           <div className="gx-row-head">
             <h1>{q ? `متاجر تطابق «${q}»` : "كل المتاجر"}</h1>

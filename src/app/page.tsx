@@ -48,7 +48,7 @@ export default async function MarketplaceHome() {
           <form className="gx-public-search" action="/search" method="GET">
             <label className="gx-search">
               <Icon name="search" size={18} />
-              <input type="search" name="q" placeholder="ابحث عن متجر" aria-label="ابحث عن متجر" />
+              <input type="search" name="q" placeholder="ابحث عن منتج أو متجر" aria-label="ابحث عن متجر" />
             </label>
             <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
               <Icon name="search" size={18} />

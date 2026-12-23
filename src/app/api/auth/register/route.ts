@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
     });
 
     await createSession({ id: user.id, role: user.role, status: user.status });
-    return redirect303(req, "/?welcome=1");
+    return redirect303(req, "/");
   } catch (error) {
     console.error("REGISTER_ERROR", error);
     return redirect303(req, "/register?error=server");
