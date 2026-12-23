@@ -2878,6 +2878,7 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     pointer-events: none;
   }
   .tg-tabbar-inner {
+    position: relative;
     pointer-events: auto;
     display: flex;
     align-items: center;
@@ -2897,9 +2898,9 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     content: "";
     position: absolute;
     inset-inline: 0;
-    bottom: -46px;
-    height: 96px;
-    background: radial-gradient(60% 100% at 50% 100%, rgb(245 158 11 / 38%), rgb(245 158 11 / 0%) 70%);
+    bottom: 0;
+    height: 44px;
+    background: radial-gradient(70% 130% at 50% 130%, rgb(245 158 11 / 42%), rgb(245 158 11 / 0%) 72%);
     pointer-events: none;
   }
   .tg-tab {
