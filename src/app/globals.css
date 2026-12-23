@@ -2888,7 +2888,10 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     padding: 6px;
     overflow: hidden;
     border-radius: 22px;
-    background: linear-gradient(180deg, rgb(255 255 255 / 84%), rgb(255 255 255 / 62%));
+    /* Glass, but closed: the tint is high enough that no text, image or page
+       colour is recognisable behind the bar, while the blur, the light border and
+       the inner highlight keep it reading as a material rather than a flat strip. */
+    background: linear-gradient(180deg, rgb(255 255 255 / 97%), rgb(255 255 255 / 93%));
     border: 1px solid rgb(255 255 255 / 88%);
     box-shadow: 0 10px 30px rgb(15 23 42 / 16%), inset 0 1px 0 rgb(255 255 255 / 92%);
     -webkit-backdrop-filter: blur(22px) saturate(180%);

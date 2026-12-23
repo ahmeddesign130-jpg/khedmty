@@ -39,8 +39,12 @@ export function Shell({
     else groups.push({ name: item.group ?? null, items: [item] });
   }
 
+  // The admin console is its own place: it is recognised by its own navigation,
+  // and it takes its own skin so nobody mistakes it for the shop.
+  const isAdminConsole = nav.some((item) => item.href === "/admin" || item.href.startsWith("/admin/"));
+
   return (
-    <div className="gx-shell">
+    <div className={isAdminConsole ? "gx-shell gx-admin-console" : "gx-shell"}>
       <div className="gx-mesh" aria-hidden="true" />
       {open ? <div className="gx-scrim" onClick={() => setOpen(false)} aria-hidden="true" /> : null}
       <div className="gx-body">
@@ -48,7 +52,7 @@ export function Shell({
           <div className="gx-side-inner">
             <div className="gx-brand">
               <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-              <span>تجاري</span>
+              <span>{isAdminConsole ? "تجاري · الإدارة" : "تجاري"}</span>
             </div>
             <nav className="gx-nav" aria-label="التنقل الرئيسي">
               {groups.map((group, index) => (

@@ -423,3 +423,24 @@ body:has(.gx-auth) .khedmty-menu-trigger { display: none !important; }
 .merchant-back { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 var(--s-3); border-radius: var(--r-full);
   background: var(--surface-raised); border: 1px solid var(--line); color: var(--accent-text); font-size: var(--text-sm); font-weight: 700; text-decoration: none; }
 .merchant-bar .gx-link { margin-inline-start: 0; }
+
+/* ---- The admin console --------------------------------------------------- */
+/* Ahmed's instruction: the admin area is not the site. It keeps the same
+   components, but it wears a console skin: a dark rail, a dark bar, amber as the
+   working accent, and its own label at the top, so the moment it opens it is
+   obvious you have left the shop. */
+.gx-admin-console { background: #0b1220; }
+.gx-admin-console .gx-mesh { display: none; }
+.gx-admin-console .gx-side { background: #0b1220; border-inline-end: 1px solid rgba(255, 255, 255, 0.08); }
+.gx-admin-console .gx-side-inner { background: transparent; }
+.gx-admin-console .gx-brand { color: #f8fafc; }
+.gx-admin-console .gx-brand span { color: #f8fafc; letter-spacing: 0.2px; }
+.gx-admin-console .gx-nav-group { color: #94a3b8; }
+.gx-admin-console .gx-nav-item { color: #cbd5e1; border-radius: 10px; }
+.gx-admin-console .gx-nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.gx-admin-console .gx-nav-item[aria-current="page"] { background: #f59e0b; color: #131921; font-weight: 800; }
+.gx-admin-console .gx-content { background: #f6f7f9; }
+.gx-admin-console .gx-header-inner { background: #0b1220; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.gx-admin-console .gx-header-inner, .gx-admin-console .gx-header-inner * { color: #e2e8f0; }
+.gx-admin-console .gx-header-inner .gx-btn { color: #131921; }
+.gx-admin-console .gx-card { border-radius: 14px; }
