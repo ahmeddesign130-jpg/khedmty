@@ -23,12 +23,14 @@ export async function POST(request: NextRequest) {
   const action = String(body?.action || "add");
   const productId = String(body?.productId || "");
   const quantity = Number(body?.quantity ?? 1);
+  const seenPrice = body?.seenPrice;
+  const seenName = body?.seenName;
 
   const cookieStore = await cookies();
   const current = parseCart(cookieStore.get(CART_COOKIE)?.value);
 
   let next = current;
-  if (action === "add") next = addLine(current, productId, quantity);
+  if (action === "add") next = addLine(current, productId, quantity, seenPrice, seenName);
   else if (action === "set") next = setQuantity(current, productId, quantity);
   else if (action === "remove") next = removeLine(current, productId);
   else if (action === "clear") next = [];

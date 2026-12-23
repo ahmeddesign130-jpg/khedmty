@@ -12,11 +12,15 @@ import { useRouter } from "next/navigation";
  */
 export function AddToCart({
   productId,
+  price,
+  name,
   label = "أضف إلى السلة",
   className = "gx-btn gx-btn-primary",
   disabled = false,
 }: {
   productId: string;
+  price?: number;
+  name?: string;
   label?: string;
   className?: string;
   disabled?: boolean;
@@ -33,7 +37,7 @@ export function AddToCart({
       const response = await fetch("/api/cart", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "add", productId, quantity: 1 }),
+        body: JSON.stringify({ action: "add", productId, quantity: 1, seenPrice: price, seenName: name }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "تعذر الإضافة إلى السلة.");

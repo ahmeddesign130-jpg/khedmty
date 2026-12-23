@@ -47,7 +47,21 @@ async function placeOrder(formData: FormData) {
   }
 
   const cart = await readCart();
-  if (cart.lines.length === 0) redirect("/cart");
+  if (cart.lines.length === 0 && cart.dropped.length === 0) redirect("/cart");
+
+  // Nothing is silently removed or re-priced. If an item stopped being buyable, or
+  // its price moved since it was added, the order is refused and the customer is
+  // told exactly what changed, so the order they confirm is the order they saw.
+  if (cart.dropped.length || cart.changed.length) {
+    const parts: string[] = [];
+    if (cart.dropped.length) parts.push(`لم يعد متاحاً: ${cart.dropped.map((item) => item.name).join("، ")}`);
+    if (cart.changed.length) {
+      parts.push(
+        `تغيّر السعر: ${cart.changed.map((item) => `${item.name} من ${item.was} إلى ${item.now} ج.م`).join("، ")}`,
+      );
+    }
+    redirect(`/cart?notice=${encodeURIComponent(parts.join(" · "))}`);
+  }
 
   // One order per store: a merchant only ever sees his own.
   const byStore = new Map<string, typeof cart.lines>();

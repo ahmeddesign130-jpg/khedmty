@@ -172,7 +172,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               ) : null}
 
               <div style={{ display: "grid", gap: "var(--s-2)", marginTop: "var(--s-2)" }}>
-                <AddToCart productId={product.id} disabled={!live} />
+                <AddToCart productId={product.id} price={product.price} name={product.name} disabled={!live} />
                 <Link className="gx-btn gx-btn-secondary" href={storeHref}>
                   <Icon name="store" size={18} /> اذهب إلى المتجر
                 </Link>

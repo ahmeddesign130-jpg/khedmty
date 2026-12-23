@@ -3,7 +3,7 @@ import Link from "next/link";
 import { readCart } from "@/lib/cart-server";
 import { productUrl } from "@/config/product.mjs";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
-import { Card, EmptyState, PageTitle } from "@/components/ui/primitives";
+import { Alert, Card, EmptyState, PageTitle } from "@/components/ui/primitives";
 import { CartLineControls } from "@/components/cart-line-controls";
 import { ProductThumb } from "@/components/product-thumb";
 
@@ -22,8 +22,18 @@ export const metadata: Metadata = {
  * unpublished or whose store was suspended since it was added is not in the cart,
  * and the totals are the server's.
  */
-export default async function CartPage() {
+export default async function CartPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   const cart = await readCart();
+  const { notice } = await searchParams;
+
+  // What changed since the item was added, said out loud rather than applied
+  // quietly: a dropped product, or a price that moved.
+  const notices: string[] = [];
+  if (notice) notices.push(notice);
+  if (cart.dropped.length) notices.push(`لم يعد متاحاً: ${cart.dropped.map((item) => item.name).join("، ")}`);
+  if (cart.changed.length) {
+    notices.push(`تغيّر السعر: ${cart.changed.map((item) => `${item.name} من ${item.was} إلى ${item.now} ج.م`).join("، ")}`);
+  }
 
   return (
     <div className="gx-shell gx-market" dir="rtl">
@@ -32,6 +42,12 @@ export default async function CartPage() {
 
       <main className="gx-public-main">
         <PageTitle title="السلة" subtitle={cart.lines.length ? `${cart.lines.length} منتج في سلتك` : "سلتك فارغة الآن"} />
+
+        {notices.map((line) => (
+          <Alert key={line} tone="warn">
+            {line}
+          </Alert>
+        ))}
 
         {cart.lines.length === 0 ? (
           <Card>

@@ -14,7 +14,7 @@ export async function readCart() {
   const picked = parseCart(cookieStore.get(CART_COOKIE)?.value);
 
   if (picked.length === 0) {
-    return { lines: [], goodsTotal: 0, deliveryFee: 0, total: 0, picked };
+    return { lines: [], goodsTotal: 0, deliveryFee: 0, total: 0, dropped: [], changed: [], picked };
   }
 
   const products = await prisma.storefrontProduct.findMany({

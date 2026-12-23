@@ -236,7 +236,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                   </a>
                   {published ? (
                     <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
-                      <AddToCart productId={product.id} label="أضف إلى السلة" className="gx-btn gx-btn-secondary" />
+                      <AddToCart productId={product.id} price={product.price} name={product.name} label="أضف إلى السلة" className="gx-btn gx-btn-secondary" />
                     </div>
                   ) : null}
                 </Card>
