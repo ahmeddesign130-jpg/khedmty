@@ -13,7 +13,6 @@ const translations: Record<string, string> = {
   "سجّل دخولك للوصول إلى حسابك ومتابعة طلباتك.": "Log in to access your account and track your orders.",
   "Continue with Google": "Continue with Google",
   "Or with email": "Or continue with email",
-  "Sign in": "Log in",
   "ليس لديك حساب؟": "Don't have an account?",
   "لديك حساب بالفعل؟": "Already have an account?",
   "Back to home": "Back to home",
