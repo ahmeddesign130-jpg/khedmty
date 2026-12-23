@@ -525,6 +525,7 @@ model Category {
   storefrontProducts StorefrontProduct[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
+  attributes         CategoryAttribute[]
 }
 
 model Product {
@@ -745,26 +746,27 @@ model Expense {
 /// by the shop, never inferred, so publishing a catalogue cannot leak or rewrite
 /// the till's data.
 model StorefrontProduct {
-  id                 String           @id @default(cuid())
+  id                 String                       @id @default(cuid())
   storeId            String
-  store              Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store              Store                        @relation(fields: [storeId], references: [id], onDelete: Cascade)
   inventoryProductId String?
-  inventoryProduct   Product?         @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull)
+  inventoryProduct   Product?                     @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull)
   name               String
-  description        String?          @db.Text
+  description        String?                      @db.Text
   imageUrl           String?
-  unit               String           @default("قطعة")
+  unit               String                       @default("قطعة")
   price              Int
-  isPublished        Boolean          @default(false)
+  isPublished        Boolean                      @default(false)
   /// The marketplace category this product is filed under. Optional: a product
   /// with no category is still sold from its store page, it just does not appear
   /// on a category page.
   categoryId         String?
-  category           Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  sortOrder          Int              @default(0)
-  createdAt          DateTime         @default(now())
-  updatedAt          DateTime         @updatedAt
+  category           Category?                    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sortOrder          Int                          @default(0)
+  createdAt          DateTime                     @default(now())
+  updatedAt          DateTime                     @updatedAt
   orderLines         StoreOrderLine[]
+  attributes         StorefrontProductAttribute[]
 
   @@unique([storeId, inventoryProductId])
   @@index([storeId, isPublished])
@@ -831,4 +833,43 @@ model StoreOrderLine {
 model NumberSequence {
   scope String @id
   next  Int    @default(1)
+}
+
+/// One attribute a category's products carry, e.g. RAM for phones. Defined once
+/// for the category, so every merchant files the same values and a filter has
+/// something real to count instead of guessing from free text.
+model CategoryAttribute {
+  id           String                       @id @default(cuid())
+  categoryId   String
+  category     Category                     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  /// Stable machine key, unique within its category: ram, storage, color.
+  key          String
+  label        String
+  /// select, text or number. A select carries its choices in options.
+  inputType    String                       @default("select")
+  unit         String?
+  options      String[]                     @default([])
+  sortOrder    Int                          @default(0)
+  isFilterable Boolean                      @default(true)
+  createdAt    DateTime                     @default(now())
+  updatedAt    DateTime                     @updatedAt
+  values       StorefrontProductAttribute[]
+
+  @@unique([categoryId, key])
+  @@index([categoryId, sortOrder])
+}
+
+/// What one product says for one attribute. One row per product and attribute.
+model StorefrontProductAttribute {
+  id          String            @id @default(cuid())
+  productId   String
+  product     StorefrontProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeId String
+  attribute   CategoryAttribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  value       String
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@unique([productId, attributeId])
+  @@index([attributeId, value])
 }
