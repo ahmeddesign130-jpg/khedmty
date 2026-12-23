@@ -135,7 +135,9 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
             <span>السلة</span>
           </Link>
           <Link href="/account" className="tg-tab" aria-current={isCurrent(pathname, "/account") ? "page" : undefined}>
-            <span className="tg-tab-avatar" aria-hidden="true">{initial || <UiIcon name="user" size={14} />}</span>
+            <span className={`tg-tab-avatar${signedIn ? " is-online" : ""}`} aria-hidden="true">
+              {initial || <UiIcon name="user" size={14} />}
+            </span>
             <span>حسابي</span>
           </Link>
         </div>
