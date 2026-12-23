@@ -13,6 +13,7 @@ import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { CART_COOKIE, parseCart } from "@/lib/cart.mjs";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { PwaInstall } from "@/components/pwa-install";
 import { PRODUCT, productBaseUrl, productUrl } from "@/config/product.mjs";
 import { arabicSans, interfaceFont } from "./fonts";
 import { FontPreferenceLoader } from "@/components/font-preference-loader";
@@ -121,6 +122,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
         </Link>
         {children}
+        <PwaInstall />
         <MobileTabBar cartCount={cartCount} signedIn={Boolean(activeRole)} />
         <SideNavigation role={activeRole} userId={user?.id ?? "guest"} />
       </body>

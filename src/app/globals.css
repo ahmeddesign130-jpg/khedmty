@@ -2974,3 +2974,64 @@ html body button[class*="bg-[var(--brand-primary)]"] {
   .settings-head > a:last-child { justify-content: center; }
   .settings-head { padding-top: 58px; padding-bottom: 4px; }
 }
+
+/* ---- Install card ------------------------------------------------------- */
+.pwa-install {
+  position: fixed;
+  inset-inline: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  z-index: 69;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid #e8edf3;
+  background: #ffffff;
+  box-shadow: 0 14px 34px rgb(8 15 25 / 18%);
+  color: #14213d;
+}
+.pwa-install-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background: #fff1e2;
+  color: #d85f12;
+}
+.pwa-install-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.pwa-install-text strong { font-size: 14px; font-weight: 800; }
+.pwa-install-text span { font-size: 12px; color: #64748b; line-height: 1.5; }
+.pwa-install-go {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 11px;
+  background: #f59e0b;
+  color: #131921;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pwa-install-close {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+}
+@media (min-width: 769px) {
+  .pwa-install { bottom: 16px; inset-inline: auto 16px; }
+}
