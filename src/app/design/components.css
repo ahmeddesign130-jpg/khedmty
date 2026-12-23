@@ -351,3 +351,11 @@ body:has(.gx-side) { padding-top: 0 !important; }
    sits in the public bar, so the brand never moves between pages and never
    lands on a page's own controls or its step indicator. */
 .gx-page-bar .gx-brand { order: 99; margin-inline-start: auto; margin-inline-end: 0; padding: 0; }
+
+/* On a phone the bar wraps, so a reordered brand would drop onto a row of its
+   own and make the header taller. It is pinned into the corner of the bar
+   instead, in the empty space beside the account links. */
+@media (max-width: 560px) {
+  .gx-public-bar { position: relative; }
+  .gx-public-bar .gx-brand { position: absolute; inset-inline-start: 8px; top: 6px; order: 0; margin: 0; }
+}
