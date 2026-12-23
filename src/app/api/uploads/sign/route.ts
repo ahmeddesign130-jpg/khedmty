@@ -62,22 +62,26 @@ export async function POST(request: Request) {
       // The merchant's national ID goes to the private verification bucket, the
       // same one provider documents use. It is never served as a public URL: the
       // only way to read it is a short-lived signed link the owner asks for.
+      // The card is uploaded by the merchant himself, and in the current journey
+      // that happens before his store exists: the folder is the account's until
+      // the store is created, and the store keeps the path it was given.
       const store = await prisma.store.findUnique({ where: { ownerId: user.id }, select: { id: true, status: true } });
-      if (!store) return NextResponse.json({ message: "لا يوجد متجر لهذا الحساب." }, { status: 403 });
-      if (store.status === "ACTIVE") return NextResponse.json({ message: "المتجر مفعّل بالفعل، تواصل مع الإدارة لتحديث بياناتك." }, { status: 409 });
+      if (store?.status === "ACTIVE") return NextResponse.json({ message: "المتجر مفعّل بالفعل، تواصل مع الإدارة لتحديث بياناتك." }, { status: 409 });
       if (!IMAGE_TYPES.has(mimeType)) return NextResponse.json({ message: "صورة البطاقة يجب أن تكون JPG أو PNG أو WEBP." }, { status: 400 });
       maxSize = MAX_IMAGE_BYTES;
       bucket = "provider-verification";
-      objectFolder = `store-${store.id}/identity-${kind === "store-id-front" ? "front" : "back"}/`;
+      const identityOwner = store ? `store-${store.id}` : `user-${user.id}`;
+      objectFolder = `${identityOwner}/identity-${kind === "store-id-front" ? "front" : "back"}/`;
     } else if (kind === "store-logo" || kind === "store-receipt") {
       // A merchant's own files: the logo on the store, and the transfer receipt
       // that the owner reviews. Both belong to the account that owns the store.
+      // Same rule: a receipt is sent before the store exists, so it lives under
+      // the account until there is a store to file it under.
       const store = await prisma.store.findUnique({ where: { ownerId: user.id }, select: { id: true } });
-      if (!store) return NextResponse.json({ message: "لا يوجد متجر لهذا الحساب." }, { status: 403 });
       if (!IMAGE_TYPES.has(mimeType)) return NextResponse.json({ message: "الصيغ المسموحة: JPG وPNG وWEBP." }, { status: 400 });
       maxSize = MAX_IMAGE_BYTES;
       bucket = kind === "store-receipt" ? "payment-receipts" : "service-media";
-      objectFolder = `store-${store.id}/`;
+      objectFolder = store ? `store-${store.id}/` : `user-${user.id}/`;
     } else return NextResponse.json({ message: "نوع الرفع غير صحيح." }, { status: 400 });
     if (size > maxSize) return NextResponse.json({ message: `حجم الملف أكبر من الحد المسموح (${Math.round(maxSize/1024/1024)} MB).` }, { status: 413 });
     const extension = mimeType === "image/jpeg" ? "jpg" : mimeType === "video/quicktime" ? "mov" : mimeType.split("/")[1];
