@@ -67,7 +67,7 @@ export function RegisterForm({ error }: { error?: string }) {
         <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-slate-700">كلمة المرور</label>
         <div className="relative">
           <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="أنشئ كلمة مرور قوية" dir="ltr" className="w-full px-4 py-3 pe-12 text-sm text-left"/>
-          <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="absolute inset-y-0 right-2 my-auto flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+          <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="password-eye">
             {showPassword ? <Icon name="eyeOff" size={20} aria-hidden="true" /> : <Icon name="eye" size={20} aria-hidden="true" />}
           </button>
         </div>

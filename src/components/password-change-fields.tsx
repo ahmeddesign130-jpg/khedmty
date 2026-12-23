@@ -58,7 +58,7 @@ export function PasswordChangeFields({ action }: PasswordChangeFieldsProps) {
           className="w-full rounded-xl border border-slate-200 p-3 pe-12 text-left outline-none focus:border-orange-500" dir="ltr"/>
         <button type="button" onPointerDown={(event) => toggleVisibility(event, inputRef, setVisible, visible)}
           aria-label={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-          className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100">
+          className="password-eye">
           <Eye visible={visible}/>
         </button>
       </span>
