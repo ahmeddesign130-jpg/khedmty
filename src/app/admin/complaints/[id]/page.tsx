@@ -35,7 +35,7 @@ async function decide(formData: FormData) {
   if (!complaint) return;
 
   const releasing = releaseFront || releaseBack;
-  if (releasing && confirm !== "أوافق على إظهار البطاقة") return;
+  if (releasing && confirm !== "I approve showing the ID card") return;
 
   await prisma.complaint.update({
     where: { id },
@@ -85,14 +85,14 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
   if (!complaint) redirect("/admin/complaints");
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الشكاوى">
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search complaints">
       <PageTitle title={complaint.subject} subtitle={`${complaint.store.name} · ${formatDateTime(complaint.createdAt)}`} />
 
       <Card>
-        <CardHead title="الشكوى" />
+        <CardHead title="Complaint" />
         <p style={{ padding: "0 var(--s-3) var(--s-3)", whiteSpace: "pre-wrap" }}>{complaint.body}</p>
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-          مقدّم الشكوى: حساب رقم {complaint.complainantId.slice(0, 8)}… — بياناته لا تُعرض للتاجر.
+          Complainant: account number {complaint.complainantId.slice(0, 8)}… — their details are not shown to the merchant.
         </p>
       </Card>
 
@@ -100,46 +100,46 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
         <CardHead title="ID card photos" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-            إظهارها لمقدّم الشكوى قرار لا يمكن التراجع عنه. لو مش متأكد، ارفض الآن وراجع الورق أولًا.
+            Showing them to the complainant cannot be undone. If you are not sure, reject now and read the paperwork first.
           </p>
           <div style={{ display: "flex", gap: "var(--s-3)", flexWrap: "wrap" }}>
-            {complaint.store.idFrontPath ? <a className="gx-link" href={`/admin/stores/${complaint.store.id}/identity/front`} target="_blank" rel="noreferrer">راجع الوش</a> : <span>لا يوجد وش مرفوع</span>}
-            {complaint.store.idBackPath ? <a className="gx-link" href={`/admin/stores/${complaint.store.id}/identity/back`} target="_blank" rel="noreferrer">راجع الضهر</a> : <span>لا يوجد ضهر مرفوع</span>}
+            {complaint.store.idFrontPath ? <a className="gx-link" href={`/admin/stores/${complaint.store.id}/identity/front`} target="_blank" rel="noreferrer">Review the front</a> : <span>No front uploaded</span>}
+            {complaint.store.idBackPath ? <a className="gx-link" href={`/admin/stores/${complaint.store.id}/identity/back`} target="_blank" rel="noreferrer">Review the back</a> : <span>No back uploaded</span>}
           </div>
         </div>
       </Card>
 
       <Card>
-        <CardHead title="القرار" />
+        <CardHead title="Decision" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
           {complaint.status !== "OPEN" ? (
             <Alert tone="ok">
-              تم البت: {complaint.status === "UPHELD" ? "مؤيَّدة" : "Rejected"} · {complaint.decidedAt ? formatDateTime(complaint.decidedAt) : ""}
-              {complaint.releasedFront || complaint.releasedBack ? " · تم إظهار صور البطاقة لمقدّم الشكوى" : " · لم تُظهر أي صور"}
+              Decided: {complaint.status === "UPHELD" ? "Upheld" : "Rejected"} · {complaint.decidedAt ? formatDateTime(complaint.decidedAt) : ""}
+              {complaint.releasedFront || complaint.releasedBack ? " · the ID photos were shown to the complainant" : " · no photos were shown"}
             </Alert>
           ) : (
             <form action={decide} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 520 }}>
               <input type="hidden" name="id" value={complaint.id} />
-              <label>القرار
+              <label>Decision
                 <select name="decision" className="gx-input" style={{ marginTop: 6 }} defaultValue="UPHELD">
-                  <option value="UPHELD">تأييد الشكوى</option>
-                  <option value="DISMISSED">رفض الشكوى</option>
+                  <option value="UPHELD">Uphold the complaint</option>
+                  <option value="DISMISSED">Reject the complaint</option>
                 </select>
               </label>
-              <label>ملاحظة القرار
+              <label>Decision note
                 <textarea name="note" rows={3} className="gx-input" style={{ marginTop: 6 }} />
               </label>
               <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <input type="checkbox" name="releaseFront" /> إظهار صورة الوش لمقدّم الشكوى
+                <input type="checkbox" name="releaseFront" /> Show the front photo to the complainant
               </label>
               <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <input type="checkbox" name="releaseBack" /> إظهار صورة الضهر لمقدّم الشكوى
+                <input type="checkbox" name="releaseBack" /> Show the back photo to the complainant
               </label>
-              <label>للتأكيد اكتب «أوافق على إظهار البطاقة»
+              <label>To confirm, type "I approve showing the ID card"
                 <input name="confirm" className="gx-input" style={{ marginTop: 6 }} />
               </label>
               <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-                <Button type="submit">تأييد الشكوى</Button>
+                <Button type="submit">Uphold the complaint</Button>
               </div>
             </form>
           )}

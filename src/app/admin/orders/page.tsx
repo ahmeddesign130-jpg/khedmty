@@ -14,17 +14,17 @@ export const dynamic = "force-dynamic";
    that owns it, not from a list — and the counts are the real rows. */
 
 const SERVICE_STATUS: Record<string, string> = {
-  WAITING_PROVIDER_ACCEPTANCE: "بانتظار موافقة المزوّد",
+  WAITING_PROVIDER_ACCEPTANCE: "Awaiting provider approval",
   PENDING_PAYMENT: "Awaiting payment",
-  PAYMENT_REVIEW: "مراجعة الدفع",
+  PAYMENT_REVIEW: "Payment review",
   PAID: "Paid",
-  IN_PROGRESS: "قيد التنفيذ",
+  IN_PROGRESS: "In progress",
   DELIVERED: "Delivered",
-  DELIVERY_REVIEW: "مراجعة التسليم",
-  REVISION_REQUESTED: "طلب تعديل",
-  COMPLETED: "مكتمل",
+  DELIVERY_REVIEW: "Delivery review",
+  REVISION_REQUESTED: "Revision requested",
+  COMPLETED: "Completed",
   CANCELLED: "Cancelled",
-  REJECTED: "مرفوض",
+  REJECTED: "Rejected",
 };
 
 const STORE_STATUS: Record<string, string> = {
@@ -100,33 +100,33 @@ export default async function AdminOrders({
   ]);
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث برقم الطلب">
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search by order number">
       <PageTitle
-        title="الطلبات"
-        subtitle="طلبات الخدمات وطلبات المتاجر كما هي في قاعدة البيانات، بلا تقديرات."
+        title="Orders"
+        subtitle="Service and store orders exactly as they are in the database, with no estimates."
       />
 
       <div className="gx-grid gx-grid-stats">
-        <StatCard label="طلبات الخدمات" value={String(serviceTotal)} icon="receipt" />
+        <StatCard label="Service orders" value={String(serviceTotal)} icon="receipt" />
         <StatCard
-          label="طلبات المتاجر"
+          label="Store orders"
           value={String(storeTotal)}
           icon="store"
-          note={testStoreTotal > 0 ? `و${testStoreTotal} طلب اختبار معروض ولا يُحسب` : undefined}
+          note={testStoreTotal > 0 ? `and ${testStoreTotal} test orders shown but not counted` : undefined}
         />
         <StatCard
-          label="بانتظار مراجعة الدفع"
+          label="Awaiting payment review"
           value={String(
             (serviceCounts.find((row) => row.status === "PAYMENT_REVIEW")?._count._all ?? 0) +
               (storeCounts.find((row) => row.status === "PENDING_PAYMENT")?._count._all ?? 0),
           )}
           icon="wallet"
-          note="إيصالات تحتاج قراراً"
+          note="Receipts needing a decision"
         />
       </div>
 
       <Card>
-        <CardHead title="بحث" />
+        <CardHead title="Search" />
         <form action="/admin/orders" method="GET" style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "var(--s-3)" }}>
           <input
             name="q"
@@ -135,14 +135,14 @@ export default async function AdminOrders({
             aria-label="Order number"
             style={{ flex: "1 1 220px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
           />
-          <button type="submit" className="gx-btn gx-btn-primary">عرض</button>
+          <button type="submit" className="gx-btn gx-btn-primary">View</button>
         </form>
       </Card>
 
       <Card>
-        <CardHead title={`طلبات الخدمات (${serviceOrders.length})`} />
+        <CardHead title={`Service orders (${serviceOrders.length})`} />
         {serviceOrders.length === 0 ? (
-          <EmptyState icon="receipt" title="No service orders" body="أول طلب يُنشأ بين عميل ومزوّد خدمة يظهر هنا." />
+          <EmptyState icon="receipt" title="No service orders" body="The first order between a customer and a provider appears here." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {serviceOrders.map((order) => (
@@ -163,19 +163,19 @@ export default async function AdminOrders({
       </Card>
 
       <Card>
-        <CardHead title={`طلبات المتاجر (${storeOrders.length})`} />
+        <CardHead title={`Store orders (${storeOrders.length})`} />
         {storeOrders.length === 0 ? (
-          <EmptyState icon="cart" title="لا طلبات متاجر" body="أول طلب من متجر نشط يظهر هنا بأسطره وحالته." />
+          <EmptyState icon="cart" title="No store orders" body="The first order from an active store appears here with its lines and status." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {storeOrders.map((order) => (
               <div key={order.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
                 <strong>{order.orderNo}</strong>
                 <Chip tone={tone(order.status)}>{STORE_STATUS[order.status] ?? order.status}</Chip>
-                {order.store.isTest ? <Chip tone="neutral">بيانات اختبار</Chip> : null}
+                {order.store.isTest ? <Chip tone="neutral">Test data</Chip> : null}
                 <span>{formatMoney(order.total)}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                  {order.store.name} · {order.customer.displayName} · {order._count.lines} سطر
+                  {order.store.name} · {order.customer.displayName} · {order._count.lines} lines
                 </span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
                   {formatDateTime(order.placedAt)}

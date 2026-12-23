@@ -24,12 +24,12 @@ export const dynamic = "force-dynamic";
  * change is written to the audit log with the before and after grants. */
 
 const PERMISSION_LABEL: Record<string, string> = {
-  STORES: "المتاجر والاشتراكات",
-  USERS: "الحسابات",
-  ORDERS: "الطلبات",
-  PAYMENTS: "المدفوعات والإيصالات",
+  STORES: "Stores and subscriptions",
+  USERS: "Accounts",
+  ORDERS: "Orders",
+  PAYMENTS: "Payments and receipts",
   COMPLAINTS: "Complaints",
-  REPORTS: "التقارير",
+  REPORTS: "Reports",
 };
 
 async function manageAdmin(formData: FormData) {
@@ -41,7 +41,7 @@ async function manageAdmin(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "ADMIN_ROLES"), { limit: 30, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/administrators?error=${encodeURIComponent("محاولات كثيرة في وقت قصير، انتظر قليلاً.")}`);
+    redirect(`/admin/administrators?error=${encodeURIComponent("Too many attempts in a short time. Wait a moment.")}`);
   }
 
   const action = String(formData.get("action") || "");
@@ -50,15 +50,15 @@ async function manageAdmin(formData: FormData) {
 
   if (action === "grant") {
     const email = String(formData.get("email") || "").trim().toLowerCase();
-    if (!email) redirect(failUrl("اكتب بريد الحساب أولاً."));
+    if (!email) redirect(failUrl("Enter the account email first."));
     const target = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { id: true } });
-    if (!target) redirect(failUrl("لا يوجد حساب على المنصة بهذا البريد. أنشئ الحساب أولاً ثم امنحه الإدارة."));
+    if (!target) redirect(failUrl("There is no account with this email. Create the account first, then give it admin access."));
 
     const guard = await guardUserMutation({ targetId: target.id });
     if (!guard.ok) redirect(failUrl(guard.message));
 
     const permissions = normalisePermissions(formData.getAll("permissions").map(String));
-    if (permissions.length === 0) redirect(failUrl("اختر قسماً واحداً على الأقل."));
+    if (permissions.length === 0) redirect(failUrl("Choose at least one section."));
 
     await prisma.user.update({ where: { id: target.id }, data: { role: "SUPER_ADMIN", adminPermissions: permissions } });
     await recordAudit({
@@ -69,17 +69,17 @@ async function manageAdmin(formData: FormData) {
       details: { email, permissions },
     });
     revalidatePath("/admin/administrators");
-    redirect(`/admin/administrators?ok=${encodeURIComponent("تمت إضافة المشرف.")}`);
+    redirect(`/admin/administrators?ok=${encodeURIComponent("The admin was added.")}`);
   }
 
   const userId = String(formData.get("userId") || "");
-  if (!userId) redirect(failUrl("لم يُحدَّد الحساب."));
+  if (!userId) redirect(failUrl("No account was given."));
 
   const guard = await guardUserMutation({ targetId: userId });
   if (!guard.ok) redirect(failUrl(guard.message));
 
   const before = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, adminPermissions: true, email: true } });
-  if (!before) redirect(failUrl("الحساب غير موجود."));
+  if (!before) redirect(failUrl("That account does not exist."));
 
   if (action === "permissions") {
     const permissions = normalisePermissions(formData.getAll("permissions").map(String));
@@ -92,7 +92,7 @@ async function manageAdmin(formData: FormData) {
       details: { before: before.adminPermissions, after: permissions },
     });
     revalidatePath("/admin/administrators");
-    redirect(`/admin/administrators?ok=${encodeURIComponent("تم تحديث الصلاحيات.")}`);
+    redirect(`/admin/administrators?ok=${encodeURIComponent("Permissions updated.")}`);
   }
 
   if (action === "revoke") {
@@ -105,10 +105,10 @@ async function manageAdmin(formData: FormData) {
       details: { before: { role: before.role, permissions: before.adminPermissions } },
     });
     revalidatePath("/admin/administrators");
-    redirect(`/admin/administrators?ok=${encodeURIComponent("تم سحب الإدارة من الحساب.")}`);
+    redirect(`/admin/administrators?ok=${encodeURIComponent("Admin access removed from the account.")}`);
   }
 
-  redirect(failUrl("طلب غير معروف."));
+  redirect(failUrl("Unknown request."));
 }
 
 export default async function AdminAdministrators({
@@ -131,19 +131,19 @@ export default async function AdminAdministrators({
   const ownerEmails = resolveOwnerEmails(settings?.ownerEmail);
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الإدارة">
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
       <PageTitle
-        title="الإدارة والصلاحيات"
-        subtitle="من يدخل لوحة الإدارة، وأي قسم يفتحه. حساب المالك محمي بالبريد لا بالدور."
+        title="Admins and permissions"
+        subtitle="Who can open the admin console, and which section each one gets. The owner account is protected by its email, not by its role."
       />
 
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
       {params.ok ? <Alert tone="ok">{params.ok}</Alert> : null}
 
       <Card>
-        <CardHead title={`المشرفون (${admins.length})`} />
+        <CardHead title={`Admins (${admins.length})`} />
         {admins.length === 0 ? (
-          <EmptyState icon="users" title="لا مشرفين" body="أضف مشرفاً ببريده وحدد الأقسام التي يفتحها." />
+          <EmptyState icon="users" title="No admins" body="Add an admin by email and choose the sections they open." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-3)", padding: "var(--s-3)" }}>
             {admins.map((admin) => {
@@ -153,8 +153,8 @@ export default async function AdminAdministrators({
                   <div style={{ display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
                     <strong>{admin.displayName}</strong>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{admin.email}</span>
-                    {isOwner ? <Chip tone="info">مالك المنصة</Chip> : <Chip tone="neutral">مشرف</Chip>}
-                    <Chip tone={admin.status === "ACTIVE" ? "ok" : "danger"}>{admin.status === "ACTIVE" ? "نشط" : "موقوف"}</Chip>
+                    {isOwner ? <Chip tone="info">Platform owner</Chip> : <Chip tone="neutral">Admin</Chip>}
+                    <Chip tone={admin.status === "ACTIVE" ? "ok" : "danger"}>{admin.status === "ACTIVE" ? "Active" : "Suspended"}</Chip>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
                       {formatDateTime(admin.createdAt)}
                     </span>
@@ -162,7 +162,7 @@ export default async function AdminAdministrators({
 
                   {isOwner ? (
                     <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                      المالك يفتح كل الأقسام، ولا يمكن تغيير دوره أو صلاحياته أو حالته أو بريده أو حذفه من أي شاشة.
+                      The owner opens every section, and no screen can change their role, permissions, status or email, or delete them.
                     </p>
                   ) : (
                     <div style={{ display: "grid", gap: "var(--s-2)" }}>
@@ -180,12 +180,12 @@ export default async function AdminAdministrators({
                             {PERMISSION_LABEL[permission]}
                           </label>
                         ))}
-                        <Button type="submit" variant="secondary">حفظ الصلاحيات</Button>
+                        <Button type="submit" variant="secondary">Save permissions</Button>
                       </form>
                       <form action={manageAdmin}>
                         <input type="hidden" name="action" value="revoke" />
                         <input type="hidden" name="userId" value={admin.id} />
-                        <Button type="submit" variant="secondary">سحب الإدارة</Button>
+                        <Button type="submit" variant="secondary">Remove admin access</Button>
                       </form>
                     </div>
                   )}
@@ -197,14 +197,14 @@ export default async function AdminAdministrators({
       </Card>
 
       <Card>
-        <CardHead title="إضافة مشرف" />
+        <CardHead title="Add admin" />
         <form action={manageAdmin} style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
           <input type="hidden" name="action" value="grant" />
           <input
             name="email"
             type="email"
-            placeholder="بريد الحساب الموجود على المنصة"
-            aria-label="بريد الحساب"
+            placeholder="Email of an existing account"
+            aria-label="Account email"
             style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
           />
           <div style={{ display: "flex", gap: "var(--s-3)", flexWrap: "wrap" }}>
@@ -215,9 +215,9 @@ export default async function AdminAdministrators({
               </label>
             ))}
           </div>
-          <Button type="submit">إضافة المشرف</Button>
+          <Button type="submit">Add the admin</Button>
           <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-            الحساب يجب أن يكون موجوداً على المنصة أولاً. الإعدادات والأمان وحذف البيانات تبقى للمالك وحده.
+            The account has to exist on the platform first. Settings, security and data deletion stay with the owner alone.
           </p>
         </form>
       </Card>

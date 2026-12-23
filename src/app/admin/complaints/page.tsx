@@ -20,12 +20,12 @@ export default async function AdminComplaints() {
   });
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الشكاوى">
-      <PageTitle title="Complaints" subtitle="كل شكوى تُقرأ قبل أي قرار. إظهار صور البطاقة قرار منفصل ومُسجَّل." />
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search complaints">
+      <PageTitle title="Complaints" subtitle="Every complaint is read before any decision. Showing the ID photos is a separate decision, and it is recorded." />
       <Card>
-        <CardHead title={`الشكاوى (${complaints.length})`} />
+        <CardHead title={`Complaints (${complaints.length})`} />
         {complaints.length === 0 ? (
-          <EmptyState icon="check" title="لا توجد شكاوى" body="أي شكوى جديدة من عميل أو مندوب تظهر هنا." />
+          <EmptyState icon="check" title="No complaints" body="Any new complaint from a customer or a courier appears here." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {complaints.map((complaint) => (
@@ -34,9 +34,9 @@ export default async function AdminComplaints() {
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{complaint.store.name}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(complaint.createdAt)}</span>
                 <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>
-                  {complaint.status === "OPEN" ? "مفتوحة" : complaint.status === "UPHELD" ? "مؤيَّدة" : "Rejected"}
+                  {complaint.status === "OPEN" ? "Open" : complaint.status === "UPHELD" ? "Upheld" : "Rejected"}
                 </span>
-                <Link className="gx-link" href={`/admin/complaints/${complaint.id}`} style={{ marginInlineStart: "auto" }}>فتح</Link>
+                <Link className="gx-link" href={`/admin/complaints/${complaint.id}`} style={{ marginInlineStart: "auto" }}>Open</Link>
               </div>
             ))}
           </div>

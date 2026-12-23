@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
  * the first two hours of a Cairo morning are the previous day in UTC. No target,
  * no projection, no estimate: a month with nothing in it shows zero. */
 
-const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 function cairoMonth(date: Date): { year: number; month: number } {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit" }).formatToParts(date);
@@ -123,39 +123,39 @@ export default async function AdminReports() {
   const topStores = topStoreIds.length
     ? await prisma.store.findMany({ where: { id: { in: topStoreIds } }, select: { id: true, name: true, slug: true } })
     : [];
-  const storeName = (id: string) => topStores.find((store) => store.id === id)?.name || "متجر محذوف";
+  const storeName = (id: string) => topStores.find((store) => store.id === id)?.name || "Deleted store";
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: owner.isOwner ? "مالك المنصة" : "مشرف" }} searchPlaceholder="ابحث في الإدارة">
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: owner.isOwner ? "Platform owner" : "Admin" }} searchPlaceholder="Search the console">
       <PageTitle
-        title="التقارير"
-        subtitle="آخر ستة أشهر من الأرقام الحقيقية: الاشتراكات، والمبيعات المعترف بها، وقيمة الطلبات كما طُلبت، والخدمات. طلبات المتاجر المعلَّمة كاختبار لا تدخل في أي رقم."
+        title="Reports"
+        subtitle="The last six months of real numbers: subscriptions, recognised sales, order value as placed, and services. Store orders marked as tests stay out of every number."
       />
 
       <div className="gx-grid gx-grid-stats">
-        <StatCard label="اشتراكات محصّلة" value={formatMoney(subscriptionTotal)} icon="wallet" note="إيصالات معتمدة في آخر ستة أشهر" />
+        <StatCard label="Subscriptions collected" value={formatMoney(subscriptionTotal)} icon="wallet" note="Receipts approved in the last six months" />
         <StatCard
-          label="مبيعات معترف بها"
+          label="Recognised sales"
           value={formatMoney(storeSalesTotal)}
           icon="cart"
-          note={`${formatNumber(recognisedOrders.length)} طلباً مدفوعاً أو مؤكداً`}
+          note={`${formatNumber(recognisedOrders.length)} paid or confirmed orders`}
         />
         <StatCard
-          label="قيمة الطلبات كما طُلبت"
+          label="Order value as placed"
           value={formatMoney(placedValueTotal)}
           icon="receipt"
-          note={`${formatNumber(storeOrders.length)} طلباً، منها ${formatNumber(storeOrders.length - recognisedOrders.length)} لم يُدفع بعد`}
+          note={`${formatNumber(storeOrders.length)} orders, of which ${formatNumber(storeOrders.length - recognisedOrders.length)} are not paid yet`}
         />
-        <StatCard label="طلبات الخدمات" value={formatMoney(serviceTotal)} icon="receipt" note={`عمولة المنصة ${formatMoney(commissionTotal)}`} />
-        <StatCard label="حسابات جديدة" value={formatNumber(newAccounts.length)} icon="users" note={`${accounts} حساباً على المنصة الآن`} />
+        <StatCard label="Service orders" value={formatMoney(serviceTotal)} icon="receipt" note={`Platform commission ${formatMoney(commissionTotal)}`} />
+        <StatCard label="New accounts" value={formatNumber(newAccounts.length)} icon="users" note={`${accounts} accounts on the platform now`} />
       </div>
 
       <Card>
-        <CardHead title="الشهر بالشهر" />
+        <CardHead title="Month by month" />
         <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
           <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-            <Chip tone="info">متاجر نشطة · {activeStores}</Chip>
-            <Chip tone={pendingReceipts > 0 ? "warn" : "ok"}>إيصالات بانتظار القرار · {pendingReceipts}</Chip>
+            <Chip tone="info">Active stores · {activeStores}</Chip>
+            <Chip tone={pendingReceipts > 0 ? "warn" : "ok"}>Receipts awaiting a decision · {pendingReceipts}</Chip>
           </div>
           {months.map((month) => (
             <div
@@ -164,11 +164,11 @@ export default async function AdminReports() {
               style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}
             >
               <strong style={{ minWidth: 120 }}>{month.label}</strong>
-              <span>اشتراكات: {formatMoney(subscriptionByMonth.get(month.key) || 0)}</span>
-              <span>متاجر: {formatMoney(storeSalesByMonth.get(month.key) || 0)}</span>
-              <span>خدمات: {formatMoney(servicesByMonth.get(month.key) || 0)}</span>
+              <span>Subscriptions: {formatMoney(subscriptionByMonth.get(month.key) || 0)}</span>
+              <span>Stores: {formatMoney(storeSalesByMonth.get(month.key) || 0)}</span>
+              <span>Services: {formatMoney(servicesByMonth.get(month.key) || 0)}</span>
               <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginInlineStart: "auto" }}>
-                حسابات جديدة: {formatNumber(accountsByMonth.get(month.key) || 0)}
+                New accounts: {formatNumber(accountsByMonth.get(month.key) || 0)}
               </span>
             </div>
           ))}
@@ -176,16 +176,16 @@ export default async function AdminReports() {
       </Card>
 
       <Card>
-        <CardHead title="أعلى المتاجر مبيعاً" />
+        <CardHead title="Top stores by sales" />
         {topStoreRows.length === 0 ? (
-          <EmptyState icon="store" title="لا مبيعات بعد" body="أول طلب من متجر يظهر هنا بمجموعه." />
+          <EmptyState icon="store" title="No sales yet" body="The first order from a store appears here with its total." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {topStoreRows.map((row) => (
               <div key={row.storeId} style={{ display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
                 <strong>{storeName(row.storeId)}</strong>
                 <span>{formatMoney(row._sum.total || 0)}</span>
-                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{row._count._all} طلب</span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{row._count._all} orders</span>
               </div>
             ))}
           </div>
@@ -193,9 +193,9 @@ export default async function AdminReports() {
       </Card>
 
       <Card>
-        <CardHead title="آخر تحديث" />
+        <CardHead title="Last updated" />
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
-          هذه الأرقام تُقرأ من قاعدة البيانات في كل مرة تفتح الصفحة، آخر قراءة {formatDateTime(now)}.
+          These numbers are read from the database every time the page opens; last read {formatDateTime(now)}.
         </p>
       </Card>
     </Shell>

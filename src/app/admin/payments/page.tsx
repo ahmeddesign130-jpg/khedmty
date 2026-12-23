@@ -15,13 +15,13 @@ export const dynamic = "force-dynamic";
 
 /* Receipts, beyond the subscription queue: a customer who pays for a service
    order uploads a transfer receipt, and until this screen existed nobody could
-   decide it — the order sat in "مراجعة الدفع" forever. The decision is made in
+   decide it — the order sat in "Payment review" forever. The decision is made in
    one place, shared with the JSON route, so the rule cannot drift. */
 
 const STORE_PAYMENT_LABEL: Record<string, string> = {
   PENDING: "Awaiting review",
-  APPROVED: "معتمد",
-  REJECTED: "مرفوض",
+  APPROVED: "Approved",
+  REJECTED: "Rejected",
 };
 
 async function decide(formData: FormData) {
@@ -33,11 +33,11 @@ async function decide(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "SERVICE_PAYMENT_REVIEW"), { limit: 40, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/payments?error=${encodeURIComponent("محاولات كثيرة في وقت قصير، انتظر قليلاً.")}`);
+    redirect(`/admin/payments?error=${encodeURIComponent("Too many attempts in a short time. Wait a moment.")}`);
   }
 
   const paymentId = String(formData.get("paymentId") || "");
-  if (!paymentId) redirect(`/admin/payments?error=${encodeURIComponent("لم يُحدَّد الإيصال.")}`);
+  if (!paymentId) redirect(`/admin/payments?error=${encodeURIComponent("No receipt was given.")}`);
   const status = String(formData.get("status") || "") === "APPROVED" ? "APPROVED" : "REJECTED";
   const reviewNote = String(formData.get("reviewNote") || "");
 
@@ -49,7 +49,7 @@ async function decide(formData: FormData) {
     message = result.message;
   } catch {
     ok = false;
-    message = "حدث خطأ أثناء مراجعة الدفع، لم يُسجَّل أي قرار.";
+    message = "Something went wrong reviewing the payment; no decision was recorded.";
   }
 
   revalidatePath("/admin/payments");
@@ -107,25 +107,25 @@ export default async function AdminPayments({
   const countOf = (status: string) => decidedCounts.find((row) => row.status === status)?._count._all ?? 0;
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الإدارة">
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
       <PageTitle
-        title="المدفوعات والإيصالات"
-        subtitle="كل إيصال تحويل ينتظر قراراً، وسجل ما تم اعتماده أو رفضه."
+        title="Payments and receipts"
+        subtitle="Every transfer receipt waiting for a decision, and the record of what was approved or rejected."
       />
 
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
       {params.ok ? <Alert tone="ok">{params.ok}</Alert> : null}
 
       <div className="gx-grid gx-grid-stats">
-        <StatCard label="إيصالات بانتظار القرار" value={String(countOf("PENDING_REVIEW"))} icon="receipt" />
-        <StatCard label="معتمدة" value={String(countOf("APPROVED"))} icon="check" />
+        <StatCard label="Receipts awaiting a decision" value={String(countOf("PENDING_REVIEW"))} icon="receipt" />
+        <StatCard label="Approved" value={String(countOf("APPROVED"))} icon="check" />
         <StatCard label="Rejected" value={String(countOf("REJECTED"))} icon="alert" />
       </div>
 
       <Card>
-        <CardHead title={`إيصالات طلبات الخدمات (${pending.length})`} />
+        <CardHead title={`Service order receipts (${pending.length})`} />
         {pending.length === 0 ? (
-          <EmptyState icon="check" title="لا إيصالات بانتظار القرار" body="كل إيصال تمت مراجعته." />
+          <EmptyState icon="check" title="No receipts awaiting a decision" body="Every receipt has been reviewed." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-3)", padding: "var(--s-3)" }}>
             {pending.map((payment) => {
@@ -136,7 +136,7 @@ export default async function AdminPayments({
                     <strong>{payment.order.orderNo}</strong>
                     <span>{formatMoney(payment.amount)}</span>
                     <Chip tone={amountMatches ? "ok" : "danger"}>
-                      {amountMatches ? "المبلغ مطابق" : `المبلغ لا يطابق إجمالي ${formatMoney(payment.order.total)}`}
+                      {amountMatches ? "The amount matches" : `The amount does not match the total of ${formatMoney(payment.order.total)}`}
                     </Chip>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
                       {payment.order.customer.displayName} · {payment.order.customer.email}
@@ -145,25 +145,25 @@ export default async function AdminPayments({
                     {payment.receiptUrl ? (
                       <a className="gx-link" href={`/api/admin/receipts/service/${payment.id}`} target="_blank" rel="noreferrer">Receipt</a>
                     ) : (
-                      <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>لا صورة إيصال</span>
+                      <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>No receipt image</span>
                     )}
                   </div>
                   <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
                     <form action={decide}>
                       <input type="hidden" name="paymentId" value={payment.id} />
                       <input type="hidden" name="status" value="APPROVED" />
-                      <Button type="submit" disabled={!amountMatches}>اعتماد الدفع</Button>
+                      <Button type="submit" disabled={!amountMatches}>Approve the payment</Button>
                     </form>
                     <form action={decide} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center", flex: "1 1 320px" }}>
                       <input type="hidden" name="paymentId" value={payment.id} />
                       <input type="hidden" name="status" value="REJECTED" />
                       <input
                         name="reviewNote"
-                        placeholder="سبب الرفض (مطلوب)"
-                        aria-label="سبب الرفض"
+                        placeholder="Reason for rejection (required)"
+                        aria-label="Reason for rejection"
                         style={{ flex: "1 1 180px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
                       />
-                      <Button type="submit" variant="secondary">رفض</Button>
+                      <Button type="submit" variant="secondary">Reject</Button>
                     </form>
                   </div>
                 </div>
@@ -174,14 +174,14 @@ export default async function AdminPayments({
       </Card>
 
       <Card>
-        <CardHead title="آخر قرارات اشتراكات المتاجر" />
+        <CardHead title="The latest store subscription decisions" />
         {storeHistory.length === 0 ? (
-          <EmptyState icon="store" title="لا قرارات بعد" body="كل قرار على إيصال اشتراك يظهر هنا بتاريخه وسببه." />
+          <EmptyState icon="store" title="No decisions yet" body="Every decision on a subscription receipt appears here with its date and reason." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {storeHistory.map((payment) => (
               <div key={payment.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
-                <strong>{payment.store?.name ?? "طلب اشتراك (متجر لسه مش موجود)"}</strong>
+                <strong>{payment.store?.name ?? "Subscription request (no store yet)"}</strong>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{payment.planName}</span>
                 <span>{formatMoney(payment.amount)}</span>
                 <Chip tone={payment.status === "APPROVED" ? "ok" : "danger"}>{STORE_PAYMENT_LABEL[payment.status] ?? payment.status}</Chip>

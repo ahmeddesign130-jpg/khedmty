@@ -31,9 +31,9 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  ACTIVE: "نشط",
-  PENDING: "بانتظار التفعيل",
-  SUSPENDED: "موقوف",
+  ACTIVE: "Active",
+  PENDING: "Awaiting activation",
+  SUSPENDED: "Suspended",
 };
 
 /* SUPER_ADMIN is deliberately not assignable from this screen: adding an
@@ -50,11 +50,11 @@ async function updateUser(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "ADMIN_USER_UPDATE"), { limit: 60, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/users?error=${encodeURIComponent("محاولات كثيرة في وقت قصير، انتظر قليلاً.")}`);
+    redirect(`/admin/users?error=${encodeURIComponent("Too many attempts in a short time. Wait a moment.")}`);
   }
 
   const userId = String(formData.get("userId") || "");
-  if (!userId) redirect(`/admin/users?error=${encodeURIComponent("لم يُحدَّد الحساب.")}`);
+  if (!userId) redirect(`/admin/users?error=${encodeURIComponent("No account was given.")}`);
 
   // The owner record is refused here, before anything is written.
   const guard = await guardUserMutation({ targetId: userId });
@@ -62,10 +62,10 @@ async function updateUser(formData: FormData) {
 
   const role = roleSchema.safeParse(String(formData.get("role") || ""));
   const status = statusSchema.safeParse(String(formData.get("status") || ""));
-  if (!role.success && !status.success) redirect(`/admin/users?error=${encodeURIComponent("تغيير غير معروف.")}`);
+  if (!role.success && !status.success) redirect(`/admin/users?error=${encodeURIComponent("Unknown change.")}`);
 
   const before = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, status: true } });
-  if (!before) redirect(`/admin/users?error=${encodeURIComponent("الحساب غير موجود.")}`);
+  if (!before) redirect(`/admin/users?error=${encodeURIComponent("That account does not exist.")}`);
 
   await prisma.user.update({
     where: { id: userId },
@@ -137,14 +137,14 @@ export default async function AdminUsers({
   const ownerEmail = (settings?.ownerEmail || "").trim().toLowerCase();
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث بالبريد أو الاسم">
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search by email or name">
       <PageTitle
-        title="الحسابات والمتاجر"
-        subtitle={`${total} حساب على المنصة. الدور والحالة يتغيّران من هنا، وحساب المالك محمي من أي تغيير.`}
+        title="Accounts and stores"
+        subtitle={`${total} accounts on the platform. The role and the status change from here, and the owner account is protected from any change.`}
       />
 
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
-      {params.ok ? <Alert tone="ok">تم تسجيل التغيير في سجل التدقيق.</Alert> : null}
+      {params.ok ? <Alert tone="ok">The change was written to the audit log.</Alert> : null}
 
       <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "0 0 var(--s-2)" }}>
         {Object.keys(ROLE_LABEL).map((role) => (
@@ -157,7 +157,7 @@ export default async function AdminUsers({
       {/* The filters live in the results card: a separate card above it pushed
           every row below the fold on a laptop screen. */}
       <Card>
-        <CardHead title={`النتائج (${users.length})`} />
+        <CardHead title={`Results (${users.length})`} />
         <form
           action="/admin/users"
           method="GET"
@@ -166,26 +166,26 @@ export default async function AdminUsers({
           <input
             name="q"
             defaultValue={query}
-            placeholder="بريد أو اسم"
-            aria-label="بحث بالبريد أو الاسم"
+            placeholder="Email or name"
+            aria-label="Search by email or name"
             style={{ flex: "1 1 220px", padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
           />
-          <select name="role" defaultValue={roleFilter.success ? roleFilter.data : ""} aria-label="الدور" style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}>
-            <option value="">كل الأدوار</option>
+          <select name="role" defaultValue={roleFilter.success ? roleFilter.data : ""} aria-label="Role" style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}>
+            <option value="">All roles</option>
             {Object.keys(ROLE_LABEL).map((role) => (
               <option key={role} value={role}>{ROLE_LABEL[role]}</option>
             ))}
           </select>
-          <select name="status" defaultValue={statusFilter.success ? statusFilter.data : ""} aria-label="الحالة" style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}>
-            <option value="">كل الحالات</option>
+          <select name="status" defaultValue={statusFilter.success ? statusFilter.data : ""} aria-label="Status" style={{ padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}>
+            <option value="">All statuses</option>
             {Object.keys(STATUS_LABEL).map((status) => (
               <option key={status} value={status}>{STATUS_LABEL[status]}</option>
             ))}
           </select>
-          <Button type="submit" variant="secondary">عرض</Button>
+          <Button type="submit" variant="secondary">View</Button>
         </form>
         {users.length === 0 ? (
-          <EmptyState icon="users" title="لا حسابات مطابقة" body="جرّب بحثاً أوسع أو أزل التصفية." />
+          <EmptyState icon="users" title="No matching accounts" body="Try a wider search or clear the filter." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {users.map((user) => {
@@ -201,7 +201,7 @@ export default async function AdminUsers({
                     </Chip>
                     {user.store ? (
                       <span style={{ fontSize: "var(--text-sm)" }}>
-                        متجر: {user.store.name} ({user.store.slug})
+                        Store: {user.store.name} ({user.store.slug})
                       </span>
                     ) : null}
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
@@ -211,26 +211,26 @@ export default async function AdminUsers({
 
                   {isOwnerRow ? (
                     <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                      حساب مالك المنصة: لا يمكن تغيير دوره أو حالته أو بريده أو حذفه من أي شاشة.
+                      The platform owner account: no screen can change its role, status or email, or delete it.
                     </p>
                   ) : (
                     <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
                       <form action={updateUser} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap" }}>
                         <input type="hidden" name="userId" value={user.id} />
-                        <select name="role" defaultValue={user.role} aria-label={`دور ${user.email}`} style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border)" }}>
+                        <select name="role" defaultValue={user.role} aria-label={`Role for ${user.email}`} style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid var(--border)" }}>
                           {Object.keys(ROLE_LABEL)
                             .filter((role) => role !== "SUPER_ADMIN")
                             .map((role) => (
                               <option key={role} value={role}>{ROLE_LABEL[role]}</option>
                             ))}
                         </select>
-                        <Button type="submit" variant="secondary">حفظ الدور</Button>
+                        <Button type="submit" variant="secondary">Save the role</Button>
                       </form>
                       <form action={updateUser}>
                         <input type="hidden" name="userId" value={user.id} />
                         <input type="hidden" name="status" value={user.status === "ACTIVE" ? "SUSPENDED" : "ACTIVE"} />
                         <Button type="submit" variant={user.status === "ACTIVE" ? "secondary" : "primary"}>
-                          {user.status === "ACTIVE" ? "إيقاف الحساب" : "تفعيل الحساب"}
+                          {user.status === "ACTIVE" ? "Suspend the account" : "Activate the account"}
                         </Button>
                       </form>
                     </div>

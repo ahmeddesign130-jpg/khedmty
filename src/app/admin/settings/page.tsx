@@ -47,13 +47,13 @@ async function saveDeliveryFee(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "DELIVERY_FEE"), { limit: 10, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/settings?fee=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+    redirect(`/admin/settings?fee=${encodeURIComponent("Too many attempts in a short time.")}`);
   }
 
   const raw = String(formData.get("deliveryFeeFlat") || "").trim();
   const value = raw === "" ? null : Math.trunc(Number(raw));
   if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100000)) {
-    redirect(`/admin/settings?fee=${encodeURIComponent("اكتب مبلغاً صحيحاً بالجنيه، أو اتركه فارغاً ليبقى غير محدد.")}`);
+    redirect(`/admin/settings?fee=${encodeURIComponent("Enter a whole amount in pounds, or leave it empty to keep it unset.")}`);
   }
 
   await prisma.platformSettings.upsert({
@@ -71,7 +71,7 @@ async function saveDeliveryFee(formData: FormData) {
   revalidatePath("/admin/settings");
   revalidatePath("/cart");
   revalidatePath("/checkout");
-  redirect(`/admin/settings?fee=${encodeURIComponent(value === null ? "التوصيل الآن غير محدد، ولن يكتمل أي طلب حتى تحدده." : `تم ضبط التوصيل على ${value} ج.م.`)}`);
+  redirect(`/admin/settings?fee=${encodeURIComponent(value === null ? "Delivery is unset right now, and no order can complete until you set it." : `Delivery set to ${value} EGP.`)}`);
 }
 
 /**
@@ -86,16 +86,16 @@ async function saveTransferDestination(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "TRANSFER_DESTINATION"), { limit: 10, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/settings?transfer=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+    redirect(`/admin/settings?transfer=${encodeURIComponent("Too many attempts in a short time.")}`);
   }
 
   const label = String(formData.get("label") || "").trim();
   const number = String(formData.get("number") || "").replace(/[\s-]/g, "").trim();
   if (label.length < 3 || label.length > 60) {
-    redirect(`/admin/settings?transfer=${encodeURIComponent("اكتب اسم الطريقة اللي بتقبلها، بين ٣ و٦٠ حرفاً.")}`);
+    redirect(`/admin/settings?transfer=${encodeURIComponent("Enter the name of the method you accept, between 3 and 60 characters.")}`);
   }
   if (!/^01[0-9]{9}$/.test(number)) {
-    redirect(`/admin/settings?transfer=${encodeURIComponent("رقم التحويل لازم يكون ١١ رقماً يبدأ بـ 01.")}`);
+    redirect(`/admin/settings?transfer=${encodeURIComponent("The transfer number must be 11 digits starting with 01.")}`);
   }
 
   const current = await prisma.paymentDestination.findFirst({ where: { isActive: true }, orderBy: { sortOrder: "asc" } });
@@ -113,7 +113,7 @@ async function saveTransferDestination(formData: FormData) {
   });
   revalidatePath("/admin/settings");
   revalidatePath("/open-store/payment");
-  redirect(`/admin/settings?transfer=${encodeURIComponent("تم تحديث بيانات التحويل.")}`);
+  redirect(`/admin/settings?transfer=${encodeURIComponent("Transfer details updated.")}`);
 }
 
 async function createExport() {
@@ -129,7 +129,7 @@ async function createExport() {
   redirect(
     result.ok
       ? `/admin/settings?exported=${result.export.id}`
-      : `/admin/settings?reset=${encodeURIComponent(result.problems.join(" · ") || "تعذر إنشاء ملف التصدير.")}`,
+      : `/admin/settings?reset=${encodeURIComponent(result.problems.join(" · ") || "Could not create the export file.")}`,
   );
 }
 
@@ -164,23 +164,23 @@ export default async function AdminSettings({
   const latestExport = settled(exportResult, null, "export");
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الإدارة">
-      <PageTitle title="إعدادات المنصة" subtitle="المالك، والخطط، ورقم التحويل، ومنطقة الخطر." />
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
+      <PageTitle title="Platform settings" subtitle="The owner, the plans, the transfer number and the danger zone." />
 
       <Card>
-        <CardHead title="المالك" />
+        <CardHead title="Owner" />
         <p style={{ padding: "0 var(--s-3) var(--s-3)" }}>
-          {settings?.ownerEmail || "لم يُحدَّد بعد"} — هذا الحساب لا يمكن حذفه أو تعطيله أو تغيير دوره من أي شاشة.
+          {settings?.ownerEmail || "Not set yet"} — this account cannot be deleted, suspended or have its role changed from any screen.
         </p>
       </Card>
 
       <Card>
-        <CardHead title="سعر التوصيل" />
+        <CardHead title="Delivery price" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
             {settings?.deliveryFeeFlat === null || settings?.deliveryFeeFlat === undefined
-              ? "غير محدد الآن: لا يكتمل أي طلب في السوق حتى تضبط المبلغ، ولا تظهر كلمة «مجاناً» في أي شاشة."
-              : `المبلغ الحالي ${formatMoney(settings.deliveryFeeFlat)} على كل طلب.`}
+              ? "Unset right now: no marketplace order completes until you set the amount, and the word free appears on no screen."
+              : `The current amount is ${formatMoney(settings.deliveryFeeFlat)} on every order.`}
           </p>
           {params.fee ? <Alert tone={settings?.deliveryFeeFlat === null || settings?.deliveryFeeFlat === undefined ? "warn" : "ok"}>{params.fee}</Alert> : null}
           <form action={saveDeliveryFee} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
@@ -191,56 +191,56 @@ export default async function AdminSettings({
               step={1}
               inputMode="numeric"
               defaultValue={settings?.deliveryFeeFlat ?? ""}
-              placeholder="مثلاً 25"
-              aria-label="سعر التوصيل بالجنيه"
+              placeholder="For example 25"
+              aria-label="Delivery price in pounds"
               style={{ flex: "0 1 160px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
             />
-            <Button type="submit">حفظ سعر التوصيل</Button>
+            <Button type="submit">Save the delivery price</Button>
             <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-              اتركه فارغاً لإلغاء التحديد ووقف إتمام الطلبات.
+              Leave it empty to unset it and stop orders completing.
             </span>
           </form>
         </div>
       </Card>
 
       <Card>
-        <CardHead title="بيانات التحويل" />
+        <CardHead title="Transfer details" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-            دي اللي بتظهر للتاجر في صفحة دفع الاشتراك: اسم الطريقة اللي بتقبلها، والرقم اللي بيحوّل عليه.
+            This is what the merchant sees on the subscription payment page: the name of the method you accept, and the number they transfer to.
           </p>
-          {params.transfer ? <Alert tone={params.transfer.startsWith("تم") ? "ok" : "warn"}>{params.transfer}</Alert> : null}
+          {params.transfer ? <Alert tone={params.transfer.startsWith("Done") ? "ok" : "warn"}>{params.transfer}</Alert> : null}
           <form action={saveTransferDestination} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
             <input
               name="label"
-              defaultValue={transfer?.label ?? "اتصالات كاش أو أي طريقة تحويل"}
-              aria-label="اسم طريقة التحويل"
+              defaultValue={transfer?.label ?? "Etisalat Cash or any transfer method"}
+              aria-label="Transfer method name"
               maxLength={60}
               style={{ flex: "1 1 240px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
             />
             <input
               name="number"
               defaultValue={transfer?.number ?? "01144091951"}
-              aria-label="رقم التحويل"
+              aria-label="Transfer number"
               dir="ltr"
               inputMode="numeric"
               maxLength={11}
               style={{ flex: "0 1 170px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
             />
-            <Button type="submit">حفظ بيانات التحويل</Button>
+            <Button type="submit">Save the transfer details</Button>
           </form>
         </div>
       </Card>
 
       <Card>
-        <CardHead title="خطط الاشتراك" />
+        <CardHead title="Subscription plans" />
         <ul style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           {plans.map((plan) => (
-            <li key={plan.id}>{plan.name} · {formatMoney(plan.price)} · {plan.months} شهر</li>
+            <li key={plan.id}>{plan.name} · {formatMoney(plan.price)} · {plan.months} months</li>
           ))}
         </ul>
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
-          رقم التحويل: {destination ? <>{destination.label} — <span dir="ltr">{destination.number}</span></> : "تعذر تحميل بيانات التحويل الآن."}
+          Transfer number: {destination ? <>{destination.label} — <span dir="ltr">{destination.number}</span></> : "Could not load the transfer details right now."}
         </p>
       </Card>
 
@@ -248,7 +248,7 @@ export default async function AdminSettings({
         <CardHead title="Sign out" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ color: "var(--ink-muted)", margin: 0 }}>
-            يقفل جلستك على هذا الجهاز ويرجعك للصفحة الرئيسية كزائر. الطلبات والمتاجر وإعداداتك تفضل زي ما هي.
+            Closes your session on this device and returns you to the homepage as a guest. Orders, stores and your settings stay as they are.
           </p>
           <form action="/api/auth/logout" method="POST" style={{ margin: 0 }}>
             <Button type="submit" variant="secondary">Sign out of the account</Button>
@@ -257,14 +257,14 @@ export default async function AdminSettings({
       </Card>
 
       <Card>
-        <CardHead title="منطقة الخطر" />
+        <CardHead title="Danger zone" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
           <Alert tone="warn">
-            حذف كل الحسابات ما عدا حسابك. لا يمكن التراجع. اقرأ الأرقام قبل التأكيد.
+            Delete every account except yours. This cannot be undone. Read the numbers before confirming.
           </Alert>
           {params.reset && params.reset !== "done" ? <Alert tone="error">{params.reset}</Alert> : null}
-          {params.reset === "done" ? <Alert tone="ok">تم الحذف. ملف التصدير باقٍ كما هو ويمكن تنزيله.</Alert> : null}
-          {!preview.ok ? <Alert tone="warn">تعذر حساب أرقام الحذف الآن. لم يُحذف شيء — حدّث الصفحة بعد لحظة قبل أي محاولة حذف.</Alert> : null}
+          {params.reset === "done" ? <Alert tone="ok">Deleted. The export file stays as it is and can be downloaded.</Alert> : null}
+          {!preview.ok ? <Alert tone="warn">Could not count what would be deleted. Nothing was deleted; refresh in a moment before trying again.</Alert> : null}
           <ul style={{ margin: "var(--s-3) 0", display: "grid", gap: 6, opacity: preview.ok ? 1 : 0.4 }}>
             {Object.entries(preview.counts).map(([label, count]) => (
               <li key={label} style={{ display: "flex", justifyContent: "space-between", maxWidth: 420 }}>
@@ -278,40 +278,40 @@ export default async function AdminSettings({
             </li>
           </ul>
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-            يبقى: حسابك ومفاتيح الدخول الخاصة به، إعدادات المنصة، الخطط، أرقام التحويل، كتالوج نقاط البيع (المنتجات والتصنيفات والموردين وإعداداته)، وسجل العمليات.
+            What stays: your account and its sign-in keys, the platform settings, the plans, the transfer numbers, the POS catalogue (products, categories, suppliers and its settings), and the operations log.
           </p>
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--s-3)", marginTop: "var(--s-3)" }}>
-            <h3 style={{ margin: 0 }}>١. ملف بما سيُحذف</h3>
+            <h3 style={{ margin: 0 }}>1. A file of what will be deleted</h3>
             <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginTop: 6 }}>
-              ملف تصدير بيانات، وليس نسخة احتياطية لقاعدة البيانات. يحفظ صفوف كل الجداول التي يحذفها هذا الإجراء،
-              ولا يحفظ الملفات المرفوعة (صور البطاقات والإيصالات وملفات التسليم)، ولا كلمات المرور، ولا مفاتيح الدخول.
+              A data export, not a database backup. It saves the rows of every table this action deletes,
+              and it does not save uploaded files (ID photos, receipts and delivery files), passwords or sign-in keys.
             </p>
             {latestExport ? (
               <p style={{ display: "grid", gap: 4 }}>
-                <span>آخر ملف: {formatDateTime(latestExport.createdAt)} · {formatNumber(latestExport.totalRows)} صف · {formatNumber(Math.max(1, Math.round(latestExport.sizeBytes / 1024)))} ك.ب</span>
-                <a href={`/api/admin/exports/${latestExport.id}`} style={{ fontWeight: 700 }}>تنزيل الملف</a>
+                <span>Last file: {formatDateTime(latestExport.createdAt)} · {formatNumber(latestExport.totalRows)} rows · {formatNumber(Math.max(1, Math.round(latestExport.sizeBytes / 1024)))} KB</span>
+                <a href={`/api/admin/exports/${latestExport.id}`} style={{ fontWeight: 700 }}>Download the file</a>
               </p>
             ) : (
-              <p style={{ color: "var(--ink-muted)" }}>لا يوجد ملف بعد. أنشئ ملفًا ثم احفظه عندك قبل أي حذف.</p>
+              <p style={{ color: "var(--ink-muted)" }}>No file yet. Create one and keep it before any deletion.</p>
             )}
             <form action={createExport} style={{ marginTop: "var(--s-2)" }}>
-              <Button type="submit" variant="secondary">إنشاء ملف التصدير</Button>
+              <Button type="submit" variant="secondary">Create the export file</Button>
             </form>
           </div>
 
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--s-3)", marginTop: "var(--s-3)" }}>
-            <h3 style={{ margin: 0 }}>٢. التأكيد والحذف</h3>
+            <h3 style={{ margin: 0 }}>2. Confirm and delete</h3>
             <form action={reset} style={{ display: "grid", gap: "var(--s-2)", maxWidth: 420, marginTop: "var(--s-2)" }}>
               <input type="hidden" name="exportId" value={latestExport?.id ?? ""} />
               <label style={{ fontSize: "var(--text-sm)" }}>
-                اكتب «{RESET_PHRASE}» للتأكيد
+                Type {RESET_PHRASE} to confirm
                 <input name="phrase" required disabled={!latestExport} className="gx-input" style={{ marginTop: 6 }} />
               </label>
-              <Button type="submit" variant="secondary" disabled={!latestExport}>حذف كل الحسابات</Button>
+              <Button type="submit" variant="secondary" disabled={!latestExport}>Delete every account</Button>
             </form>
             {!latestExport ? (
               <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                الحذف معطّل حتى يوجد ملف تصدير جاهز. ولو تغيّرت البيانات بعد التصدير يتوقف الحذف ويطلب ملفًا جديدًا.
+                Deletion stays disabled until an export is ready. If the data changes after the export, deletion stops and asks for a new file.
               </p>
             ) : null}
           </div>
