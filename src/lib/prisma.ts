@@ -210,6 +210,12 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `CREATE INDEX IF NOT EXISTS "DataExport_createdAt_idx" ON public."DataExport"("createdAt")`
       );
+      // The category colour. The schema has always declared it; a database built
+      // before it was added never received it, so reading a category failed.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Category"
+         ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT '#f47721'`
+      );
       // A storefront product's marketplace category, so a customer can browse one
       // category across every store. Nullable: an uncategorised product still
       // sells from its own store page.
