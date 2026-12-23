@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Icon } from "@/components/ui/icon";
+import { MerchantHeader } from "@/components/merchant-header";
 
 /**
  * Step one: the account.
@@ -66,12 +67,7 @@ export default function OpenStorePage() {
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 620, margin: "0 auto" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--s-2)", marginBottom: "var(--s-3)" }}>
-            <Link href="/" className="gx-brand" aria-label="تجاري">
-              <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-              <span>تجاري</span>
-            </Link>
-          </div>
+          <MerchantHeader />
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", margin: 0 }}>الخطوة ١ من ٣ · حساب التاجر</p>
           <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, margin: "6px 0 var(--s-2)" }}>اعمل حسابك الأول</h1>
           <p style={{ color: "var(--ink-muted)", marginBottom: "var(--s-4)" }}>

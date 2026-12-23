@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
 import StoreLink from "@/components/store-link";
+import { MerchantHeader } from "@/components/merchant-header";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function StoreStatusPage() {
       <main dir="rtl" className="gx-shell gx-market">
         <div className="gx-mesh" aria-hidden="true" />
         <div className="gx-public-main">
+          <div style={{ maxWidth: 760, margin: "0 auto" }}><MerchantHeader /></div>
           <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 760, margin: "0 auto" }}>
             <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>الخطوة ٣ من ٣</p>
             <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>
@@ -73,6 +75,7 @@ export default async function StoreStatusPage() {
     <main dir="rtl" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
+        <div style={{ maxWidth: 760, margin: "0 auto" }}><MerchantHeader /></div>
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 760, margin: "0 auto" }}>
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>الخطوة ٣ من ٣</p>
           <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>{state.title}</h1>

@@ -82,9 +82,9 @@ export default async function StorePaymentPage() {
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main pay-wrap">
         <header className="pay-top gx-page-bar">
-          <Link href="/" className="gx-brand" aria-label="تجاري">
-            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={32} height={32} />
-            <span>تجاري</span>
+          <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={30} height={30} />
+            <span>تجاري للتجار</span>
           </Link>
           <ol className="pay-steps">
             <li className="pay-step" data-state="done">

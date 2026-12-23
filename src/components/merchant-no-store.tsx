@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button, Card } from "@/components/ui/primitives";
+import { MerchantHeader } from "@/components/merchant-header";
 
 /**
  * What a merchant sees before his store exists.
@@ -13,6 +14,7 @@ export function MerchantNoStore({ name }: { name?: string | null }) {
     <main dir="rtl" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 720, margin: "0 auto", padding: "var(--s-4) var(--s-4) 96px" }}>
+        <MerchantHeader />
         <Card>
           <div style={{ padding: "var(--s-5)", display: "grid", gap: "var(--s-3)" }}>
             <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800 }}>

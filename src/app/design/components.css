@@ -410,3 +410,14 @@ body:has(.gx-side) { padding-top: 0 !important; }
 /* The floating menu belongs to the browsing screens. On a sign-in or recovery
    card it is the wrong control in the wrong place, so it steps aside there. */
 body:has(.gx-auth) .khedmty-menu-trigger { display: none !important; }
+
+/* ---- The merchant area -------------------------------------------------- */
+/* Buying a shop and running it live here, under one name and one header, apart
+   from the marketplace a customer shops in. The brand is the same; the label and
+   the way back make the difference plain. */
+.merchant-bar { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-3); flex-wrap: wrap; }
+.merchant-brand { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 800; color: var(--ink-strong); text-decoration: none; }
+.merchant-brand .gx-brand-mark { width: 26px; height: 26px; }
+.merchant-back { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 var(--s-3); border-radius: var(--r-full);
+  background: var(--surface-raised); border: 1px solid var(--line); color: var(--accent-text); font-size: var(--text-sm); font-weight: 700; text-decoration: none; }
+.merchant-bar .gx-link { margin-inline-start: 0; }

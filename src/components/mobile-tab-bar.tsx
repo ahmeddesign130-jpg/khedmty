@@ -20,6 +20,7 @@ const HIDDEN_PREFIXES = [
   "/pending",
   "/design",
   "/checkout",
+  "/pricing",
 ];
 
 const MORE_LINKS: { href: string; label: string; icon: "grid" | "search" | "clipboard-list" | "briefcase" | "bell" | "message" | "settings" | "plus-circle" }[] = [
@@ -30,7 +31,7 @@ const MORE_LINKS: { href: string; label: string; icon: "grid" | "search" | "clip
   { href: "/notifications", label: "الإشعارات", icon: "bell" },
   { href: "/complaints", label: "الشكاوى", icon: "message" },
   { href: "/settings", label: "الإعدادات", icon: "settings" },
-  { href: "/open-store", label: "افتح متجرك", icon: "plus-circle" },
+  { href: "/open-store", label: "تجاري للتجار", icon: "plus-circle" },
 ];
 
 function isCurrent(pathname: string, href: string) {

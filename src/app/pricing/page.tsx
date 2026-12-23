@@ -2,11 +2,12 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Button, Card } from "@/components/ui/primitives";
 import { DEFAULT_PLANS } from "@/lib/merchant-onboarding";
+import { MerchantHeader } from "@/components/merchant-header";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "الاشتراك | تجاري",
+  title: "اشتراك المتجر · تجاري للتجار",
   description: "خطط اشتراك المتجر على تجاري: الشهري والسنوي، وما يحصل عليه التاجر مقابل الاشتراك.",
 };
 
@@ -43,20 +44,8 @@ export default async function PricingPage() {
   return (
     <div className="gx-shell gx-market" dir="rtl">
       <div className="gx-mesh" aria-hidden="true" />
-      <header className="gx-public-head">
-        <div className="gx-public-bar">
-          <Link href="/" className="gx-brand" aria-label="تجاري">
-            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
-          </Link>
-        </div>
-        <div className="gx-cat-strip">
-          <Link href="/search" className="gx-cat">كل المتاجر</Link>
-          <Link href="/pricing" className="gx-cat" aria-current="page">الاشتراك</Link>
-        </div>
-      </header>
-
       <main className="gx-public-main">
+        <MerchantHeader />
         <section>
           <div className="gx-row-head">
             <h1>اشتراك المتجر</h1>

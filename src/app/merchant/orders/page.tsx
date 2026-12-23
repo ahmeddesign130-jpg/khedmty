@@ -54,9 +54,9 @@ export default async function MerchantOrders() {
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
-          <Link href="/" className="gx-brand" aria-label="تجاري">
-            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+          <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={26} height={26} />
+            <span>تجاري للتجار</span>
           </Link>
           <Link className="gx-link" href="/merchant/products" style={{ marginInlineStart: "auto" }}>
             <Icon name="box" size={16} /> المنتجات

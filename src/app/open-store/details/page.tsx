@@ -5,6 +5,7 @@ import { formatMoney } from "@/lib/pos-time.mjs";
 import { Icon } from "@/components/ui/icon";
 import StoreForm from "./StoreForm";
 import "../payment/payment.css";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "بيانات المتجر | تجاري", robots: { index: false, follow: false } };
@@ -36,10 +37,10 @@ export default async function StoreDetailsPage() {
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main pay-wrap">
         <header className="pay-top gx-page-bar">
-          <span className="gx-brand">
-            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={32} height={32} />
-            <span>تجاري</span>
-          </span>
+          <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={30} height={30} />
+            <span>تجاري للتجار</span>
+          </Link>
           <ol className="pay-steps">
             <li className="pay-step" data-state="done"><span className="pay-step-dot" aria-hidden="true">✓</span> الحساب</li>
             <li className="pay-step" data-state="done"><span className="pay-step-dot" aria-hidden="true">✓</span> الدفع</li>
