@@ -154,17 +154,6 @@ main .gx-search input:not([type="checkbox"]):not([type="radio"]),
   .gx-stat-v { font-size: var(--text-xl); }
   .gx-card { padding: var(--s-3); }
 }
-@media (max-width: 768px) {
-  /* The dock floats over the page. On a 390-wide screen the home's empty-state
-     card ended underneath it, so the card's call to action arrived half covered.
-     The card is trimmed until that action clears the dock on arrival, and the
-     hero loses a little padding so the card starts higher. */
-  .gx-empty { padding: 12px var(--s-4); gap: 6px; }
-  .gx-row-head { margin-bottom: var(--s-2); }
-  .gx-empty-icon { width: 42px; height: 42px; border-radius: var(--r-md); }
-  .gx-hero { padding: var(--s-3) var(--s-5); }
-  .gx-public-main { gap: var(--s-1); }
-}
 @media (min-width: 901px) { .gx-scrim { display: none; } .gx-menu-btn { display: none; } }
 
 /* ---- Auth --------------------------------------------------------------- */
@@ -385,4 +374,18 @@ body:has(.gx-side) { padding-top: 0 !important; }
   .gx-public-search .gx-search-go { display: none; }
   .gx-public-search .gx-search:focus-within { border-color: #f59e0b; box-shadow: 0 0 0 3px rgb(245 158 11 / 18%); }
   .gx-public-links { order: 2; }
+}
+
+/* The dock floats over the phone's page. On a 390-wide screen the home's
+   empty-state card arrived underneath it, so its call to action was half
+   covered. These rules come last on purpose: the base rules for the hero, the
+   main column and the row head sit further up this file and would otherwise win
+   on source order. The card is trimmed until the action and the card's own edge
+   clear the dock without scrolling. */
+@media (max-width: 768px) {
+  .gx-empty { padding: 12px var(--s-4); gap: 6px; }
+  .gx-empty-icon { width: 42px; height: 42px; border-radius: var(--r-md); }
+  .gx-hero { padding: var(--s-3) var(--s-5); }
+  .gx-public-main { gap: var(--s-1); }
+  .gx-row-head { margin-bottom: var(--s-2); }
 }
