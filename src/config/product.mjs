@@ -99,5 +99,5 @@ export function productHost() {
  * @returns {string}
  */
 export function productTitle(section) {
-  return section ? `${PRODUCT.nameAr} | ${section}` : `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`;
+  return section ? `${section} | ${PRODUCT.name}` : `${PRODUCT.name} | ${PRODUCT.line}`;
 }

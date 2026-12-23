@@ -27,13 +27,13 @@ const structuredData = {
   "@graph": [
     {
       "@type": "WebSite",
-      name: `${PRODUCT.nameAr} ${PRODUCT.line}`,
+      name: `${PRODUCT.name} ${PRODUCT.line}`,
       alternateName: `${PRODUCT.name} ${PRODUCT.line}`,
       url: productUrl("/"),
     },
     {
       "@type": "Organization",
-      name: PRODUCT.nameAr,
+      name: PRODUCT.name,
       alternateName: PRODUCT.name,
       url: productUrl("/"),
       logo: {
@@ -47,8 +47,8 @@ const structuredData = {
 };
 
 export const metadata: Metadata = {
-  title: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
-  description: "سوق المتاجر المصرية: اطلب من متاجر مدينتك الموثقة، وادفع عند الاستلام أو بالمحفظة.",
+  title: `${PRODUCT.name} | ${PRODUCT.line}`,
+  description: "The Egyptian store marketplace: order from verified stores in your city, and pay on delivery or with your wallet.",
   applicationName: `${PRODUCT.name} ${PRODUCT.line}`,
   ...(productBaseUrl() ? { metadataBase: new URL(productBaseUrl()) } : {}),
   icons: {
@@ -59,9 +59,9 @@ export const metadata: Metadata = {
     apple: [{ url: PRODUCT.logo.icon180, sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
-    description: "اطلب من متاجر مدينتك الموثقة، وادفع عند الاستلام أو بالمحفظة.",
-    siteName: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
+    title: `${PRODUCT.name} | ${PRODUCT.line}`,
+    description: "Order from verified stores in your city, and pay on delivery or with your wallet.",
+    siteName: `${PRODUCT.name} | ${PRODUCT.line}`,
     locale: "ar_EG",
     type: "website",
     images: [
@@ -69,14 +69,14 @@ export const metadata: Metadata = {
         url: logoUrl,
         width: 512,
         height: 512,
-        alt: `شعار ${PRODUCT.nameAr}`,
+        alt: `${PRODUCT.name} logo`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${PRODUCT.nameAr} | ${PRODUCT.lineAr}`,
-    description: "اطلب من متاجر مدينتك الموثقة، وادفع عند الاستلام أو بالمحفظة.",
+    title: `${PRODUCT.name} | ${PRODUCT.line}`,
+    description: "Order from verified stores in your city, and pay on delivery or with your wallet.",
     images: [logoUrl],
   },
   verification: {
@@ -118,7 +118,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {/* The mark alone, pinned to one side. A word beside it made a pill wide
             enough to run into a page's own header, so the name lives in the
             accessible label instead of on the screen. */}
-        <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand">
+        <Link href="/" aria-label={`${PRODUCT.name} - Home`} className="khedmty-global-brand">
           <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
         </Link>
         {children}
