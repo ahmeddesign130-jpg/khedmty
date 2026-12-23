@@ -15,7 +15,7 @@ export const metadata = {
  */
 export default function TermsPage() {
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 820, margin: "0 auto" }}>
