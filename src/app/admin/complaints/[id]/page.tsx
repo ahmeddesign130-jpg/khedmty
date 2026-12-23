@@ -97,7 +97,7 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
       </Card>
 
       <Card>
-        <CardHead title="صور البطاقة" />
+        <CardHead title="ID card photos" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
             إظهارها لمقدّم الشكوى قرار لا يمكن التراجع عنه. لو مش متأكد، ارفض الآن وراجع الورق أولًا.
@@ -114,7 +114,7 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
         <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
           {complaint.status !== "OPEN" ? (
             <Alert tone="ok">
-              تم البت: {complaint.status === "UPHELD" ? "مؤيَّدة" : "مرفوضة"} · {complaint.decidedAt ? formatDateTime(complaint.decidedAt) : ""}
+              تم البت: {complaint.status === "UPHELD" ? "مؤيَّدة" : "Rejected"} · {complaint.decidedAt ? formatDateTime(complaint.decidedAt) : ""}
               {complaint.releasedFront || complaint.releasedBack ? " · تم إظهار صور البطاقة لمقدّم الشكوى" : " · لم تُظهر أي صور"}
             </Alert>
           ) : (

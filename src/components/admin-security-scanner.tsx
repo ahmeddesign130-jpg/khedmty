@@ -22,7 +22,7 @@ export function SecurityScanner() {
       if (!response.ok) throw new Error(data?.message || "تعذر إكمال الفحص.");
       setReport(data as Report);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
+      setError(cause instanceof Error ? cause.message : "Something unexpected went wrong.");
     } finally {
       setBusy(false);
     }

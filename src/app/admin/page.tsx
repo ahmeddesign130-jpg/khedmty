@@ -8,8 +8,8 @@ import { Card, CardHead, Chip, PageTitle, StatCard } from "@/components/ui/primi
 export const dynamic = "force-dynamic";
 
 const STATUS_LABEL: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار الدفع",
-  PENDING_REVIEW: "بانتظار المراجعة",
+  PENDING_PAYMENT: "Awaiting payment",
+  PENDING_REVIEW: "Awaiting review",
   ACTIVE: "نشط",
   SUSPENDED: "موقوف",
   EXPIRED: "منتهي",

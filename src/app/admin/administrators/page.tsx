@@ -28,7 +28,7 @@ const PERMISSION_LABEL: Record<string, string> = {
   USERS: "الحسابات",
   ORDERS: "الطلبات",
   PAYMENTS: "المدفوعات والإيصالات",
-  COMPLAINTS: "الشكاوى",
+  COMPLAINTS: "Complaints",
   REPORTS: "التقارير",
 };
 

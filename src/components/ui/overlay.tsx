@@ -42,7 +42,7 @@ export function Dialog({
     >
       <div className="gx-dialog-head">
         <h2>{title}</h2>
-        <button type="button" className="gx-icon-btn" aria-label="إغلاق" onClick={onClose}>
+        <button type="button" className="gx-icon-btn" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={18} />
         </button>
       </div>

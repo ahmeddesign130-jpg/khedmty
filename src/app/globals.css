@@ -2909,14 +2909,16 @@ html body button[class*="bg-[var(--brand-primary)]"] {
   .tg-tab {
     position: relative;
     z-index: 1;
-    flex: 1 1 0;
-    min-width: 0;
+    /* A label is never cut: the tab grows to its own text and only shares out the
+       space that is left, so English words stay whole at every phone width. */
+    flex: 1 1 auto;
+    min-width: max-content;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     min-height: 40px;
-    padding: 0 8px;
+    padding: 0 6px;
     border: 0;
     border-radius: 16px;
     background: transparent;
@@ -2926,9 +2928,9 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     line-height: 1.1;
     cursor: pointer;
   }
-  .tg-tab span { white-space: nowrap; }
+  .tg-tab span { white-space: nowrap; overflow: visible; }
   .tg-tab svg { color: inherit; stroke: currentColor; flex: 0 0 auto; }
-  .tg-tab-label-more { font-size: 9px; }
+  .tg-tab-label-more { font-size: inherit; }
   .tg-tab[aria-current="page"], .tg-tab.is-active {
     background: linear-gradient(180deg, #fbbf24, #f59e0b);
     color: #131921;
@@ -2984,8 +2986,8 @@ html body button[class*="bg-[var(--brand-primary)]"] {
   /* A 360-wide phone has 79px per item, and «الرئيسية» was being cut. The pills
      tighten their own padding before the label is allowed to clip. */
   @media (max-width: 380px) {
-    .tg-tabbar-inner { padding: 5px; gap: 2px; }
-    .tg-tab { padding: 0 4px; gap: 4px; font-size: 10px; }
+    .tg-tabbar-inner { padding: 5px 4px; gap: 2px; }
+    .tg-tab { padding: 0 3px; gap: 3px; font-size: 10px; }
     .tg-tab-avatar { width: 20px; height: 20px; font-size: 10px; }
     .tg-tab-badge { min-width: 14px; height: 14px; font-size: 9px; }
   }

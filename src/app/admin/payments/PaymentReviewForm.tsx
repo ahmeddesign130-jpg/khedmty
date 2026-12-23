@@ -60,7 +60,7 @@ export default function PaymentReviewForm({ paymentId, action, hasReceipt }: Pro
       <label className="block text-sm font-bold">الرقم المرجعي للتحويل (للمراجعة)
         <input name="transferReference" maxLength={120} className="mt-2 w-full rounded-xl border p-3" placeholder="اكتب الرقم المرجعي بعد مطابقته"/>
       </label>
-      <label className="block text-sm font-bold">تاريخ التحويل
+      <label className="block text-sm font-bold">Transfer date
         <input name="transferDate" type="datetime-local" className="mt-2 w-full rounded-xl border p-3"/>
       </label>
       <label className="block text-sm font-bold">ملاحظة الإدارة / سبب الرفض

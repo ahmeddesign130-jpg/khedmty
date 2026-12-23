@@ -12,13 +12,13 @@ import type { ReactNode } from "react";
 export function MerchantHeader({ children }: { children?: ReactNode }) {
   return (
     <div className="merchant-bar">
-      <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+      <Link href="/open-store" className="merchant-brand" aria-label="Togarya for merchants">
         <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={26} height={26} />
-        <span>تجاري للتجار</span>
+        <span>Togarya for merchants</span>
       </Link>
       {children}
       <Link href="/" className="merchant-back">
-        <span aria-hidden="true">←</span> المتجر
+        <span aria-hidden="true">←</span> Store
       </Link>
     </div>
   );

@@ -21,7 +21,7 @@ export default async function AdminComplaints() {
 
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الشكاوى">
-      <PageTitle title="الشكاوى" subtitle="كل شكوى تُقرأ قبل أي قرار. إظهار صور البطاقة قرار منفصل ومُسجَّل." />
+      <PageTitle title="Complaints" subtitle="كل شكوى تُقرأ قبل أي قرار. إظهار صور البطاقة قرار منفصل ومُسجَّل." />
       <Card>
         <CardHead title={`الشكاوى (${complaints.length})`} />
         {complaints.length === 0 ? (
@@ -34,7 +34,7 @@ export default async function AdminComplaints() {
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{complaint.store.name}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(complaint.createdAt)}</span>
                 <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>
-                  {complaint.status === "OPEN" ? "مفتوحة" : complaint.status === "UPHELD" ? "مؤيَّدة" : "مرفوضة"}
+                  {complaint.status === "OPEN" ? "مفتوحة" : complaint.status === "UPHELD" ? "مؤيَّدة" : "Rejected"}
                 </span>
                 <Link className="gx-link" href={`/admin/complaints/${complaint.id}`} style={{ marginInlineStart: "auto" }}>فتح</Link>
               </div>

@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
    one place, shared with the JSON route, so the rule cannot drift. */
 
 const STORE_PAYMENT_LABEL: Record<string, string> = {
-  PENDING: "بانتظار المراجعة",
+  PENDING: "Awaiting review",
   APPROVED: "معتمد",
   REJECTED: "مرفوض",
 };
@@ -119,7 +119,7 @@ export default async function AdminPayments({
       <div className="gx-grid gx-grid-stats">
         <StatCard label="إيصالات بانتظار القرار" value={String(countOf("PENDING_REVIEW"))} icon="receipt" />
         <StatCard label="معتمدة" value={String(countOf("APPROVED"))} icon="check" />
-        <StatCard label="مرفوضة" value={String(countOf("REJECTED"))} icon="alert" />
+        <StatCard label="Rejected" value={String(countOf("REJECTED"))} icon="alert" />
       </div>
 
       <Card>
@@ -143,7 +143,7 @@ export default async function AdminPayments({
                     </span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</span>
                     {payment.receiptUrl ? (
-                      <a className="gx-link" href={`/api/admin/receipts/service/${payment.id}`} target="_blank" rel="noreferrer">الإيصال</a>
+                      <a className="gx-link" href={`/api/admin/receipts/service/${payment.id}`} target="_blank" rel="noreferrer">Receipt</a>
                     ) : (
                       <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>لا صورة إيصال</span>
                     )}

@@ -15,26 +15,26 @@ export const dynamic = "force-dynamic";
 
 const SERVICE_STATUS: Record<string, string> = {
   WAITING_PROVIDER_ACCEPTANCE: "بانتظار موافقة المزوّد",
-  PENDING_PAYMENT: "بانتظار الدفع",
+  PENDING_PAYMENT: "Awaiting payment",
   PAYMENT_REVIEW: "مراجعة الدفع",
-  PAID: "مدفوع",
+  PAID: "Paid",
   IN_PROGRESS: "قيد التنفيذ",
-  DELIVERED: "تم التسليم",
+  DELIVERED: "Delivered",
   DELIVERY_REVIEW: "مراجعة التسليم",
   REVISION_REQUESTED: "طلب تعديل",
   COMPLETED: "مكتمل",
-  CANCELLED: "ملغي",
+  CANCELLED: "Cancelled",
   REJECTED: "مرفوض",
 };
 
 const STORE_STATUS: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار الدفع",
-  PAID: "مدفوع",
-  PREPARING: "قيد التجهيز",
-  SHIPPED: "تم الشحن",
-  DELIVERED: "تم التسليم",
-  CANCELLED: "ملغي",
-  REFUNDED: "مسترد",
+  PENDING_PAYMENT: "Awaiting payment",
+  PAID: "Paid",
+  PREPARING: "Being prepared",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
 };
 
 function tone(status: string): "ok" | "warn" | "danger" | "info" | "neutral" {
@@ -131,8 +131,8 @@ export default async function AdminOrders({
           <input
             name="q"
             defaultValue={query}
-            placeholder="رقم الطلب"
-            aria-label="رقم الطلب"
+            placeholder="Order number"
+            aria-label="Order number"
             style={{ flex: "1 1 220px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
           />
           <button type="submit" className="gx-btn gx-btn-primary">عرض</button>
@@ -142,7 +142,7 @@ export default async function AdminOrders({
       <Card>
         <CardHead title={`طلبات الخدمات (${serviceOrders.length})`} />
         {serviceOrders.length === 0 ? (
-          <EmptyState icon="receipt" title="لا طلبات خدمات" body="أول طلب يُنشأ بين عميل ومزوّد خدمة يظهر هنا." />
+          <EmptyState icon="receipt" title="No service orders" body="أول طلب يُنشأ بين عميل ومزوّد خدمة يظهر هنا." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {serviceOrders.map((order) => (

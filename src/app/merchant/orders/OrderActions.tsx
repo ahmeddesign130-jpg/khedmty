@@ -6,17 +6,17 @@ import { useRouter } from "next/navigation";
 const NEXT: Record<string, { status: string; label: string }[]> = {
   PENDING_PAYMENT: [
     { status: "PAID", label: "تأكيد الدفع" },
-    { status: "CANCELLED", label: "إلغاء" },
+    { status: "CANCELLED", label: "Cancel" },
   ],
   PAID: [
     { status: "PREPARING", label: "بدء التجهيز" },
-    { status: "CANCELLED", label: "إلغاء" },
+    { status: "CANCELLED", label: "Cancel" },
   ],
   PREPARING: [
-    { status: "SHIPPED", label: "تم الشحن" },
-    { status: "CANCELLED", label: "إلغاء" },
+    { status: "SHIPPED", label: "Shipped" },
+    { status: "CANCELLED", label: "Cancel" },
   ],
-  SHIPPED: [{ status: "DELIVERED", label: "تم التسليم" }],
+  SHIPPED: [{ status: "DELIVERED", label: "Delivered" }],
   DELIVERED: [],
   CANCELLED: [],
   REFUNDED: [],

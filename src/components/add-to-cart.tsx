@@ -14,7 +14,7 @@ export function AddToCart({
   productId,
   price,
   name,
-  label = "أضف إلى السلة",
+  label = "Add to cart",
   className = "gx-btn gx-btn-primary",
   disabled = false,
 }: {

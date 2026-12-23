@@ -13,13 +13,13 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "طلبات متجري | تجاري", robots: { index: false, follow: false } };
 
 const LABEL: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار الدفع",
-  PAID: "مدفوع",
-  PREPARING: "قيد التجهيز",
-  SHIPPED: "تم الشحن",
-  DELIVERED: "تم التسليم",
-  CANCELLED: "ملغي",
-  REFUNDED: "مسترد",
+  PENDING_PAYMENT: "Awaiting payment",
+  PAID: "Paid",
+  PREPARING: "Being prepared",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
 };
 
 /** A merchant's own orders, with the lines and the address the customer gave. */
@@ -54,9 +54,9 @@ export default async function MerchantOrders() {
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
-          <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+          <Link href="/open-store" className="merchant-brand" aria-label="Togarya for merchants">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={26} height={26} />
-            <span>تجاري للتجار</span>
+            <span>Togarya for merchants</span>
           </Link>
           <Link className="gx-link" href="/merchant/products" style={{ marginInlineStart: "auto" }}>
             <Icon name="box" size={16} /> المنتجات

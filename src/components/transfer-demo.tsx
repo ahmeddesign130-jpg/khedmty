@@ -27,11 +27,11 @@ export function TransferDemo() {
         <div className="mt-5">
           <div className="rounded-xl border border-slate-200 bg-[#f7f8fb] p-4">
             <div className="flex items-center justify-between text-xs text-slate-600"><span>طلب تحويل تجريبي</span><span className="font-semibold text-[#14213d]">قيد المراجعة</span></div>
-            <div className="mt-4 flex items-end justify-between"><span className="text-sm text-slate-600">المبلغ المطلوب</span><strong className="text-2xl font-bold text-[#14213d]">500 <small className="text-sm font-medium">جنيه</small></strong></div>
+            <div className="mt-4 flex items-end justify-between"><span className="text-sm text-slate-600">Amount due</span><strong className="text-2xl font-bold text-[#14213d]">500 <small className="text-sm font-medium">جنيه</small></strong></div>
             <div className="mt-3 border-t border-slate-200 pt-3 text-xs leading-6 text-slate-600">راجع تفاصيل العملية، ثم اختر التأكيد للمتابعة أو الإلغاء للرجوع.</div>
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => setStep("cancelled")} className="min-h-12 rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500">إلغاء</button>
+            <button type="button" onClick={() => setStep("cancelled")} className="min-h-12 rounded-xl border border-rose-200 bg-white px-4 py-3 text-sm font-bold text-rose-700 transition hover:bg-rose-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500">Cancel</button>
             <button type="button" onClick={() => setStep("upload")} className="min-h-12 rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white transition hover:bg-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500">تأكيد</button>
           </div>
         </div>

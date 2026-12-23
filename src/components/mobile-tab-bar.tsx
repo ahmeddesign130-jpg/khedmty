@@ -139,7 +139,7 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
             <span className={`tg-tab-avatar${signedIn ? " is-online" : ""}`} aria-hidden="true">
               {signedIn && initial ? initial : <UiIcon name="user" size={14} />}
             </span>
-            <span>My account</span>
+            <span>Account</span>
           </Link>
         </div>
       </nav>

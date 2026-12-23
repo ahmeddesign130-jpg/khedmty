@@ -52,7 +52,7 @@ export function Shell({
           <div className="gx-side-inner">
             <div className="gx-brand">
               <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-              <span>{isAdminConsole ? "تجاري · الإدارة" : "تجاري"}</span>
+              <span>{isAdminConsole ? "تجاري · الإدارة" : "Togarya"}</span>
             </div>
             <nav className="gx-nav" aria-label="التنقل الرئيسي">
               {groups.map((group, index) => (
@@ -89,10 +89,10 @@ export function Shell({
                 <Icon name="search" size={17} />
                 <input type="search" placeholder={searchPlaceholder} aria-label={searchPlaceholder} />
               </label>
-              <button type="button" className="gx-icon-btn" aria-label="الإشعارات">
+              <button type="button" className="gx-icon-btn" aria-label="Notifications">
                 <Icon name="bell" size={19} />
               </button>
-              <button type="button" className="gx-icon-btn" aria-label="الحساب" onClick={() => setMenu((value) => !value)}>
+              <button type="button" className="gx-icon-btn" aria-label="Account" onClick={() => setMenu((value) => !value)}>
                 <span className="gx-avatar" aria-hidden="true">
                   {user.name.slice(0, 1)}
                 </span>
@@ -106,12 +106,12 @@ export function Shell({
               </div>
               <Link href="/account" className="gx-nav-item">
                 <Icon name="users" size={17} />
-                <span>حسابي</span>
+                <span>My account</span>
               </Link>
               <form action="/api/auth/logout" method="POST" style={{ margin: 0 }}>
                 <button type="submit" className="gx-nav-item" style={{ width: "100%", border: 0, background: "transparent", cursor: "pointer", textAlign: "start" }}>
                   <Icon name="logout" size={17} />
-                  <span>تسجيل الخروج</span>
+                  <span>Sign out</span>
                 </button>
               </form>
             </div>

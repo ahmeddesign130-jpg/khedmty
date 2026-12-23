@@ -120,9 +120,9 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     { href: "/login", label: "Sign in", icon: "users" as const },
   ];
   const englishLabels: Record<string, string> = {
-    "طلباتي": "My orders",
-    "الإشعارات": "Notifications",
-    "الإعدادات": "Settings",
+    "My orders": "My orders",
+    "Notifications": "Notifications",
+    "Settings": "Settings",
     "المساعد الذكي": "AI assistant",
     "طلباتي المسندة": "Assigned orders",
     "سجل المستحقات": "Earnings history",
@@ -154,8 +154,8 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     "إعدادات المتجر": "Store settings",
     "فواتير البيع": "Sales invoices",
     "إدارة النظام": "System administration",
-    "الرئيسية": "Home",
-    "تسجيل الدخول": "Log in",
+    "Home": "Home",
+    "Sign in": "Log in",
     "إنشاء حساب": "Create account",
   };
   const visibleLinks = locale === "en" ? links.map((item) => ({ ...item, label: englishLabels[item.label] || item.label })) : links;

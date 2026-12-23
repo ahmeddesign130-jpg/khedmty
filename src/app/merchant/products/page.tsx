@@ -59,9 +59,9 @@ export default async function MerchantProducts() {
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
-          <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+          <Link href="/open-store" className="merchant-brand" aria-label="Togarya for merchants">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={26} height={26} />
-            <span>تجاري للتجار</span>
+            <span>Togarya for merchants</span>
           </Link>
           <Link className="gx-link" href="/open-store/status" style={{ marginInlineStart: "auto" }}>
             <Icon name="store" size={16} /> حالة المتجر

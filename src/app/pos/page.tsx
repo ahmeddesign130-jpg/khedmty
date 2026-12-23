@@ -8,9 +8,9 @@ import { Alert, Button, Card, CardHead, CardLink, Chip, EmptyState, PageTitle, S
 export const dynamic = "force-dynamic";
 
 const nav: NavItem[] = [
-  { href: "/pos", label: "لوحة التحكم", icon: "home", group: "المتجر" },
-  { href: "/pos/sales", label: "الكاشير", icon: "cart", group: "المتجر" },
-  { href: "/pos/sales/history", label: "الفواتير", icon: "receipt", group: "المتجر" },
+  { href: "/pos", label: "لوحة التحكم", icon: "home", group: "Store" },
+  { href: "/pos/sales", label: "الكاشير", icon: "cart", group: "Store" },
+  { href: "/pos/sales/history", label: "الفواتير", icon: "receipt", group: "Store" },
   { href: "/pos/products", label: "المنتجات", icon: "box", group: "المخزون" },
   { href: "/pos/inventory", label: "حركة المخزون", icon: "chart", group: "المخزون" },
   { href: "/pos/purchases", label: "المشتريات", icon: "truck", group: "المخزون" },
@@ -18,7 +18,7 @@ const nav: NavItem[] = [
   { href: "/pos/expenses", label: "المصروفات", icon: "wallet", group: "المال" },
   { href: "/pos/reports", label: "التقارير", icon: "chart", group: "المال" },
   { href: "/pos/staff", label: "الموظفون", icon: "users", group: "الإدارة" },
-  { href: "/pos/settings", label: "الإعدادات", icon: "settings", group: "الإدارة" },
+  { href: "/pos/settings", label: "Settings", icon: "settings", group: "الإدارة" },
 ];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -69,7 +69,7 @@ export default async function PosDashboard() {
   const series = [...buckets.values()];
 
   return (
-    <Shell nav={nav} user={{ name: user.displayName || "مدير المتجر", role: user.role === "SUPER_ADMIN" ? "إدارة عليا" : "مدير متجر" }}>
+    <Shell nav={nav} user={{ name: user.displayName || "مدير المتجر", role: user.role === "SUPER_ADMIN" ? "إدارة عليا" : "Store manager" }}>
       <PageTitle
         title={settings?.storeName || "متجري"}
         subtitle="مبيعات ومخزون وحسابات في مكان واحد"
@@ -110,7 +110,7 @@ export default async function PosDashboard() {
                   <th>العميل</th>
                   <th>التاريخ</th>
                   <th>الحالة</th>
-                  <th>الإجمالي</th>
+                  <th>Total</th>
                 </tr>
               </thead>
               <tbody>

@@ -245,13 +245,13 @@ export default async function AdminSettings({
       </Card>
 
       <Card>
-        <CardHead title="تسجيل الخروج" />
+        <CardHead title="Sign out" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ color: "var(--ink-muted)", margin: 0 }}>
             يقفل جلستك على هذا الجهاز ويرجعك للصفحة الرئيسية كزائر. الطلبات والمتاجر وإعداداتك تفضل زي ما هي.
           </p>
           <form action="/api/auth/logout" method="POST" style={{ margin: 0 }}>
-            <Button type="submit" variant="secondary">تسجيل الخروج من الحساب</Button>
+            <Button type="submit" variant="secondary">Sign out of the account</Button>
           </form>
         </div>
       </Card>
@@ -273,7 +273,7 @@ export default async function AdminSettings({
               </li>
             ))}
             <li style={{ display: "flex", justifyContent: "space-between", maxWidth: 420, borderTop: "1px solid var(--border)", paddingTop: 6 }}>
-              <span>الإجمالي</span>
+              <span>Total</span>
               <strong>{preview.total}</strong>
             </li>
           </ul>

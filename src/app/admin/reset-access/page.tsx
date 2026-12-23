@@ -17,7 +17,7 @@ export default async function AdminResetAccessPage({
   return (
     <main dir="rtl" className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#eef1f7] via-[#f8f9fc] to-orange-50 px-5 py-10">
       <section className="w-full max-w-md rounded-[28px] border border-white bg-white p-7 shadow-xl shadow-slate-900/5 md:p-10">
-        <Link href="/" className="block text-center text-3xl font-black text-orange-600">تجاري</Link>
+        <Link href="/" className="block text-center text-3xl font-black text-orange-600">Togarya</Link>
         <h1 className="mt-8 text-center text-2xl font-black text-[#14213d]">استعادة دخول الأدمن</h1>
         <p className="mt-3 text-center text-sm leading-7 text-slate-500">هذه الصفحة مخصصة لإعادة تعيين كلمة مرور حساب الإدارة الأساسي فقط.</p>
         {params.status === "success" && <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-bold text-green-700">تم تحديث كلمة المرور. يمكنك تسجيل الدخول الآن.</p>}
@@ -37,7 +37,7 @@ export default async function AdminResetAccessPage({
           </div>
           <button type="submit" className="w-full rounded-xl bg-orange-500 px-5 py-4 font-black text-white shadow-lg shadow-orange-500/20 hover:bg-orange-600">تحديث كلمة المرور</button>
         </form>
-        <Link href="/login" className="mt-6 block text-center text-sm font-bold text-slate-500">العودة لتسجيل الدخول</Link>
+        <Link href="/login" className="mt-6 block text-center text-sm font-bold text-slate-500">Back to sign in</Link>
       </section>
     </main>
   );

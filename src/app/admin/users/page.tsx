@@ -22,12 +22,12 @@ export const dynamic = "force-dynamic";
    server refuses it even if the form is posted by hand. */
 
 const ROLE_LABEL: Record<string, string> = {
-  CUSTOMER: "عميل",
-  PROVIDER: "مزوّد خدمة",
-  MERCHANT: "تاجر",
-  STORE_MANAGER: "مدير متجر",
-  CASHIER: "كاشير",
-  SUPER_ADMIN: "إدارة المنصة",
+  CUSTOMER: "Customer",
+  PROVIDER: "Service provider",
+  MERCHANT: "Merchant",
+  STORE_MANAGER: "Store manager",
+  CASHIER: "Cashier",
+  SUPER_ADMIN: "Platform team",
 };
 
 const STATUS_LABEL: Record<string, string> = {

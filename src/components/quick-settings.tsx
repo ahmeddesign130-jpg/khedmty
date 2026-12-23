@@ -21,7 +21,7 @@ export function QuickSettings() {
       {open && (
         <div ref={panelRef} id="khedmty-quick-settings" role="region" aria-label="الإعدادات السريعة" className="mb-3 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-2xl">
           <div className="rounded-xl bg-[#14213d] px-4 py-3 text-white">
-            <p className="text-xs text-orange-300">تجاري</p>
+            <p className="text-xs text-orange-300">Togarya</p>
             <p className="mt-1 font-black">الإعدادات السريعة</p>
           </div>
           <Link onClick={() => setOpen(false)} href="/settings" className="mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-[#14213d] hover:bg-orange-50">
@@ -39,7 +39,7 @@ export function QuickSettings() {
           </Link>
           <form action="/api/auth/logout" method="POST">
             <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 hover:bg-red-50">
-              <UiIcon name="log-out" size={20} /> تسجيل الخروج
+              <UiIcon name="log-out" size={20} /> Sign out
             </button>
           </form>
         </div>

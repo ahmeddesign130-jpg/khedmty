@@ -33,7 +33,7 @@ export function PosVoidSaleButton({ saleId }: { saleId: string }) {
       if (!response.ok) throw new Error(data.message || "تعذر تنفيذ العملية.");
       router.refresh();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "حدث خطأ.");
+      setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
       setBusy(false);
     }

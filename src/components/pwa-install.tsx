@@ -83,7 +83,7 @@ export function PwaInstall() {
           تثبيت
         </button>
       )}
-      <button type="button" className="pwa-install-close" aria-label="إغلاق" onClick={dismiss}>
+      <button type="button" className="pwa-install-close" aria-label="Close" onClick={dismiss}>
         <UiIcon name="x" size={16} />
       </button>
     </div>

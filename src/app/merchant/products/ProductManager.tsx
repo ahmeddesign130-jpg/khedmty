@@ -115,10 +115,10 @@ export default function ProductManager({
             ))}
           </select>
         ) : null}
-        <input name="description" placeholder="وصف قصير (اختياري)" aria-label="الوصف" className="gx-input" />
+        <input name="description" placeholder="Short description (optional)" aria-label="الوصف" className="gx-input" />
         <input name="imageUrl" placeholder="رابط صورة عام يبدأ بـ https (اختياري)" aria-label="رابط الصورة" className="gx-input" />
         <button type="submit" className="gx-btn gx-btn-primary" disabled={busy || suspended}>
-          {busy ? "جاري الحفظ…" : "إضافة منتج"}
+          {busy ? "Saving..." : "إضافة منتج"}
         </button>
       </form>
 
@@ -136,7 +136,7 @@ export default function ProductManager({
                   {product.category?.name || "بدون قسم"}
                 </span>
                 <span className={`gx-chip ${product.isPublished ? "gx-chip-ok" : "gx-chip-warn"}`}>
-                  {product.isPublished ? "منشور" : "غير منشور"}
+                  {product.isPublished ? "منشور" : "Not published"}
                 </span>
               </div>
               <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>

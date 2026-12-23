@@ -16,8 +16,8 @@ import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
 export const dynamic = "force-dynamic";
 
 const STATUS_LABEL: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار الدفع",
-  PENDING_REVIEW: "بانتظار المراجعة",
+  PENDING_PAYMENT: "Awaiting payment",
+  PENDING_REVIEW: "Awaiting review",
   ACTIVE: "نشط",
   SUSPENDED: "موقوف",
   EXPIRED: "منتهي",
@@ -174,7 +174,7 @@ export default async function AdminStores({
                   <div>{payment.planName} · {formatMoney(payment.amount)}</div>
                   <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</div>
                   <span style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-                    <a className="gx-link" href={`/api/admin/receipts/store/${payment.id}`} target="_blank" rel="noreferrer">الإيصال</a>
+                    <a className="gx-link" href={`/api/admin/receipts/store/${payment.id}`} target="_blank" rel="noreferrer">Receipt</a>
                     {payment.store?.idFrontPath ? (
                       <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/front`} target="_blank" rel="noreferrer">البطاقة: الوش</a>
                     ) : null}

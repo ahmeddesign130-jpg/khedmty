@@ -56,7 +56,7 @@ export function Pagination({
 export function FilterBar({
   action,
   query,
-  placeholder = "ابحث",
+  placeholder = "Search",
   selects = [],
   hidden = {},
 }: {
