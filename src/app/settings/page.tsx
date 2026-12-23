@@ -87,7 +87,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
   return <main dir="rtl" className="khedmty-settings-page min-h-screen bg-[#f7f8fa]">
     <header className="bg-white shadow-sm">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
+      <div className="settings-head mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
         <Link href="/" className="text-2xl font-black text-orange-500">تجاري</Link>
         <Link href={["SUPER_ADMIN","STORE_MANAGER"].includes(user.role) ? "/pos" : user.role === "CASHIER" ? "/pos/sales" : "/login"} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-bold text-[#14213d]"><UiIcon name="arrow-left" size={18}/> العودة للوحة التحكم</Link>
       </div>

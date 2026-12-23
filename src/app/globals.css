@@ -2958,3 +2958,16 @@ html body button[class*="bg-[var(--brand-primary)]"] {
 @media (max-width: 768px) {
   body.has-tabbar .gx-public-links { display: none; }
 }
+
+/* The settings header on a phone: the menu button sits in the top corner, so
+   the brand and the way back get a row of their own instead of underneath it. */
+@media (max-width: 768px) {
+  .settings-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 62px;
+  }
+  .settings-head > a:first-child { font-size: 20px; line-height: 1.2; }
+  .settings-head > a:last-child { justify-content: center; }
+}
