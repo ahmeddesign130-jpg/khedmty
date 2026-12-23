@@ -2968,6 +2968,9 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     gap: 10px;
     padding-top: 62px;
   }
-  .settings-head > a:first-child { font-size: 20px; line-height: 1.2; }
+  /* The mark at the top of the page is the brand on a phone, so the word here
+     would only repeat it; the way back keeps a row of its own. */
+  .settings-head > a:first-child { display: none; }
   .settings-head > a:last-child { justify-content: center; }
+  .settings-head { padding-top: 58px; padding-bottom: 4px; }
 }
