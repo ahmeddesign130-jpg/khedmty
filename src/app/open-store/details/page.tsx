@@ -35,7 +35,7 @@ export default async function StoreDetailsPage() {
     <main dir="rtl" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main pay-wrap">
-        <header className="pay-top">
+        <header className="pay-top gx-page-bar">
           <span className="gx-brand">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={32} height={32} />
             <span>تجاري</span>

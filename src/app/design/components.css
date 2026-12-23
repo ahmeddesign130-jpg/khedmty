@@ -346,3 +346,8 @@ body:has(.gx-side) { padding-top: 0 !important; }
    too, so it can never drift into a page's own controls. */
 .gx-public-bar .gx-brand,
 .gx-header-inner .gx-brand { order: 99; margin-inline-start: auto; margin-inline-end: 0; padding: 0; }
+
+/* A page's own header row keeps the mark at the far left, the same place it
+   sits in the public bar, so the brand never moves between pages and never
+   lands on a page's own controls or its step indicator. */
+.gx-page-bar .gx-brand { order: 99; margin-inline-start: auto; margin-inline-end: 0; padding: 0; }
