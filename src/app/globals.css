@@ -2791,7 +2791,9 @@ main[class*="bg-[#f5f7fb]"] a {
    should use the tokens directly instead of these class names. */
 [class*="bg-orange-500"],[class*="bg-orange-600"],[class*="bg-orange-700"] { background-color:var(--brand-primary) !important; color:var(--brand-on-primary) !important; }
 [class*="hover:bg-orange-"]:hover { background-color:var(--brand-primary-hover) !important; }
-[class*="bg-orange-50"],[class*="bg-orange-100"],[class*="to-orange-50"] { background-color:var(--brand-tint) !important; }
+/* A substring match on "bg-orange-50" also matches "bg-orange-500", which is how
+   a primary button ended up with the pale tint fill and white text at 1.09:1. */
+[class*="bg-orange-50"]:not([class*="bg-orange-500"]),[class*="bg-orange-100"],[class*="to-orange-50"] { background-color:var(--brand-tint) !important; }
 [class*="text-orange-600"],[class*="text-orange-700"] { color:var(--brand-accent) !important; }
 [class*="text-orange-800"],[class*="text-orange-900"] { color:var(--brand-primary-hover) !important; }
 [class*="text-orange-300"],[class*="text-orange-400"] { color:var(--brand-on-dark-tint) !important; }
