@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { CART_COOKIE, parseCart, priceCart } from "@/lib/cart.mjs";
+import { PUBLIC_STORE } from "@/lib/public-store";
 
 /**
  * The cart as the server sees it, priced from the database.
@@ -18,7 +19,7 @@ export async function readCart() {
   }
 
   const products = await prisma.storefrontProduct.findMany({
-    where: { id: { in: picked.map((line) => line.id) }, isPublished: true, store: { status: "ACTIVE" } },
+    where: { id: { in: picked.map((line) => line.id) }, isPublished: true, store: PUBLIC_STORE },
     select: {
       id: true,
       name: true,

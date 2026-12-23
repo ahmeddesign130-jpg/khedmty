@@ -9,7 +9,10 @@ import "./design/components.css";
 import { SideNavigation } from "@/components/side-navigation";
 import { PreferenceInitializer } from "@/components/preference-initializer";
 import { SiteSoundEffects } from "@/components/site-sound-effects";
+import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
+import { CART_COOKIE, parseCart } from "@/lib/cart.mjs";
+import { MobileTabBar } from "@/components/mobile-tab-bar";
 import { PRODUCT, productBaseUrl, productUrl } from "@/config/product.mjs";
 import { arabicSans, interfaceFont } from "./fonts";
 import { FontPreferenceLoader } from "@/components/font-preference-loader";
@@ -90,6 +93,15 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
   const activeRole = user?.status === "ACTIVE" ? user.role : null;
+  // The cart lives in a cookie, so the phone bar can say how many items are
+  // waiting without asking the database on every page.
+  let cartCount = 0;
+  try {
+    const cartCookie = (await cookies()).get(CART_COOKIE)?.value;
+    cartCount = parseCart(cartCookie).reduce((sum: number, line: { quantity: number }) => sum + line.quantity, 0);
+  } catch {
+    cartCount = 0;
+  }
   return (
     <html lang="ar" dir="rtl" className={`${interfaceFont.variable} ${arabicSans.variable}`}>
       <head>
@@ -109,6 +121,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
         </Link>
         {children}
+        <MobileTabBar cartCount={cartCount} signedIn={Boolean(activeRole)} />
         <SideNavigation role={activeRole} userId={user?.id ?? "guest"} />
       </body>
     </html>

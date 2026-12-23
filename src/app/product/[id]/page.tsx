@@ -43,6 +43,7 @@ const productById = async (id: string) =>
             slug: true,
             name: true,
             status: true,
+            isTest: true,
             ownerId: true,
             city: true,
             address: true,
@@ -61,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const product = await productById(id);
   if (!product) return { title: "المنتج غير موجود | تجاري" };
 
-  const live = product.isPublished && product.store.status === "ACTIVE";
+  const live = product.isPublished && product.store.status === "ACTIVE" && !product.store.isTest;
   const description =
     product.description || `${product.name} من ${product.store.name} على تجاري · ${product.price} ج.م`;
   const canonical = productUrl(`/product/${product.id}`);
@@ -87,7 +88,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const product = await productById(id);
   if (!product) notFound();
 
-  const live = product.isPublished && product.store.status === "ACTIVE";
+  const live = product.isPublished && product.store.status === "ACTIVE" && !product.store.isTest;
   if (!live) {
     const user = await getCurrentUser().catch(() => null);
     if (!user || user.id !== product.store.ownerId) notFound();

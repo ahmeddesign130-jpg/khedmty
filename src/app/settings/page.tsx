@@ -163,6 +163,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="min-h-12 rounded-xl bg-red-600 px-5 py-3 font-black text-white">إرسال طلب حذف الحساب</button>
         </form>
       </section>}
+      <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <span className="ui-icon-tile"><UiIcon name="log-out" size={26}/></span>
+        <h2 className="mt-4 text-xl font-black text-[#14213d]">تسجيل الخروج</h2>
+        <p className="mt-2 text-sm leading-7 text-slate-500">يقفل جلستك على هذا الجهاز ويرجعك للصفحة الرئيسية كزائر، وتقدر تدخل تاني في أي وقت.</p>
+        <form action="/api/auth/logout" method="POST" className="mt-4">
+          <button type="submit" className="min-h-12 w-full rounded-xl bg-[#14213d] px-6 py-3.5 font-black text-white transition hover:bg-[#1f3157] sm:w-auto">تسجيل الخروج من الحساب</button>
+        </form>
+      </section>
       <PasskeyManager />
       <div className="mt-5"><AppearanceLanguageControls userId={session.id} /></div>
     </section>

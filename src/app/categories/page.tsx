@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { productUrl } from "@/config/product.mjs";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Card, EmptyState, PageTitle } from "@/components/ui/primitives";
+import { PUBLIC_STORE } from "@/lib/public-store";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function CategoriesPage() {
   const counts = await prisma.storefrontProduct
     .groupBy({
       by: ["categoryId"],
-      where: { isPublished: true, categoryId: { not: null }, store: { status: "ACTIVE" } },
+      where: { isPublished: true, categoryId: { not: null }, store: PUBLIC_STORE },
       _count: { _all: true },
     })
     .catch(() => []);

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { productBaseUrl } from "@/config/product.mjs";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_STORE } from "@/lib/public-store";
 
 // A sitemap is a claim about what is live right now. Generated once at build time
 // it kept offering a store that had been suspended since, so it is built per
@@ -17,14 +18,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Every live store is a real page a customer can land on, so it belongs here.
   // A store that is not active is left out: it is a preview, not a result.
   const stores = await prisma.store
-    .findMany({ where: { status: "ACTIVE" }, select: { slug: true, updatedAt: true }, take: 500 })
+    .findMany({ where: PUBLIC_STORE, select: { slug: true, updatedAt: true }, take: 500 })
     .catch(() => []);
 
   // Only a product a customer can actually open and buy from is a result: it has
   // to be published, and its store has to be live.
   const products = await prisma.storefrontProduct
     .findMany({
-      where: { isPublished: true, store: { status: "ACTIVE" } },
+      where: { isPublished: true, store: PUBLIC_STORE },
       select: { id: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
       take: 500,
@@ -35,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const stocked = await prisma.storefrontProduct
     .groupBy({
       by: ["categoryId"],
-      where: { isPublished: true, categoryId: { not: null }, store: { status: "ACTIVE" } },
+      where: { isPublished: true, categoryId: { not: null }, store: PUBLIC_STORE },
       _count: { _all: true },
     })
     .catch(() => []);

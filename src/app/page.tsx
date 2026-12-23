@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
+import { PUBLIC_STORE } from "@/lib/public-store";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export default async function MarketplaceHome() {
   }[] = [];
   try {
     stores = await prisma.store.findMany({
-      where: { status: "ACTIVE" },
+      where: PUBLIC_STORE,
       orderBy: { createdAt: "desc" },
       take: 12,
       select: { id: true, slug: true, name: true, description: true, city: true, logoUrl: true, themePrimary: true },

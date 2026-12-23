@@ -48,6 +48,7 @@ const storeBySlug = async (slug: string) =>
         logoUrl: true,
         themePrimary: true,
         status: true,
+        isTest: true,
         ownerId: true,
         updatedAt: true,
       },
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const store = await storeBySlug(readableSlug(slug));
   if (!store) return { title: "المتجر غير موجود | تجاري" };
 
-  const published = store.status === "ACTIVE";
+  const published = store.status === "ACTIVE" && !store.isTest;
   if (!published) {
     // A store that is not live is a preview for its owner only. Anyone else gets
     // a real 404: notFound() here, in the metadata, is what makes the status code
@@ -101,7 +102,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
 
   const user = await getCurrentUser().catch(() => null);
   const isOwner = Boolean(user && user.id === store.ownerId);
-  const published = store.status === "ACTIVE";
+  const published = store.status === "ACTIVE" && !store.isTest;
   // A store that is not live is visible only to the account that owns it.
   if (!published && !isOwner) notFound();
 

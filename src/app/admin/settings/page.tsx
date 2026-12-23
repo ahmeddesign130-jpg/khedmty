@@ -231,6 +231,18 @@ export default async function AdminSettings({
       </Card>
 
       <Card>
+        <CardHead title="تسجيل الخروج" />
+        <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
+          <p style={{ color: "var(--ink-muted)", margin: 0 }}>
+            يقفل جلستك على هذا الجهاز ويرجعك للصفحة الرئيسية كزائر. الطلبات والمتاجر وإعداداتك تفضل زي ما هي.
+          </p>
+          <form action="/api/auth/logout" method="POST" style={{ margin: 0 }}>
+            <Button type="submit" variant="secondary">تسجيل الخروج من الحساب</Button>
+          </form>
+        </div>
+      </Card>
+
+      <Card>
         <CardHead title="منطقة الخطر" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
           <Alert tone="warn">

@@ -104,10 +104,12 @@ export function Shell({
                 <Icon name="users" size={17} />
                 <span>حسابي</span>
               </Link>
-              <Link href="/login" className="gx-nav-item">
-                <Icon name="logout" size={17} />
-                <span>تسجيل الخروج</span>
-              </Link>
+              <form action="/api/auth/logout" method="POST" style={{ margin: 0 }}>
+                <button type="submit" className="gx-nav-item" style={{ width: "100%", border: 0, background: "transparent", cursor: "pointer", textAlign: "start" }}>
+                  <Icon name="logout" size={17} />
+                  <span>تسجيل الخروج</span>
+                </button>
+              </form>
             </div>
           ) : null}
           <main className="gx-content">{children}</main>

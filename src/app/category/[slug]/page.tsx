@@ -6,6 +6,7 @@ import { productUrl } from "@/config/product.mjs";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Card, EmptyState, PageTitle } from "@/components/ui/primitives";
 import { ProductThumb } from "@/components/product-thumb";
+import { PUBLIC_STORE } from "@/lib/public-store";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!category) return { title: "القسم غير موجود | تجاري" };
 
   const stocked = await prisma.storefrontProduct
-    .count({ where: { categoryId: category.id, isPublished: true, store: { status: "ACTIVE" } } })
+    .count({ where: { categoryId: category.id, isPublished: true, store: PUBLIC_STORE } })
     .catch(() => 0);
 
   const canonical = productUrl(`/category/${encodeURIComponent(category.name)}`);
@@ -58,7 +59,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
   const products = await prisma.storefrontProduct
     .findMany({
-      where: { categoryId: category.id, isPublished: true, store: { status: "ACTIVE" } },
+      where: { categoryId: category.id, isPublished: true, store: PUBLIC_STORE },
       orderBy: [{ updatedAt: "desc" }],
       take: 48,
       select: {
