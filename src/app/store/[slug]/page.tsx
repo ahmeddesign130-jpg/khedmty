@@ -176,6 +176,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         </div>
       </header>
 
+      <ScrollReveal />
       <main className="gx-public-main">
         {!published ? (
           <div className="gx-alert gx-alert-warn" style={{ marginBottom: "var(--s-3)" }}>
@@ -185,7 +186,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
 
         <section>
           <Card as="article">
-            <div className="gx-store-card">
+            <div className="gx-store-card" data-reveal>
               <span
                 className="gx-store-logo"
                 style={store.themePrimary ? { background: store.themePrimary, color: "#fff" } : undefined}
@@ -215,7 +216,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         </section>
 
         <section>
-          <div className="gx-row-head">
+          <div className="gx-row-head" data-reveal>
             <h2>منتجات المتجر</h2>
             {products.length ? <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{products.length} منتج</span> : null}
           </div>

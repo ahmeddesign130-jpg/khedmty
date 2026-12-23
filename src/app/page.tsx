@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
 import { PUBLIC_STORE } from "@/lib/public-store";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -70,8 +71,9 @@ export default async function MarketplaceHome() {
         </div>
       </header>
 
+      <ScrollReveal />
       <main className="gx-public-main">
-        <section className="gx-hero">
+        <section className="gx-hero" data-reveal>
           <div className="gx-hero-copy">
             <h1>كل متاجر مدينتك في مكان واحد</h1>
             <p>اطلب من المتاجر الموثقة، وادفع عند الاستلام أو بالمحفظة.</p>
@@ -88,7 +90,7 @@ export default async function MarketplaceHome() {
         </section>
 
         <section>
-          <div className="gx-row-head">
+          <div className="gx-row-head" data-reveal>
             <h2>متاجر على تجاري</h2>
             <Link href="/search" className="gx-link">كل المتاجر ←</Link>
           </div>
@@ -96,7 +98,7 @@ export default async function MarketplaceHome() {
             <div className="gx-store-grid">
               {stores.map((store) => (
                 <Card key={store.id} as="article">
-                  <Link href={`/store/${store.slug}`} className="gx-store-card">
+                  <Link href={`/store/${store.slug}`} className="gx-store-card" data-reveal>
                     <span className="gx-store-logo" style={store.themePrimary ? { background: store.themePrimary, color: "#fff" } : undefined}>
                       {store.logoUrl ? <img src={store.logoUrl} alt="" width={44} height={44} /> : store.name.slice(0, 1)}
                     </span>

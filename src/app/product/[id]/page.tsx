@@ -9,6 +9,7 @@ import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Card, Chip } from "@/components/ui/primitives";
 import { ProductThumb } from "@/components/product-thumb";
 import { AddToCart } from "@/components/add-to-cart";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       <div className="gx-mesh" aria-hidden="true" />
       <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
 
+      <ScrollReveal />
       <main className="gx-public-main">
         {!live ? (
           <div className="gx-alert gx-alert-warn" style={{ marginBottom: "var(--s-3)" }}>
