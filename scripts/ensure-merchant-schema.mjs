@@ -26,6 +26,7 @@ const MIGRATIONS = [
   "20261223120000_cart_checkout",
   "20261223140000_test_data_and_delivery_fee",
   "20261223150000_payment_details",
+  "20261223160000_payment_before_store",
 ];
 
 /**

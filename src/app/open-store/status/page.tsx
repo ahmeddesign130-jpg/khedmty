@@ -22,7 +22,42 @@ export default async function StoreStatusPage() {
     where: { ownerId: user.id },
     select: { id: true, name: true, slug: true, status: true, subscriptionExpiresAt: true },
   });
-  if (!store) redirect("/open-store");
+  if (!store) {
+    // No store yet: the merchant is somewhere in the payment, not in a shop.
+    const request = await prisma.storePayment.findFirst({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      select: { status: true, planName: true, amount: true, reviewNote: true, createdAt: true, storeId: true },
+    });
+    if (!request) redirect("/open-store/payment");
+    if (request.status === "APPROVED" && !request.storeId) redirect("/open-store/details");
+    return (
+      <main dir="rtl" className="gx-shell gx-market">
+        <div className="gx-mesh" aria-hidden="true" />
+        <div className="gx-public-main">
+          <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 760, margin: "0 auto" }}>
+            <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>الخطوة ٣ من ٣</p>
+            <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>
+              {request.status === "PENDING" ? "إيصالك تحت المراجعة" : request.status === "REJECTED" ? "الإيصال اترفض" : "طلبك قيد المتابعة"}
+            </h1>
+            <p style={{ color: "var(--ink-muted)" }}>
+              {request.status === "PENDING"
+                ? "استلمنا الإيصال. نراجع التحويل، وأول ما نوافق تكمّل بيانات متجرك من هنا."
+                : request.status === "REJECTED"
+                  ? request.reviewNote || "راجع الإيصال وارفعه تاني."
+                  : "راجع طلبك مع الإدارة."}
+            </p>
+            <p style={{ marginTop: "var(--s-2)" }}>{request.planName} · {formatMoney(request.amount)} · {formatDateTime(request.createdAt)}</p>
+            {request.status === "REJECTED" ? (
+              <Link href="/open-store/payment" className="gx-btn gx-btn-primary" style={{ marginTop: "var(--s-4)", display: "inline-block" }}>
+                ارفع إيصال جديد
+              </Link>
+            ) : null}
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   const payments = await prisma.storePayment.findMany({
     where: { storeId: store.id },

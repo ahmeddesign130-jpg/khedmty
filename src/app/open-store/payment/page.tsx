@@ -28,14 +28,13 @@ export default async function StorePaymentPage() {
     where: { ownerId: user.id },
     select: { id: true, name: true, slug: true, status: true, subscriptionExpiresAt: true, whatsapp: true, address: true },
   });
-  if (!store) redirect("/open-store");
-  if (store.status === "ACTIVE") redirect("/open-store/status");
+  if (store?.status === "ACTIVE") redirect("/open-store/status");
 
   const [plans, destination, payments] = await Promise.all([
     ensurePlans(),
     transferDestination(),
     prisma.storePayment.findMany({
-      where: { storeId: store.id },
+      where: { OR: [{ userId: user.id }, ...(store ? [{ storeId: store.id }] : [])] },
       orderBy: { createdAt: "desc" },
       take: 6,
       select: {
@@ -53,12 +52,18 @@ export default async function StorePaymentPage() {
     }),
   ]);
 
+  // Paid and approved, but no store yet: that is the details step, not this one.
+  if (!store && payments.some((payment) => payment.status === "APPROVED")) {
+    redirect("/open-store/details");
+  }
+
   const pending = payments.find((payment) => payment.status === "PENDING") ?? null;
   const rejected = payments.find((payment) => payment.status === "REJECTED") ?? null;
   const approved = payments.find((payment) => payment.status === "APPROVED") ?? null;
 
-  const storeState: { title: string; body: string; tone: "ok" | "warn" | "error" } | null =
-    store.status === "SUSPENDED"
+  const storeState: { title: string; body: string; tone: "ok" | "warn" | "error" } | null = !store
+    ? null
+    : store.status === "SUSPENDED"
       ? {
           title: "متجرك موقوف الآن",
           body: "الإيقاف من إدارة تجاري، ودفع الاشتراك لا يرفعه من تلقاء نفسه. كلّم الإدارة قبل ما تحوّل، عشان ما تدفعش مرتين على نفس المشكلة.",
@@ -99,7 +104,7 @@ export default async function StorePaymentPage() {
 
         <section className="gx-card pay-hero">
           <span className="pay-kicker">الخطوة ٢ من ٣ · دفع اشتراك المتجر</span>
-          <h1>اشتراك {store.name}</h1>
+          <h1>اشتراك {store?.name ?? "متجرك"}</h1>
           <p>
             اختار الخطة، حوّل المبلغ على المحفظة، وارفع صورة الإيصال. الإدارة تراجع التحويل وتفعّل المتجر،
             وده اللي بيخلّي المتجر يظهر للعملاء.
@@ -170,7 +175,7 @@ export default async function StorePaymentPage() {
                 قبل ما تحوّل تاني.
               </Alert>
             ) : null}
-            <PaymentStep plans={plans} destination={destination} storeName={store.name} />
+            <PaymentStep plans={plans} destination={destination} storeName={store?.name ?? "متجرك"} />
           </>
         )}
       </div>

@@ -120,7 +120,10 @@ export default async function AdminStores({
     prisma.storePayment.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
-      include: { store: { select: { id: true, name: true, slug: true, status: true, idFrontPath: true, idBackPath: true } } },
+      include: {
+        store: { select: { id: true, name: true, slug: true, status: true, idFrontPath: true, idBackPath: true } },
+        user: { select: { email: true, displayName: true } },
+      },
     }),
     prisma.store.findMany({
       orderBy: { createdAt: "desc" },
@@ -158,17 +161,24 @@ export default async function AdminStores({
               <div key={payment.id} className="gx-card" style={{ padding: "var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-3)", flexWrap: "wrap" }}>
                   <div>
-                    <strong>{payment.store.name}</strong>
-                    <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{payment.store.slug}</div>
+                    <strong>{payment.store?.name ?? payment.user?.displayName ?? "طلب اشتراك جديد"}</strong>
+                    <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }} dir="ltr">
+                      {payment.store?.slug ?? payment.user?.email ?? ""}
+                    </div>
+                    {!payment.store ? (
+                      <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                        لسه مفيش متجر: الموافقة بتفتحله خطوة بيانات المتجر.
+                      </div>
+                    ) : null}
                   </div>
                   <div>{payment.planName} · {formatMoney(payment.amount)}</div>
                   <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</div>
                   <span style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
                     <a className="gx-link" href={`/api/admin/receipts/store/${payment.id}`} target="_blank" rel="noreferrer">الإيصال</a>
-                    {payment.store.idFrontPath ? (
+                    {payment.store?.idFrontPath ? (
                       <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/front`} target="_blank" rel="noreferrer">البطاقة: الوش</a>
                     ) : null}
-                    {payment.store.idBackPath ? (
+                    {payment.store?.idBackPath ? (
                       <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/back`} target="_blank" rel="noreferrer">البطاقة: الضهر</a>
                     ) : null}
                   </span>
@@ -177,7 +187,7 @@ export default async function AdminStores({
                   <form action={review}>
                     <input type="hidden" name="paymentId" value={payment.id} />
                     <input type="hidden" name="action" value="APPROVE" />
-                    <Button type="submit">موافقة وتفعيل</Button>
+                    <Button type="submit">{payment.store ? "موافقة وتفعيل" : "موافقة على التحويل"}</Button>
                   </form>
                   <form action={review} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center", flex: "1 1 320px" }}>
                     <input type="hidden" name="paymentId" value={payment.id} />

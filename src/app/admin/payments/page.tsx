@@ -181,7 +181,7 @@ export default async function AdminPayments({
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {storeHistory.map((payment) => (
               <div key={payment.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
-                <strong>{payment.store.name}</strong>
+                <strong>{payment.store?.name ?? "طلب اشتراك (متجر لسه مش موجود)"}</strong>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{payment.planName}</span>
                 <span>{formatMoney(payment.amount)}</span>
                 <Chip tone={payment.status === "APPROVED" ? "ok" : "danger"}>{STORE_PAYMENT_LABEL[payment.status] ?? payment.status}</Chip>

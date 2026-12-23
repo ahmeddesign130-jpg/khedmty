@@ -101,6 +101,9 @@ model User {
   expenses         Expense[] @relation("ExpenseCreator")
   refundsIssued    SaleRefund[] @relation("RefundActor")
   store            Store?       @relation("StoreOwner")
+  /// A merchant's subscription requests. They exist before the store does: the
+  /// money is approved first, and only then are the store's details collected.
+  storePayments    StorePayment[] @relation("PaymentApplicant")
   storeOrders      StoreOrder[] @relation("StoreOrders")
 }
 
@@ -316,8 +319,14 @@ model Store {
 /// One manual transfer, with the receipt the merchant uploaded.
 model StorePayment {
   id            String             @id @default(cuid())
-  storeId       String
-  store         Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// Null until the store exists. A payment is a request from a person first: the
+  /// transfer is approved, and the store is created afterwards from the details.
+  storeId       String?
+  store         Store?             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// Who is paying. Always set for a new request, and the only link a store-less
+  /// payment has to the person the owner is deciding about.
+  userId        String?
+  user          User?              @relation("PaymentApplicant", fields: [userId], references: [id], onDelete: SetNull)
   planId        String?
   plan          SubscriptionPlan?  @relation(fields: [planId], references: [id], onDelete: SetNull)
   planName      String
@@ -336,6 +345,7 @@ model StorePayment {
   createdAt     DateTime           @default(now())
 
   @@index([storeId, createdAt])
+  @@index([userId, createdAt])
   @@index([status, createdAt])
 }
 

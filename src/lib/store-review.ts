@@ -33,17 +33,34 @@ export async function reviewStorePayment(input: {
         where: { id: payment.id },
         data: { status: "REJECTED", reviewedById: input.actorId, reviewedAt: new Date(), reviewNote: reason },
       }),
-      prisma.store.update({
-        where: { id: payment.store.id },
-        data: { status: "PENDING_PAYMENT" },
-      }),
+      // A request made before the store exists has nothing to put back.
+      ...(payment.store
+        ? [prisma.store.update({ where: { id: payment.store.id }, data: { status: "PENDING_PAYMENT" } })]
+        : []),
     ]);
     await recordAudit({
       actorId: input.actorId,
       action: "STORE_PAYMENT_REJECTED",
       targetType: "STORE",
-      targetId: payment.store.id,
+      targetId: payment.store?.id ?? payment.userId ?? payment.id,
       details: { paymentId: payment.id, amount: payment.amount, reason },
+    });
+    return { ok: true as const };
+  }
+
+  // A request with no store is approved on the transfer alone: the store does
+  // not exist yet, and it is created from the merchant's details afterwards.
+  if (!payment.store) {
+    await prisma.storePayment.update({
+      where: { id: payment.id },
+      data: { status: "APPROVED", reviewedById: input.actorId, reviewedAt: new Date() },
+    });
+    await recordAudit({
+      actorId: input.actorId,
+      action: "STORE_PAYMENT_APPROVED",
+      targetType: "USER",
+      targetId: payment.userId ?? payment.id,
+      details: { paymentId: payment.id, amount: payment.amount, planName: payment.planName, monthsGranted: payment.monthsGranted, store: "created after approval" },
     });
     return { ok: true as const };
   }

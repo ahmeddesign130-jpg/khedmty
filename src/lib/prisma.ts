@@ -259,6 +259,14 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."StorePayment" ADD COLUMN IF NOT EXISTS "transferDate" TIMESTAMP(3)`
       );
+      // A subscription request can exist before its store: the transfer is
+      // approved first, and the store is built from the details afterwards.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."StorePayment" ALTER COLUMN "storeId" DROP NOT NULL`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."StorePayment" ADD COLUMN IF NOT EXISTS "userId" TEXT`
+      );
       // A leftover slug column in the category table is NOT NULL with no default,
       // which refused every insert. The platform addresses a category by name, so
       // the column is relaxed until a real slug field exists.
