@@ -2978,6 +2978,14 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     box-shadow: 0 2px 6px rgb(15 23 42 / 20%);
   }
   body.has-tabbar { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+  /* A 360-wide phone has 79px per item, and «الرئيسية» was being cut. The pills
+     tighten their own padding before the label is allowed to clip. */
+  @media (max-width: 380px) {
+    .tg-tabbar-inner { padding: 5px; gap: 2px; }
+    .tg-tab { padding: 0 4px; gap: 4px; font-size: 10px; }
+    .tg-tab-avatar { width: 20px; height: 20px; font-size: 10px; }
+    .tg-tab-badge { min-width: 14px; height: 14px; font-size: 9px; }
+  }
   .tg-sheet { position: fixed; inset: 0; z-index: 88; display: flex; align-items: flex-end; }
   .tg-sheet-backdrop { position: absolute; inset: 0; border: 0; background: rgb(10 18 30 / 46%); }
   .tg-sheet-panel {
