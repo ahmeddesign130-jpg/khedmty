@@ -102,9 +102,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <FontPreferenceLoader />
         <SiteSoundEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-        <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand flex items-center gap-2 text-xl font-black leading-none tracking-normal sm:text-2xl">
+        {/* The mark alone, pinned to one side. A word beside it made a pill wide
+            enough to run into a page's own header, so the name lives in the
+            accessible label instead of on the screen. */}
+        <Link href="/" aria-label={`${PRODUCT.nameAr} - الصفحة الرئيسية`} className="khedmty-global-brand">
           <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-          <span>{PRODUCT.nameAr}</span>
         </Link>
         {children}
         <SideNavigation role={activeRole} userId={user?.id ?? "guest"} />
