@@ -14,14 +14,7 @@ ALTER TABLE IF EXISTS public."Category"
 ALTER TABLE IF EXISTS public."Category"
   DROP COLUMN IF EXISTS "color";
 
--- The slug column is not ours to drop; its NOT NULL is restored only if it holds
--- no empty values, so the rollback cannot fail on data the platform created.
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_schema = 'public' AND table_name = 'Category' AND column_name = 'slug'
-  ) AND NOT EXISTS (SELECT 1 FROM public."Category" WHERE "slug" IS NULL) THEN
-    ALTER TABLE public."Category" ALTER COLUMN "slug" SET NOT NULL;
-  END IF;
-END $$;
+-- The slug column is not ours to drop, and restoring its NOT NULL is not part of
+-- this migration: relaxing it was a one-way repair of a column the model does not
+-- declare. Referencing it here fails on any database that never had it, which is
+-- exactly what the rollback check caught.
