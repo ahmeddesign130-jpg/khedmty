@@ -39,6 +39,7 @@ export default async function MerchantOrders() {
       total: true,
       deliveryFee: true,
       addressText: true,
+      customerPhone: true,
       customerNote: true,
       placedAt: true,
       customer: { select: { displayName: true } },
@@ -93,6 +94,13 @@ export default async function MerchantOrders() {
                     ))}
                   </ul>
                   {order.addressText ? <div style={{ fontSize: "var(--text-sm)" }}>العنوان: {order.addressText}</div> : null}
+                  {order.customerPhone ? (
+                    <div style={{ fontSize: "var(--text-sm)", direction: "ltr", textAlign: "right" }}>
+                      <a className="gx-link" href={`tel:${order.customerPhone}`}>
+                        {order.customerPhone}
+                      </a>
+                    </div>
+                  ) : null}
                   {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>ملاحظة العميل: {order.customerNote}</div> : null}
                   <OrderActions orderId={order.id} status={order.status} />
                 </div>
