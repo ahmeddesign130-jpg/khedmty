@@ -169,7 +169,7 @@
 .pay-plan-meta { color: var(--ink-muted); font-size: var(--text-sm); }
 .pay-plan-tick {
   position: absolute;
-  inset-inline-start: var(--s-3);
+  inset-inline-end: var(--s-3);
   top: var(--s-3);
   display: grid;
   place-items: center;

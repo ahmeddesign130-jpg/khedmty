@@ -99,7 +99,7 @@ export default async function StorePaymentPage() {
 
         <section className="gx-card pay-hero">
           <span className="pay-kicker">الخطوة ٢ من ٣ · دفع اشتراك المتجر</span>
-          <h1>اشتراك متجر {store.name}</h1>
+          <h1>اشتراك {store.name}</h1>
           <p>
             اختار الخطة، حوّل المبلغ على المحفظة، وارفع صورة الإيصال. الإدارة تراجع التحويل وتفعّل المتجر،
             وده اللي بيخلّي المتجر يظهر للعملاء.
