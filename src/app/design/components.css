@@ -154,6 +154,16 @@ main .gx-search input:not([type="checkbox"]):not([type="radio"]),
   .gx-stat-v { font-size: var(--text-xl); }
   .gx-card { padding: var(--s-3); }
 }
+@media (max-width: 768px) {
+  /* The dock floats over the page. On a 390-wide screen the home's empty-state
+     card ended underneath it, so the card's call to action arrived half covered.
+     The card is trimmed until that action clears the dock on arrival, and the
+     hero loses a little padding so the card starts higher. */
+  .gx-empty { padding: 18px var(--s-4); gap: 6px; }
+  .gx-empty-icon { width: 44px; height: 44px; border-radius: var(--r-md); }
+  .gx-hero { padding: var(--s-5); }
+  .gx-public-main { gap: var(--s-4); }
+}
 @media (min-width: 901px) { .gx-scrim { display: none; } .gx-menu-btn { display: none; } }
 
 /* ---- Auth --------------------------------------------------------------- */
