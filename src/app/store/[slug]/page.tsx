@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
 import { ProductThumb } from "@/components/product-thumb";
 import { AddToCart } from "@/components/add-to-cart";
+import { ScrollReveal } from "@/components/scroll-reveal";
 
 export const dynamic = "force-dynamic";
 
