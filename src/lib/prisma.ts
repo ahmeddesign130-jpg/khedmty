@@ -214,7 +214,10 @@ async function ensureCompatibilitySchema() {
       // before it was added never received it, so reading a category failed.
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."Category"
-         ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT '#f47721'`
+         ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT '#f47721',
+         ADD COLUMN IF NOT EXISTS "isActive" BOOLEAN NOT NULL DEFAULT true,
+         ADD COLUMN IF NOT EXISTS "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+         ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`
       );
       // A storefront product's marketplace category, so a customer can browse one
       // category across every store. Nullable: an uncategorised product still
