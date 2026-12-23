@@ -52,7 +52,27 @@ async function main() {
     "CREATE TABLE IF NOT EXISTS \"SaleRefund\" (\"id\" TEXT NOT NULL,\"saleId\" TEXT NOT NULL,\"kind\" \"SaleReversalKind\" NOT NULL,\"amount\" INTEGER NOT NULL,\"method\" TEXT NOT NULL DEFAULT 'CASH',\"reason\" TEXT NOT NULL,\"actorId\" TEXT NOT NULL,\"cashSessionId\" TEXT,\"createdAt\" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT \"SaleRefund_pkey\" PRIMARY KEY (\"id\"),CONSTRAINT \"SaleRefund_saleId_fkey\" FOREIGN KEY (\"saleId\") REFERENCES \"Sale\"(\"id\") ON DELETE CASCADE ON UPDATE CASCADE,CONSTRAINT \"SaleRefund_actorId_fkey\" FOREIGN KEY (\"actorId\") REFERENCES \"User\"(\"id\") ON DELETE RESTRICT ON UPDATE CASCADE,CONSTRAINT \"SaleRefund_cashSessionId_fkey\" FOREIGN KEY (\"cashSessionId\") REFERENCES \"CashSession\"(\"id\") ON DELETE SET NULL ON UPDATE CASCADE)",
     "CREATE INDEX IF NOT EXISTS \"SaleRefund_saleId_idx\" ON \"SaleRefund\"(\"saleId\")",
     "CREATE INDEX IF NOT EXISTS \"SaleRefund_cashSessionId_createdAt_idx\" ON \"SaleRefund\"(\"cashSessionId\",\"createdAt\")",
-    "CREATE INDEX IF NOT EXISTS \"SaleRefund_createdAt_idx\" ON \"SaleRefund\"(\"createdAt\")"
+    "CREATE INDEX IF NOT EXISTS \"SaleRefund_createdAt_idx\" ON \"SaleRefund\"(\"createdAt\")",
+    // A staff account belongs to the business that created it. Before this, a store
+    // manager could list every staff account on the platform: there was no column to
+    // scope by. Additive and repeatable; the backfill only fills rows that are empty.
+    "ALTER TABLE IF EXISTS \"User\" ADD COLUMN IF NOT EXISTS \"staffOwnerId\" TEXT",
+    "ALTER TABLE IF EXISTS \"User\" ADD COLUMN IF NOT EXISTS \"staffStoreId\" TEXT",
+    "CREATE INDEX IF NOT EXISTS \"User_staffOwnerId_idx\" ON \"User\"(\"staffOwnerId\")",
+    "CREATE INDEX IF NOT EXISTS \"User_staffStoreId_idx\" ON \"User\"(\"staffStoreId\")",
+    // The audit trail already records who created each staff account, so the owner
+    // is not guessed: it is read back from that record, newest first.
+    `UPDATE \"User\" AS u SET \"staffOwnerId\" = src.\"actorId\"
+       FROM (SELECT DISTINCT ON (l.\"targetId\") l.\"targetId\", l.\"actorId\"
+               FROM \"AuditLog\" l
+              WHERE l.action = 'POS_STAFF_CREATED'
+              ORDER BY l.\"targetId\", l.\"createdAt\" DESC) AS src
+      WHERE u.id = src.\"targetId\" AND u.\"staffOwnerId\" IS NULL`,
+    // A staff account filed under a manager who owns a marketplace store also gets
+    // that store, so the store-scoped check works the moment a store exists.
+    `UPDATE \"User\" AS u SET \"staffStoreId\" = s.id
+       FROM \"Store\" s
+      WHERE s.\"ownerId\" = u.\"staffOwnerId\" AND u.\"staffStoreId\" IS NULL`
   ];
   for (const statement of statements) await prisma.$executeRawUnsafe(statement);
   console.log("POS schema is ready (additive and repeatable).");

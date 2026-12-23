@@ -72,39 +72,51 @@ enum StockMovementType {
 }
 
 model User {
-  id              String     @id @default(cuid())
-  email           String     @unique
-  passwordHash    String
-  role            UserRole   @default(CUSTOMER)
-  status          UserStatus @default(ACTIVE)
+  id               String     @id @default(cuid())
+  email            String     @unique
+  passwordHash     String
+  role             UserRole   @default(CUSTOMER)
+  status           UserStatus @default(ACTIVE)
   /// Which admin sections this account may open, when its role is SUPER_ADMIN.
   /// The owner's address ignores this list: the owner opens every section.
-  adminPermissions String[]  @default([])
-  displayName     String     @default("مستخدم")
-  emailVerifiedAt DateTime?
-  termsAcceptedAt DateTime?
-  termsVersion    String?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
+  adminPermissions String[]   @default([])
+  displayName      String     @default("مستخدم")
+  emailVerifiedAt  DateTime?
+  termsAcceptedAt  DateTime?
+  termsVersion     String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
   profile          Profile?
   emailOtp         EmailOtp?
   passkeys         PasskeyCredential[]
   notifications    Notification[]
-  services         Service[] @relation("ProviderServices")
-  customerOrders   Order[]   @relation("CustomerOrders")
-  providerOrders   Order[]   @relation("ProviderOrders")
-  createdSales     Sale[]    @relation("SaleCreator")
-  cashSessions     CashSession[] @relation("CashSessionUser")
-  createdPurchases Purchase[] @relation("PurchaseCreator")
-  stockMovements   StockMovement[] @relation("StockMovementActor")
-  expenses         Expense[] @relation("ExpenseCreator")
-  refundsIssued    SaleRefund[] @relation("RefundActor")
-  store            Store?       @relation("StoreOwner")
+  services         Service[]           @relation("ProviderServices")
+  customerOrders   Order[]             @relation("CustomerOrders")
+  providerOrders   Order[]             @relation("ProviderOrders")
+  createdSales     Sale[]              @relation("SaleCreator")
+  cashSessions     CashSession[]       @relation("CashSessionUser")
+  createdPurchases Purchase[]          @relation("PurchaseCreator")
+  stockMovements   StockMovement[]     @relation("StockMovementActor")
+  expenses         Expense[]           @relation("ExpenseCreator")
+  refundsIssued    SaleRefund[]        @relation("RefundActor")
+  store            Store?              @relation("StoreOwner")
+  /// The manager a POS staff account belongs to. POS has no store tenant of its
+  /// own yet, so the account that created it is the tenant key: a manager sees the
+  /// staff they created, never another business's.
+  staffOwnerId     String?
+  staffOwner       User?               @relation("PosStaffOwner", fields: [staffOwnerId], references: [id], onDelete: SetNull)
+  staffMembers     User[]              @relation("PosStaffOwner")
+  /// The marketplace store this staff account works for, when it has one.
+  staffStoreId     String?
+  staffStore       Store?              @relation("StoreStaff", fields: [staffStoreId], references: [id], onDelete: SetNull)
   /// A merchant's subscription requests. They exist before the store does: the
   /// money is approved first, and only then are the store's details collected.
-  storePayments    StorePayment[] @relation("PaymentApplicant")
-  storeOrders      StoreOrder[] @relation("StoreOrders")
+  storePayments    StorePayment[]      @relation("PaymentApplicant")
+  storeOrders      StoreOrder[]        @relation("StoreOrders")
+
+  @@index([staffOwnerId])
+  @@index([staffStoreId])
 }
 
 model EmailOtp {
@@ -123,120 +135,120 @@ model EmailOtp {
 }
 
 model Profile {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  displayName String?
-  bio         String?  @db.Text
-  avatarUrl   String?
-  phone       String?
-  phoneVerifiedAt DateTime?
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  displayName        String?
+  bio                String?   @db.Text
+  avatarUrl          String?
+  phone              String?
+  phoneVerifiedAt    DateTime?
   phoneOtpLastSentAt DateTime?
-  receivingCompany String?
-  receivingNumber String?
-  availableBalance Int @default(0)
-  reservedBalance Int @default(0)
-  address     String?
-  dateOfBirth DateTime?
-  skills      String[] @default([])
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  receivingCompany   String?
+  receivingNumber    String?
+  availableBalance   Int       @default(0)
+  reservedBalance    Int       @default(0)
+  address            String?
+  dateOfBirth        DateTime?
+  skills             String[]  @default([])
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Service {
-  id          String        @id @default(cuid())
-  serviceNo   String        @unique
-  publicCode  String        @unique @default(cuid())
-  title       String
-  description String
-  category    String        @default("أخرى")
-  subcategory String        @default("عام")
-  requirements String[]     @default([])
-  price       Int
-  mediaUrls   String[]      @default([])
-  reviewNote  String?       @db.Text
-  status      ServiceStatus @default(DRAFT)
-  providerId  String
-  provider    User          @relation("ProviderServices", fields: [providerId], references: [id])
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id           String        @id @default(cuid())
+  serviceNo    String        @unique
+  publicCode   String        @unique @default(cuid())
+  title        String
+  description  String
+  category     String        @default("أخرى")
+  subcategory  String        @default("عام")
+  requirements String[]      @default([])
+  price        Int
+  mediaUrls    String[]      @default([])
+  reviewNote   String?       @db.Text
+  status       ServiceStatus @default(DRAFT)
+  providerId   String
+  provider     User          @relation("ProviderServices", fields: [providerId], references: [id])
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
 
   @@index([status, category, subcategory])
   @@index([status, price])
 }
 
 model Order {
-  id              String      @id @default(cuid())
-  orderNo         String      @unique
-  serviceId       String?
-  customerId      String
-  customerContact String?     @db.Text
-  requirementsAnswers String? @db.Text
-  providerId      String
-  servicePrice    Int
-  commissionRate  Int         @default(20)
-  commission      Int
-  providerNet     Int         @default(0)
-  total           Int
-  status          OrderStatus @default(PENDING_PAYMENT)
+  id                  String      @id @default(cuid())
+  orderNo             String      @unique
+  serviceId           String?
+  customerId          String
+  customerContact     String?     @db.Text
+  requirementsAnswers String?     @db.Text
+  providerId          String
+  servicePrice        Int
+  commissionRate      Int         @default(20)
+  commission          Int
+  providerNet         Int         @default(0)
+  total               Int
+  status              OrderStatus @default(PENDING_PAYMENT)
 
-  customer  User      @relation("CustomerOrders", fields: [customerId], references: [id])
-  provider  User      @relation("ProviderOrders", fields: [providerId], references: [id])
+  customer      User                @relation("CustomerOrders", fields: [customerId], references: [id])
+  provider      User                @relation("ProviderOrders", fields: [providerId], references: [id])
   payments      Payment[]
   deliveryFiles OrderDeliveryFile[]
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime            @default(now())
 }
 
 model Payment {
-  id          String        @id @default(cuid())
-  orderId     String
-  method      String
-  receiptUrl  String?
-  amount      Int
-  status      PaymentStatus @default(PENDING_REVIEW)
-  reviewNote  String?
-  reviewedAt  DateTime?
-  transferReference String?
-  transferDate DateTime?
-  aiReceiptStatus String?
-  aiReceiptAmount Int?
+  id                  String        @id @default(cuid())
+  orderId             String
+  method              String
+  receiptUrl          String?
+  amount              Int
+  status              PaymentStatus @default(PENDING_REVIEW)
+  reviewNote          String?
+  reviewedAt          DateTime?
+  transferReference   String?
+  transferDate        DateTime?
+  aiReceiptStatus     String?
+  aiReceiptAmount     Int?
   aiReceiptConfidence Int?
-  aiReceiptNotes String? @db.Text
-  aiReceiptCheckedAt DateTime?
+  aiReceiptNotes      String?       @db.Text
+  aiReceiptCheckedAt  DateTime?
 
   order     Order    @relation(fields: [orderId], references: [id])
   createdAt DateTime @default(now())
 }
 
 model PlatformSettings {
-  id             String   @id @default("main")
+  id                  String   @id @default("main")
   /// The address that owns the platform. Data, not a deployment constant, so it
   /// can change without a redeploy. Null means fall back to the environment.
-  ownerEmail     String?
-  commissionRate Int      @default(20)
-  paymentInstructions String? @db.Text
-  updatedAt      DateTime @updatedAt
+  ownerEmail          String?
+  commissionRate      Int      @default(20)
+  paymentInstructions String?  @db.Text
+  updatedAt           DateTime @updatedAt
   /// The flat delivery fee, in piastres-free whole pounds, added by the server at
   /// checkout. Zero until the owner sets a real number: the platform does not
   /// invent a price.
   /// Null means the owner has not set a delivery fee. Null is not zero: checkout
   /// refuses to complete an order rather than advertise free delivery by accident.
-  deliveryFeeFlat Int?
+  deliveryFeeFlat     Int?
 }
 
 /// What a merchant can subscribe to. A row, not a constant, so a third plan is
 /// an admin action rather than a deploy.
 model SubscriptionPlan {
-  id        String   @id @default(cuid())
+  id        String         @id @default(cuid())
   name      String
   price     Int
   months    Int
-  isActive  Boolean  @default(true)
-  sortOrder Int      @default(0)
+  isActive  Boolean        @default(true)
+  sortOrder Int            @default(0)
   stores    Store[]
   payments  StorePayment[]
-  createdAt DateTime @default(now())
+  createdAt DateTime       @default(now())
 }
 
 enum MerchantStoreStatus {
@@ -269,10 +281,10 @@ enum StorePaymentStatus {
 /// Nothing here activates by itself. A store becomes ACTIVE only when an admin
 /// approves a receipt, and that approval is recorded with who did it and when.
 model Store {
-  id                    String              @id @default(cuid())
-  slug                  String              @unique
+  id                    String               @id @default(cuid())
+  slug                  String               @unique
   name                  String
-  description           String?             @db.Text
+  description           String?              @db.Text
   logoUrl               String?
   phone                 String?
   /// The number customers should reach the store on WhatsApp. Separate from the
@@ -280,17 +292,17 @@ model Store {
   /// and product pages as a wa.me link.
   whatsapp              String?
   contactEmail          String?
-  address               String?             @db.Text
+  address               String?              @db.Text
   city                  String?
   status                MerchantStoreStatus  @default(PENDING_PAYMENT)
-  ownerId               String              @unique
-  owner                 User                @relation("StoreOwner", fields: [ownerId], references: [id])
+  ownerId               String               @unique
+  owner                 User                 @relation("StoreOwner", fields: [ownerId], references: [id])
   planId                String?
-  plan                  SubscriptionPlan?   @relation(fields: [planId], references: [id], onDelete: SetNull)
+  plan                  SubscriptionPlan?    @relation(fields: [planId], references: [id], onDelete: SetNull)
   subscriptionExpiresAt DateTime?
   activatedAt           DateTime?
   activatedById         String?
-  suspendedReason       String?             @db.Text
+  suspendedReason       String?              @db.Text
   // The store's own look: one of the considered palettes the platform ships,
   // optionally with a custom primary that is checked for contrast on save.
   /// The merchant's national ID, front and back. Object paths in the private
@@ -299,19 +311,21 @@ model Store {
   idFrontPath           String?
   idBackPath            String?
   idSubmittedAt         DateTime?
-  themePalette          String              @default("brand")
+  themePalette          String               @default("brand")
   themePrimary          String?
   payments              StorePayment[]
   paymentMethods        StorePaymentMethod[]
   storefrontProducts    StorefrontProduct[]
   storeOrders           StoreOrder[]
-  complaints            Complaint[]         @relation("StoreComplaints")
-  createdAt             DateTime            @default(now())
-  updatedAt             DateTime            @updatedAt
+  complaints            Complaint[]          @relation("StoreComplaints")
+  staff                 User[]               @relation("StoreStaff")
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
 
   /// A store the platform created to test itself. Its orders and sales are kept
   /// and shown, but excluded from every number the owner reads.
-  isTest                Boolean             @default(false)
+  isTest Boolean @default(false)
+
   @@index([status])
   @@index([subscriptionExpiresAt])
 }
@@ -421,15 +435,14 @@ model DataExport {
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
-  actorId   String
-  action    String
-  targetType String @default("USER")
-  targetId  String
-  details   String?
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String   @default("USER")
+  targetId   String
+  details    String?
+  createdAt  DateTime @default(now())
 }
-
 
 model OrderDeliveryFile {
   id         String   @id @default(cuid())
@@ -441,37 +454,38 @@ model OrderDeliveryFile {
   sizeBytes  Int
   createdAt  DateTime @default(now())
   order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
   @@index([orderId, createdAt])
 }
 
 model Notification {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
   title     String
-  body      String   @db.Text
+  body      String    @db.Text
   href      String?
   readAt    DateTime?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, createdAt])
 }
 
-
 model PasskeyCredential {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   userId       String
-  credentialId String   @unique
-  publicKey    String   @db.Text
-  counter      Int      @default(0)
-  transports   String[] @default([])
+  credentialId String    @unique
+  publicKey    String    @db.Text
+  counter      Int       @default(0)
+  transports   String[]  @default([])
   deviceType   String?
-  backedUp     Boolean  @default(false)
+  backedUp     Boolean   @default(false)
   /// The host the key was created on. A passkey is bound to it, so a later host
   /// change must not make an existing key look like it belongs to the new host.
   rpId         String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
   lastUsedAt   DateTime?
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
 }
@@ -488,53 +502,52 @@ model PasskeyChallenge {
   @@index([expiresAt])
 }
 
-
 model StoreSettings {
-  id          String   @id @default("main")
-  storeName   String   @default("متجري")
-  phone       String?
-  address     String?
-  currency    String   @default("EGP")
-  taxRate     Int      @default(0)
-  maxCashierDiscountPercent Int @default(10)
-  receiptNote String?  @db.Text
-  updatedAt   DateTime @updatedAt
+  id                        String   @id @default("main")
+  storeName                 String   @default("متجري")
+  phone                     String?
+  address                   String?
+  currency                  String   @default("EGP")
+  taxRate                   Int      @default(0)
+  maxCashierDiscountPercent Int      @default(10)
+  receiptNote               String?  @db.Text
+  updatedAt                 DateTime @updatedAt
 }
 
 model Category {
-  id        String   @id @default(cuid())
-  name      String   @unique
-  color     String   @default("#B45309")
-  isActive  Boolean  @default(true)
-  products  Product[]
+  id                 String              @id @default(cuid())
+  name               String              @unique
+  color              String              @default("#B45309")
+  isActive           Boolean             @default(true)
+  products           Product[]
   /// Storefront products filed under this category. One list for the whole
   /// marketplace, so a customer browsing a category sees every store's shelf.
   storefrontProducts StorefrontProduct[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 }
 
 model Product {
-  id            String   @id @default(cuid())
-  sku           String   @unique
-  barcode       String?  @unique
-  name          String
-  description   String?  @db.Text
-  imageUrl      String?
-  unit          String   @default("قطعة")
-  costPrice     Int      @default(0)
-  salePrice     Int
-  stockQuantity Int      @default(0)
-  minStock      Int      @default(0)
-  isActive      Boolean  @default(true)
-  categoryId    String?
-  category      Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  saleItems     SaleItem[]
-  purchaseItems PurchaseItem[]
-  movements     StockMovement[]
+  id                 String              @id @default(cuid())
+  sku                String              @unique
+  barcode            String?             @unique
+  name               String
+  description        String?             @db.Text
+  imageUrl           String?
+  unit               String              @default("قطعة")
+  costPrice          Int                 @default(0)
+  salePrice          Int
+  stockQuantity      Int                 @default(0)
+  minStock           Int                 @default(0)
+  isActive           Boolean             @default(true)
+  categoryId         String?
+  category           Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  saleItems          SaleItem[]
+  purchaseItems      PurchaseItem[]
+  movements          StockMovement[]
   storefrontListings StorefrontProduct[]
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
   @@index([name])
   @@index([categoryId, isActive])
@@ -542,39 +555,41 @@ model Product {
 }
 
 model Supplier {
-  id        String   @id @default(cuid())
+  id        String     @id @default(cuid())
   name      String
   phone     String?
   email     String?
-  address   String?  @db.Text
-  notes     String?  @db.Text
+  address   String?    @db.Text
+  notes     String?    @db.Text
   purchases Purchase[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
   @@index([name])
 }
 
 model Sale {
-  id             String      @id @default(cuid())
-  invoiceNo      String      @unique
-  customerName   String?
-  customerPhone  String?
-  subtotal       Int
-  discount       Int         @default(0)
-  tax            Int         @default(0)
-  total          Int
-  paid            Int
-  changeAmount   Int         @default(0)
-  status         SaleStatus  @default(COMPLETED)
-  notes          String?     @db.Text
-  createdById    String
-  createdBy      User        @relation("SaleCreator", fields: [createdById], references: [id])
-  cashSessionId  String?
-  cashSession    CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
-  items          SaleItem[]
-  payments       SalePayment[]
-  refunds        SaleRefund[]
-  createdAt      DateTime    @default(now())
+  id            String        @id @default(cuid())
+  invoiceNo     String        @unique
+  customerName  String?
+  customerPhone String?
+  subtotal      Int
+  discount      Int           @default(0)
+  tax           Int           @default(0)
+  total         Int
+  paid          Int
+  changeAmount  Int           @default(0)
+  status        SaleStatus    @default(COMPLETED)
+  notes         String?       @db.Text
+  createdById   String
+  createdBy     User          @relation("SaleCreator", fields: [createdById], references: [id])
+  cashSessionId String?
+  cashSession   CashSession?  @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
+  items         SaleItem[]
+  payments      SalePayment[]
+  refunds       SaleRefund[]
+  createdAt     DateTime      @default(now())
+
   @@index([createdAt])
   @@index([status, createdAt])
 }
@@ -620,6 +635,7 @@ model SaleItem {
   lineTotal   Int
   sale        Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
   product     Product @relation(fields: [productId], references: [id])
+
   @@index([saleId])
   @@index([productId])
 }
@@ -632,86 +648,91 @@ model SalePayment {
   reference String?
   sale      Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
+
   @@index([saleId])
 }
 
 model Purchase {
-  id            String         @id @default(cuid())
-  purchaseNo    String         @unique
-  supplierId    String?
-  supplier      Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
-  subtotal      Int
-  discount      Int            @default(0)
-  total         Int
-  status        PurchaseStatus @default(DRAFT)
-  notes         String?        @db.Text
-  createdById   String
-  createdBy     User           @relation("PurchaseCreator", fields: [createdById], references: [id])
-  items         PurchaseItem[]
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id          String         @id @default(cuid())
+  purchaseNo  String         @unique
+  supplierId  String?
+  supplier    Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  subtotal    Int
+  discount    Int            @default(0)
+  total       Int
+  status      PurchaseStatus @default(DRAFT)
+  notes       String?        @db.Text
+  createdById String
+  createdBy   User           @relation("PurchaseCreator", fields: [createdById], references: [id])
+  items       PurchaseItem[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
   @@index([createdAt])
 }
 
 model PurchaseItem {
-  id          String   @id @default(cuid())
-  purchaseId  String
-  productId   String
-  quantity    Int
-  unitCost    Int
-  lineTotal   Int
-  purchase    Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
-  product     Product  @relation(fields: [productId], references: [id])
+  id         String   @id @default(cuid())
+  purchaseId String
+  productId  String
+  quantity   Int
+  unitCost   Int
+  lineTotal  Int
+  purchase   Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id])
+
   @@index([purchaseId])
   @@index([productId])
 }
 
 model StockMovement {
-  id          String            @id @default(cuid())
-  productId   String
-  actorId     String
-  type        StockMovementType
-  quantity    Int
-  beforeQty   Int
-  afterQty    Int
-  reference   String?
-  note        String?           @db.Text
-  product     Product           @relation(fields: [productId], references: [id])
-  actor       User              @relation("StockMovementActor", fields: [actorId], references: [id])
-  createdAt   DateTime          @default(now())
+  id        String            @id @default(cuid())
+  productId String
+  actorId   String
+  type      StockMovementType
+  quantity  Int
+  beforeQty Int
+  afterQty  Int
+  reference String?
+  note      String?           @db.Text
+  product   Product           @relation(fields: [productId], references: [id])
+  actor     User              @relation("StockMovementActor", fields: [actorId], references: [id])
+  createdAt DateTime          @default(now())
+
   @@index([productId, createdAt])
   @@index([actorId, createdAt])
 }
 
 model CashSession {
-  id             String   @id @default(cuid())
+  id             String       @id @default(cuid())
   userId         String
   openingBalance Int
   closingBalance Int?
   expectedAmount Int?
   difference     Int?
-  openedAt       DateTime @default(now())
+  openedAt       DateTime     @default(now())
   closedAt       DateTime?
-  user           User     @relation("CashSessionUser", fields: [userId], references: [id])
+  user           User         @relation("CashSessionUser", fields: [userId], references: [id])
   sales          Sale[]
   expenses       Expense[]
   refunds        SaleRefund[]
+
   @@index([userId, closedAt])
 }
 
-
 model Expense {
-  id            String      @id @default(cuid())
+  id            String       @id @default(cuid())
   title         String
-  category      String      @default("عام")
+  category      String       @default("عام")
   amount        Int
-  paymentMethod String      @default("CASH")
-  notes         String?     @db.Text
+  paymentMethod String       @default("CASH")
+  notes         String?      @db.Text
   createdById   String
-  createdBy     User        @relation("ExpenseCreator", fields: [createdById], references: [id])
+  createdBy     User         @relation("ExpenseCreator", fields: [createdById], references: [id])
   cashSessionId String?
   cashSession   CashSession? @relation(fields: [cashSessionId], references: [id], onDelete: SetNull)
-  createdAt     DateTime    @default(now())
+  createdAt     DateTime     @default(now())
+
   @@index([createdAt])
   @@index([cashSessionId, createdAt])
 }
@@ -724,25 +745,25 @@ model Expense {
 /// by the shop, never inferred, so publishing a catalogue cannot leak or rewrite
 /// the till's data.
 model StorefrontProduct {
-  id                 String   @id @default(cuid())
+  id                 String           @id @default(cuid())
   storeId            String
-  store              Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store              Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
   inventoryProductId String?
-  inventoryProduct   Product? @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull)
+  inventoryProduct   Product?         @relation(fields: [inventoryProductId], references: [id], onDelete: SetNull)
   name               String
-  description        String?  @db.Text
+  description        String?          @db.Text
   imageUrl           String?
-  unit               String   @default("قطعة")
+  unit               String           @default("قطعة")
   price              Int
-  isPublished        Boolean  @default(false)
+  isPublished        Boolean          @default(false)
   /// The marketplace category this product is filed under. Optional: a product
   /// with no category is still sold from its store page, it just does not appear
   /// on a category page.
   categoryId         String?
-  category           Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  sortOrder          Int      @default(0)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  category           Category?        @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sortOrder          Int              @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
   orderLines         StoreOrderLine[]
 
   @@unique([storeId, inventoryProductId])
@@ -763,24 +784,24 @@ enum StoreOrderStatus {
 /// One customer order at one store. The goods total and the delivery fee are
 /// stored as two separate amounts, because they are settled separately.
 model StoreOrder {
-  id           String           @id @default(cuid())
-  orderNo      String           @unique
-  storeId      String
-  store        Store            @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  customerId   String
-  customer     User             @relation("StoreOrders", fields: [customerId], references: [id], onDelete: Restrict)
-  status       StoreOrderStatus @default(PENDING_PAYMENT)
-  goodsTotal   Int
-  deliveryFee  Int              @default(0)
-  total        Int
-  addressText  String?          @db.Text
+  id            String           @id @default(cuid())
+  orderNo       String           @unique
+  storeId       String
+  store         Store            @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  customerId    String
+  customer      User             @relation("StoreOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  status        StoreOrderStatus @default(PENDING_PAYMENT)
+  goodsTotal    Int
+  deliveryFee   Int              @default(0)
+  total         Int
+  addressText   String?          @db.Text
   /// The phone the customer gave for this delivery. Kept on the order rather than
   /// read from the account later, so the merchant always sees what was agreed.
   customerPhone String?
-  customerNote String?          @db.Text
-  placedAt     DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
-  lines        StoreOrderLine[]
+  customerNote  String?          @db.Text
+  placedAt      DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  lines         StoreOrderLine[]
 
   @@index([storeId, status])
   @@index([customerId, placedAt])
