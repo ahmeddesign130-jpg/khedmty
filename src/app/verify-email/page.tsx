@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
 const errors: Record<string, string> = {
@@ -15,6 +16,10 @@ const errors: Record<string, string> = {
 export default async function VerifyEmailPage({ searchParams }: { searchParams: Promise<{ email?: string; error?: string; sent?: string }> }) {
   const params = await searchParams;
   const email = (params.email || "").trim().toLowerCase();
+  // This screen only makes sense for somebody who just signed up or was told to
+  // verify. A visitor who opens it with no account behind it was being shown "we
+  // sent you a code" over an empty box, so they are sent to sign in instead.
+  if (!email && !params.error) redirect("/login");
   const account = email ? await prisma.user.findUnique({ where: { email }, select: { role: true } }).catch(() => null) : null;
   const isProvider = account?.role === "PROVIDER";
   return (
