@@ -7,6 +7,7 @@ import { Card, CardHead, EmptyState, PageTitle } from "@/components/ui/primitive
 import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
 import StoreLink from "@/components/store-link";
 import OrderActions from "./OrderActions";
+import { MerchantNoStore } from "@/components/merchant-no-store";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "طلبات متجري | تجاري", robots: { index: false, follow: false } };
@@ -27,7 +28,7 @@ export default async function MerchantOrders() {
   if (!user) redirect("/login");
 
   const store = await prisma.store.findUnique({ where: { ownerId: user.id }, select: { id: true, name: true } });
-  if (!store) redirect("/open-store");
+  if (!store) return <MerchantNoStore name={user.displayName} />;
 
   const orders = await prisma.storeOrder.findMany({
     where: { storeId: store.id },

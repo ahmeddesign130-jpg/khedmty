@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, PageTitle } from "@/components/ui/primitives";
 import StoreLink from "@/components/store-link";
 import ProductManager from "./ProductManager";
+import { MerchantNoStore } from "@/components/merchant-no-store";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "منتجات متجري | تجاري", robots: { index: false, follow: false } };
@@ -26,7 +27,7 @@ export default async function MerchantProducts() {
     where: { ownerId: user.id },
     select: { id: true, name: true, slug: true, status: true, suspendedReason: true },
   });
-  if (!store) redirect("/open-store");
+  if (!store) return <MerchantNoStore name={user.displayName} />;
 
   const [products, categories] = await Promise.all([
     prisma.storefrontProduct.findMany({
