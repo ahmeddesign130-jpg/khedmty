@@ -73,7 +73,7 @@ export default async function CartPage() {
               </div>
             </Card>
 
-            <Card as="aside">
+            <Card as="section">
               <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
                 <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>الملخص</h2>
                 <Row label="إجمالي المنتجات" value={`${cart.goodsTotal} ج.م`} />

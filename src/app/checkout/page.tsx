@@ -182,7 +182,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
               </form>
             </Card>
 
-            <Card as="aside">
+            <Card as="section">
               <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
                 <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>ملخص الطلب</h2>
                 {cart.lines.map((line) => (
