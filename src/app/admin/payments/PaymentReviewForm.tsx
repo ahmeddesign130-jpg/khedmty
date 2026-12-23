@@ -53,7 +53,7 @@ export default function PaymentReviewForm({ paymentId, action, hasReceipt }: Pro
         <button type="button" onClick={analyzeReceipt} disabled={aiBusy || !hasReceipt} className="rounded-xl bg-violet-700 px-4 py-3 text-sm font-bold text-white disabled:opacity-50">{aiBusy ? "Analysing..." : "Analyse the receipt"}</button>
       </div>
       {aiMessage && <p role="status" aria-live="polite" className="mt-3 rounded-lg bg-white p-3 text-sm font-bold text-slate-700">{aiMessage}</p>}
-      <p className="mt-2 text-xs text-slate-500">Check the transfer in the receiving wallet yourself before pressing "Confirm the amount arrived".</p>
+      <p className="mt-2 text-xs text-slate-500">Check the transfer in the receiving wallet yourself before pressing &quot;Confirm the amount arrived&quot;.</p>
     </section>
     <form action={action} onSubmit={submit} className="space-y-3">
       <input type="hidden" name="id" value={paymentId}/>

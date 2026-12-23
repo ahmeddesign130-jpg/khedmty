@@ -135,7 +135,7 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
               <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <input type="checkbox" name="releaseBack" /> Show the back photo to the complainant
               </label>
-              <label>To confirm, type "I approve showing the ID card"
+              <label>To confirm, type &quot;I approve showing the ID card&quot;
                 <input name="confirm" className="gx-input" style={{ marginTop: 6 }} />
               </label>
               <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
