@@ -178,6 +178,9 @@ main .gx-search input:not([type="checkbox"]):not([type="radio"]),
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
 .gx-input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.24); }
 .gx-btn-block { width: 100%; }
+.gx-check { display: flex; align-items: flex-start; gap: var(--s-2); font-size: var(--text-sm); color: var(--ink-muted); line-height: 1.7; }
+.gx-check input { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--accent); }
+
 .gx-auth-foot { font-size: var(--text-sm); color: var(--ink-muted); text-align: center; }
 .gx-auth-back { font-size: var(--text-sm); font-weight: 700; color: var(--accent-text); text-align: center; text-decoration: none; }
 .gx-auth-back:hover { color: var(--accent-hover); }

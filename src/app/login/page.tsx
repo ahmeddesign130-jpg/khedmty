@@ -81,8 +81,14 @@ export default async function LoginPage({
         </form>
 
         <p className="gx-auth-foot">
-          لسه معندكش متجر على تجاري؟{" "}
+          لسه معندكش حساب؟{" "}
           <Link href="/register" prefetch={false} className="gx-link">
+            اعمل حساب جديد
+          </Link>
+        </p>
+        <p className="gx-auth-foot">
+          عندك متجر وعايز تبيع؟{" "}
+          <Link href="/open-store" prefetch={false} className="gx-link">
             ابدأ متجرك
           </Link>
         </p>
