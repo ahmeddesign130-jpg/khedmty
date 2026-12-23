@@ -2794,7 +2794,10 @@ main[class*="bg-[#f5f7fb]"] a {
 [class*="bg-orange-50"],[class*="bg-orange-100"],[class*="to-orange-50"] { background-color:var(--brand-tint) !important; }
 [class*="text-orange-600"],[class*="text-orange-700"] { color:var(--brand-accent) !important; }
 [class*="text-orange-800"],[class*="text-orange-900"] { color:var(--brand-primary-hover) !important; }
-[class*="text-orange-300"],[class*="text-orange-400"],[class*="text-orange-500"] { color:var(--brand-on-dark-tint) !important; }
+[class*="text-orange-300"],[class*="text-orange-400"] { color:var(--brand-on-dark-tint) !important; }
+/* orange-500 as text lands on light surfaces too, where the on-dark tint read at
+   1.58:1. The text tone is 5.02:1 on white; a dark surface should use 300/400. */
+[class*="text-orange-500"] { color:var(--accent-text) !important; }
 [class*="border-orange-100"],[class*="border-orange-200"],[class*="border-orange-300"],[class*="border-orange-400"] { border-color:var(--brand-tint-strong) !important; }
 [class*="border-orange-500"],[class*="border-orange-600"] { border-color:var(--brand-primary) !important; }
 [class*="ring-orange-500"] { --tw-ring-color:var(--brand-primary) !important; }
@@ -2834,7 +2837,7 @@ textarea {
 /* A control that carries its own text colour keeps it: a broad rule elsewhere
    was repainting white-on-orange button text to slate, which reads at 2.02:1 on
    the orange fill. Specific enough to win over the legacy page-level rules. */
-html body main button[class*="text-white"],
+html body main button[class*="text-white"]:not(:disabled),
 html body main a[class*="text-white"],
 html body button[class*="bg-orange-600"],
 html body button[class*="bg-orange-700"],
