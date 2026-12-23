@@ -65,6 +65,23 @@ export default async function AccountPage() {
               <Link className="gx-link" href="/open-store"><Icon name="store" size={16} /> افتح متجرك</Link>
             )}
             <Link className="gx-link" href="/"><Icon name="search" size={16} /> تصفح المتاجر</Link>
+            <Link className="gx-link" href="/settings"><Icon name="settings" size={16} /> الإعدادات</Link>
+          </div>
+        </Card>
+
+        {/* The account tab leads here, so signing out has to be here too: it is
+            the first place a person looks for it. */}
+        <Card>
+          <CardHead title="تسجيل الخروج" />
+          <div style={{ padding: "var(--s-3)" }}>
+            <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginBottom: "var(--s-2)" }}>
+              يقفل جلستك على هذا الجهاز ويرجعك للصفحة الرئيسية كزائر.
+            </p>
+            <form action="/api/auth/logout" method="POST">
+              <button type="submit" className="gx-btn gx-btn-secondary" style={{ width: "100%" }}>
+                تسجيل الخروج من الحساب
+              </button>
+            </form>
           </div>
         </Card>
       </div>
