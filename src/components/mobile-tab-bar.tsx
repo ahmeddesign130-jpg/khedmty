@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UiIcon } from "@/components/ui-icon";
 
-/** Screens that keep their own full-width controls: the bar would sit on them. */
+/** Screens that keep their own full-width controls: the dock would sit on them. */
 const HIDDEN_PREFIXES = [
   "/admin",
   "/pos",
@@ -39,13 +39,14 @@ function isCurrent(pathname: string, href: string) {
 }
 
 /**
- * The phone's bottom bar: home, account, cart and browse.
+ * The phone's glass dock: home, browse, cart and the account.
  *
- * It floats over the page as a see-through bar, so the page stays visible under
- * it, and the body gets room at the bottom so nothing is ever covered. The cart
- * tab carries how many items are waiting, and "تصفح" opens the rest of the pages.
+ * It is the dashboard look laid on its side — a frosted panel with soft edges,
+ * each item a pill, and the current one in the brand orange. "تصفح" opens the
+ * rest of the pages, and the cart carries how many items are waiting. The body
+ * keeps room beneath it, so no page is ever covered by it.
  */
-export function MobileTabBar({ cartCount, signedIn }: { cartCount: number; signedIn: boolean }) {
+export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number; signedIn: boolean; name?: string }) {
   const pathname = usePathname() || "/";
   const [sheet, setSheet] = useState(false);
   const hidden = HIDDEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));
@@ -71,6 +72,7 @@ export function MobileTabBar({ cartCount, signedIn }: { cartCount: number; signe
   if (hidden) return null;
 
   const moreActive = MORE_LINKS.some((item) => isCurrent(pathname, item.href));
+  const initial = (name || "").trim().charAt(0);
 
   return (
     <>
@@ -110,21 +112,8 @@ export function MobileTabBar({ cartCount, signedIn }: { cartCount: number; signe
       <nav className="tg-tabbar" aria-label="التنقل السريع">
         <div className="tg-tabbar-inner">
           <Link href="/" className="tg-tab" aria-current={pathname === "/" ? "page" : undefined}>
-            <span className="tg-tab-icon"><UiIcon name="home" size={20} /></span>
+            <UiIcon name="home" size={18} />
             <span>الرئيسية</span>
-          </Link>
-          <Link href="/account" className="tg-tab" aria-current={isCurrent(pathname, "/account") ? "page" : undefined}>
-            <span className="tg-tab-icon"><UiIcon name="user" size={20} /></span>
-            <span>حسابك</span>
-          </Link>
-          <Link href="/cart" className="tg-tab" aria-current={isCurrent(pathname, "/cart") ? "page" : undefined}>
-            <span className="tg-tab-icon">
-              <UiIcon name="shopping-bag" size={20} />
-              {cartCount > 0 ? (
-                <span className="tg-tab-badge" aria-label={`${cartCount} في العربة`}>{cartCount > 99 ? "٩٩+" : cartCount}</span>
-              ) : null}
-            </span>
-            <span>العربة</span>
           </Link>
           <button
             type="button"
@@ -133,9 +122,22 @@ export function MobileTabBar({ cartCount, signedIn }: { cartCount: number; signe
             aria-haspopup="dialog"
             onClick={() => setSheet((value) => !value)}
           >
-            <span className="tg-tab-icon"><UiIcon name="dots" size={20} /></span>
+            <UiIcon name="dots" size={18} />
             <span className="tg-tab-label-more">تصفح</span>
           </button>
+          <Link href="/cart" className="tg-tab" aria-current={isCurrent(pathname, "/cart") ? "page" : undefined}>
+            <span className="tg-tab-icon">
+              <UiIcon name="shopping-bag" size={18} />
+              {cartCount > 0 ? (
+                <span className="tg-tab-badge" aria-label={`${cartCount} في العربة`}>{cartCount > 99 ? "٩٩+" : cartCount}</span>
+              ) : null}
+            </span>
+            <span>السلة</span>
+          </Link>
+          <Link href="/account" className="tg-tab" aria-current={isCurrent(pathname, "/account") ? "page" : undefined}>
+            <span className="tg-tab-avatar" aria-hidden="true">{initial || <UiIcon name="user" size={14} />}</span>
+            <span>حسابي</span>
+          </Link>
         </div>
       </nav>
     </>

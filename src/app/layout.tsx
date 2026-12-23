@@ -123,7 +123,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </Link>
         {children}
         <PwaInstall />
-        <MobileTabBar cartCount={cartCount} signedIn={Boolean(activeRole)} />
+        <MobileTabBar cartCount={cartCount} signedIn={Boolean(activeRole)} name={user?.displayName ?? ""} />
         <SideNavigation role={activeRole} userId={user?.id ?? "guest"} />
       </body>
     </html>
