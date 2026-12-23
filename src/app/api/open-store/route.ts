@@ -32,8 +32,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "لازم توافق على الشروط والأحكام قبل إنشاء الحساب." }, { status: 400 });
     }
 
-    const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-    if (existing) return NextResponse.json({ message: "هذا البريد مسجّل بالفعل. سجّل الدخول بدلًا من إنشاء حساب جديد." }, { status: 409 });
+    // An email that already has an account is not a dead end: if the password is
+    // the account's own, this is a sign-in and the person continues into the same
+    // step. If it is not, nothing is claimed and nothing is revealed beyond that.
+    const existing = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, role: true, status: true, passwordHash: true },
+    });
+    if (existing) {
+      const ownsIt = existing.passwordHash ? await bcrypt.compare(password, existing.passwordHash) : false;
+      if (!ownsIt) {
+        return NextResponse.json(
+          { message: "الإيميل ده عليه حساب بالفعل، وكلمة المرور مش مطابقة. اكتب كلمة المرور الصح، أو ادخل من صفحة الدخول." },
+          { status: 409 },
+        );
+      }
+      if (existing.status !== "ACTIVE") {
+        return NextResponse.json({ message: "الحساب ده مش مفعّل. كلّم إدارة تجاري." }, { status: 403 });
+      }
+      await createSession({ id: existing.id, role: existing.role, status: existing.status });
+      return NextResponse.json({ ok: true, next: "/open-store/payment", signedIn: true });
+    }
 
     const passwordHash = await bcrypt.hash(password, 12);
 
