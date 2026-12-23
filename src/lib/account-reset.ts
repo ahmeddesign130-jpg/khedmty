@@ -38,54 +38,58 @@ async function ownerId() {
 }
 
 /** What would go, so the owner can see the scale before confirming. */
-export async function resetPreview(): Promise<{ counts: ResetCounts; ownerEmail: string | null; total: number }> {
-  const keep = await ownerId();
+export async function resetPreview(): Promise<{ counts: ResetCounts; ownerEmail: string | null; total: number; ok: boolean }> {
+  const keep = await ownerId().catch((error) => {
+    console.error("[account-reset] preview_owner_failed", { message: error instanceof Error ? error.message : String(error) });
+    return null;
+  });
   const owner = keep
-    ? await prisma.user.findUnique({ where: { id: keep }, select: { email: true } })
+    ? await prisma.user.findUnique({ where: { id: keep }, select: { email: true } }).catch(() => null)
     : null;
-
-  const [users, stores, storeListings, storePaymentMethods, storePayments, storeOrders, complaints, orders, services, sales, purchases, cashSessions, expenses, stockMovements, notifications, profiles] =
-    await Promise.all([
-      prisma.user.count({ where: keep ? { id: { not: keep } } : {} }),
-      prisma.store.count(),
-      prisma.storefrontProduct.count(),
-      prisma.storePaymentMethod.count(),
-      prisma.storePayment.count(),
-      prisma.storeOrder.count(),
-      prisma.complaint.count(),
-      prisma.order.count(),
-      prisma.service.count(),
-      prisma.sale.count(),
-      prisma.purchase.count(),
-      prisma.cashSession.count(),
-      prisma.expense.count(),
-      prisma.stockMovement.count(),
-      prisma.notification.count(),
-      prisma.profile.count(),
-    ]);
 
   // Every table the reset empties is named here, because this list is the only
   // thing the owner sees before he confirms.
-  const counts: ResetCounts = {
-    "حسابات": users,
-    "متاجر": stores,
-    "معروضات المتاجر": storeListings,
-    "طرق دفع المتاجر": storePaymentMethods,
-    "إيصالات ودفعات اشتراك": storePayments,
-    "طلبات المتاجر": storeOrders,
-    "شكاوى": complaints,
-    "طلبات الخدمات": orders,
-    "خدمات": services,
-    "فواتير بيع": sales,
-    "مشتريات": purchases,
-    "ورديات كاشير": cashSessions,
-    "مصروفات": expenses,
-    "حركات مخزون": stockMovements,
-    "إشعارات": notifications,
-    "ملفات شخصية": profiles,
-  };
+  const rows: [string, () => Promise<number>][] = [
+    ["حسابات", () => prisma.user.count({ where: keep ? { id: { not: keep } } : {} })],
+    ["متاجر", () => prisma.store.count()],
+    ["معروضات المتاجر", () => prisma.storefrontProduct.count()],
+    ["طرق دفع المتاجر", () => prisma.storePaymentMethod.count()],
+    ["إيصالات ودفعات اشتراك", () => prisma.storePayment.count()],
+    ["طلبات المتاجر", () => prisma.storeOrder.count()],
+    ["شكاوى", () => prisma.complaint.count()],
+    ["طلبات الخدمات", () => prisma.order.count()],
+    ["خدمات", () => prisma.service.count()],
+    ["فواتير بيع", () => prisma.sale.count()],
+    ["مشتريات", () => prisma.purchase.count()],
+    ["ورديات كاشير", () => prisma.cashSession.count()],
+    ["مصروفات", () => prisma.expense.count()],
+    ["حركات مخزون", () => prisma.stockMovement.count()],
+    ["إشعارات", () => prisma.notification.count()],
+    ["ملفات شخصية", () => prisma.profile.count()],
+  ];
+
+  // Four at a time, not sixteen: this is a preview, and firing every count at
+  // once is what took the settings screen down when the database was busy. A
+  // failed count is reported as a failed preview, never as a zero, because a
+  // zero here would tell the owner there is nothing to delete.
+  const counts: ResetCounts = {};
+  try {
+    for (let index = 0; index < rows.length; index += 4) {
+      const batch = rows.slice(index, index + 4);
+      const values = await Promise.all(batch.map(([, run]) => run()));
+      batch.forEach(([label], offset) => {
+        counts[label] = values[offset] ?? 0;
+      });
+    }
+  } catch (error) {
+    console.error("[account-reset] preview_counts_failed", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+    return { counts: {}, ownerEmail: owner?.email ?? null, total: 0, ok: false };
+  }
+
   const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
-  return { counts, ownerEmail: owner?.email ?? null, total };
+  return { counts, ownerEmail: owner?.email ?? null, total, ok: true };
 }
 
 export async function runAccountReset(input: { actorId: string; phrase: string; exportId?: string }) {

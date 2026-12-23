@@ -133,6 +133,12 @@ async function createExport() {
   );
 }
 
+function settled<T>(result: PromiseSettledResult<T>, fallback: T, label: string): T {
+  if (result.status === "fulfilled") return result.value;
+  console.error("[admin-settings] read_failed", label, result.reason instanceof Error ? result.reason.message : String(result.reason));
+  return fallback;
+}
+
 export default async function AdminSettings({
   searchParams,
 }: {
@@ -140,7 +146,9 @@ export default async function AdminSettings({
 }) {
   const owner = await requireOwner();
   const params = await searchParams;
-  const [preview, plans, destination, settings, transfer, latestExport] = await Promise.all([
+  // One slow or failing read must not take the whole screen down with it: each
+  // part falls back on its own and the screen says what it could not load.
+  const [previewResult, plansResult, destinationResult, settingsResult, transferResult, exportResult] = await Promise.allSettled([
     resetPreview(),
     ensurePlans(),
     transferDestination(),
@@ -148,6 +156,12 @@ export default async function AdminSettings({
     prisma.paymentDestination.findFirst({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { label: true, number: true } }),
     prisma.dataExport.findFirst({ orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, totalRows: true, sizeBytes: true } }),
   ]);
+  const preview = settled(previewResult, { counts: {} as Record<string, number>, ownerEmail: null, total: 0, ok: false }, "preview");
+  const plans = settled(plansResult, [], "plans");
+  const destination = settled(destinationResult, null, "destination");
+  const settings = settled(settingsResult, null, "settings");
+  const transfer = settled(transferResult, null, "transfer");
+  const latestExport = settled(exportResult, null, "export");
 
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الإدارة">
@@ -226,7 +240,7 @@ export default async function AdminSettings({
           ))}
         </ul>
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
-          رقم التحويل: {destination.label} — <span dir="ltr">{destination.number}</span>
+          رقم التحويل: {destination ? <>{destination.label} — <span dir="ltr">{destination.number}</span></> : "تعذر تحميل بيانات التحويل الآن."}
         </p>
       </Card>
 
@@ -250,7 +264,8 @@ export default async function AdminSettings({
           </Alert>
           {params.reset && params.reset !== "done" ? <Alert tone="error">{params.reset}</Alert> : null}
           {params.reset === "done" ? <Alert tone="ok">تم الحذف. ملف التصدير باقٍ كما هو ويمكن تنزيله.</Alert> : null}
-          <ul style={{ margin: "var(--s-3) 0", display: "grid", gap: 6 }}>
+          {!preview.ok ? <Alert tone="warn">تعذر حساب أرقام الحذف الآن. لم يُحذف شيء — حدّث الصفحة بعد لحظة قبل أي محاولة حذف.</Alert> : null}
+          <ul style={{ margin: "var(--s-3) 0", display: "grid", gap: 6, opacity: preview.ok ? 1 : 0.4 }}>
             {Object.entries(preview.counts).map(([label, count]) => (
               <li key={label} style={{ display: "flex", justifyContent: "space-between", maxWidth: 420 }}>
                 <span>{label}</span>
