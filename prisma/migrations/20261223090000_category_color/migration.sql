@@ -32,3 +32,18 @@ ALTER TABLE IF EXISTS public."Category"
 
 ALTER TABLE IF EXISTS public."Category"
   ALTER COLUMN "updatedAt" DROP DEFAULT;
+
+-- Production's Category table also carries a `slug` column that the model does
+-- not declare, and it is NOT NULL with no default, so every insert failed with
+-- `Null constraint violation on the fields: (slug)`. The platform addresses a
+-- category by its name today, so the column is relaxed rather than invented into
+-- the model; a real slug field is a separate change.
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'Category' AND column_name = 'slug'
+  ) THEN
+    ALTER TABLE public."Category" ALTER COLUMN "slug" DROP NOT NULL;
+  END IF;
+END $$;

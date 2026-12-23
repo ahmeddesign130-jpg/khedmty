@@ -230,6 +230,17 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."Category" ALTER COLUMN "updatedAt" DROP DEFAULT`
       );
+      // A leftover slug column in the category table is NOT NULL with no default,
+      // which refused every insert. The platform addresses a category by name, so
+      // the column is relaxed until a real slug field exists.
+      await basePrisma.$executeRawUnsafe(
+        `DO $category_slug$
+         BEGIN
+           IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='Category' AND column_name='slug') THEN
+             ALTER TABLE public."Category" ALTER COLUMN "slug" DROP NOT NULL;
+           END IF;
+         END $category_slug$`
+      );
       // A storefront product's marketplace category, so a customer can browse one
       // category across every store. Nullable: an uncategorised product still
       // sells from its own store page.
