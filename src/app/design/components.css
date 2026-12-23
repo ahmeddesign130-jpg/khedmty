@@ -302,3 +302,18 @@ body:has(.gx-side) { padding-top: 0 !important; }
 .gx-thumb-initial { font-size: 30px; font-weight: 900; line-height: 1; }
 .gx-thumb-store { font-size: var(--text-xs); font-weight: 700; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gx-thumb-note { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ink-muted); }
+
+/* ---- Store link --------------------------------------------------------- */
+/* The merchant's public address, shown whole so it can be read out loud,
+   copied, or sent to a customer. */
+.store-link { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap;
+  padding: var(--s-3); border-radius: var(--r-lg); background: var(--surface-raised);
+  border: 1px solid var(--glass-border); box-shadow: var(--shadow-1); }
+.store-link-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--ink-strong); font-size: var(--text-sm); }
+.store-link-url { color: var(--accent-text); font-weight: 700; text-decoration: none; word-break: break-all;
+  direction: ltr; unicode-bidi: isolate; font-size: var(--text-sm); }
+.store-link-url:hover { text-decoration: underline; }
+.store-link .gx-btn { margin-inline-start: auto; min-height: 40px; }
+.store-link .gx-btn[data-copied="true"] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.store-link-inline { padding: var(--s-2); box-shadow: none; background: var(--surface-sunken); }
+@media (max-width: 560px) { .store-link .gx-btn { margin-inline-start: 0; width: 100%; } }

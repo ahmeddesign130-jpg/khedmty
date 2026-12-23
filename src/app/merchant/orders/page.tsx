@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, EmptyState, PageTitle } from "@/components/ui/primitives";
 import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import StoreLink from "@/components/store-link";
 import OrderActions from "./OrderActions";
 
 export const dynamic = "force-dynamic";

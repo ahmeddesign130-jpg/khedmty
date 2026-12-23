@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, PageTitle } from "@/components/ui/primitives";
+import StoreLink from "@/components/store-link";
 import ProductManager from "./ProductManager";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +71,8 @@ export default async function MerchantProducts() {
           title="منتجات متجري"
           subtitle={`${store.name} · المنتج لا يظهر للعملاء حتى تنشره.`}
         />
+
+        {store.status === "ACTIVE" ? <StoreLink slug={store.slug} /> : null}
 
         <Card>
           <CardHead title={`المنتجات (${products.length})`} />

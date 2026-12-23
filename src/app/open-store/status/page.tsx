@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import StoreLink from "@/components/store-link";
 
 export const dynamic = "force-dynamic";
 
@@ -86,9 +87,12 @@ export default async function StoreStatusPage() {
             </Link>
           ) : null}
           {store.status === "ACTIVE" ? (
-            <p style={{ marginTop: "var(--s-4)", fontWeight: 700 }}>
-              صفحة متجرك: <Link href={`/store/${store.slug}`} className="gx-link">/store/{store.slug}</Link>
-            </p>
+            <div style={{ marginTop: "var(--s-4)" }}>
+              <p style={{ margin: "0 0 var(--s-2)", color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                ده رابط متجرك. ابعته للعملاء، وهو بيظهر في جوجل عادي.
+              </p>
+              <StoreLink slug={store.slug} />
+            </div>
           ) : null}
 
           <h2 style={{ fontSize: "var(--text-lg)", fontWeight: 800, marginTop: "var(--s-5)" }}>الدفعات</h2>
