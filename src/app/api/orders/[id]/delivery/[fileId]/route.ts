@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createStorageDownload, storageReady } from "@/lib/storage";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string; fileId: string }> }) {
@@ -22,6 +23,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return NextResponse.redirect(url, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     console.error("DELIVERY_DOWNLOAD_ERROR", error);
-    return NextResponse.json({ message: "حدث خطأ أثناء تجهيز التحميل." }, { status: 500 });
+    return failureResponse(error, { label: "orders/[id]/delivery/[fileId]", message: "حدث خطأ أثناء تجهيز التحميل." });
   }
 }

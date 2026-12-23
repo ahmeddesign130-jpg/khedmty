@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { createSession } from "@/lib/auth";
 import { uniqueSlug } from "@/lib/merchant-onboarding";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +96,6 @@ export async function POST(request: Request) {
         { status: 503 },
       );
     }
-    return NextResponse.json({ message: "تعذر إنشاء المتجر. حاول مرة أخرى." }, { status: 500 });
+    return failureResponse(error, { label: "open-store", message: "تعذر إنشاء المتجر. حاول مرة أخرى." });
   }
 }

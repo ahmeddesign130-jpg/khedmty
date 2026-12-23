@@ -288,3 +288,11 @@ body:has(.gx-side) .khedmty-menu-trigger { display: none !important; }
   .gx-card, .gx-side-inner, .gx-header-inner { -webkit-backdrop-filter: blur(9px) saturate(135%); backdrop-filter: blur(9px) saturate(135%); }
 }
 body:has(.gx-side) { padding-top: 0 !important; }
+
+/* A product with no photo keeps the box a photo would take, so the grid stays
+   even, but it says so: the seller's initial on the brand surface. */
+.gx-thumb { display: grid; place-items: center; align-content: center; gap: 2px; width: 100%;
+  background: var(--accent-soft); border: 1px solid var(--brand-tint-strong); color: var(--accent-text); text-align: center; padding: var(--s-2); }
+.gx-thumb-initial { font-size: 30px; font-weight: 900; line-height: 1; }
+.gx-thumb-store { font-size: var(--text-xs); font-weight: 700; color: var(--ink); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-thumb-note { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ink-muted); }

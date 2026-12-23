@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { reviewServicePayment } from "@/lib/payment-review";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 /* The rule itself lives in src/lib/payment-review.ts, because the admin screen
    decides the same receipt through a server action. This route is the JSON door
@@ -46,6 +47,6 @@ export async function PATCH(
     return NextResponse.json({ message: result.message, success: true });
   } catch (error) {
     console.error("Payment review error:", error);
-    return NextResponse.json({ message: "حدث خطأ أثناء مراجعة الدفع." }, { status: 500 });
+    return failureResponse(error, { label: "payments/[id]/review", message: "حدث خطأ أثناء مراجعة الدفع." });
   }
 }

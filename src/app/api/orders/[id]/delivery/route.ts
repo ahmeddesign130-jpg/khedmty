@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createStorageDownload, storageReady } from "@/lib/storage";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 const fileSchema = z.object({
@@ -78,6 +79,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return NextResponse.json({ message: "تغيرت حالة الطلب. حدّث الصفحة وحاول مرة أخرى." }, { status: 409 });
     }
     console.error("ORDER_DELIVERY_UPLOAD_ERROR", error);
-    return NextResponse.json({ message: "تعذر حفظ ملفات التسليم." }, { status: 500 });
+    return failureResponse(error, { label: "orders/[id]/delivery", message: "تعذر حفظ ملفات التسليم." });
   }
 }

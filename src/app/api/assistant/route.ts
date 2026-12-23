@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +89,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ reply, mode: "ai" });
   } catch (error) {
     console.error("Togarya assistant request failed", error);
-    return NextResponse.json({ message: "حصل خطأ مؤقت في المساعد الذكي. حاول مرة تانية." }, { status: 500 });
+    return failureResponse(error, { label: "assistant", message: "حصل خطأ مؤقت في المساعد الذكي. حاول مرة تانية." });
   }
 }

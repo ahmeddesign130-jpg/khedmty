@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { z } from "zod";
 import { calculateOrderPricing } from "@/lib/pricing.mjs";
+import { failureResponseShape } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 const orderSchema = z.object({
@@ -29,7 +30,7 @@ export async function GET() {
     return NextResponse.json({success:true,orders:safeOrders},{headers:{"Cache-Control":"private,no-store,max-age=0"}});
   } catch(error) {
     console.error("GET_ORDERS_ERROR:",error);
-    return NextResponse.json({success:false,message:"حدث خطأ أثناء تحميل الطلبات"},{status:500});
+    return failureResponseShape(error, { label: "orders", message: "حدث خطأ أثناء تحميل الطلبات" });
   }
 }
 
@@ -63,6 +64,6 @@ export async function POST(request:Request) {
     if(error instanceof Error&&error.message==="PROVIDER_INSUFFICIENT_BALANCE")return NextResponse.json({success:false,message:"رصيد الوسيط المتاح لم يعد يكفي هذا المبلغ."},{status:409});
     if(error instanceof Error&&(error.message==="SERVICE_NOT_AVAILABLE"||error.message==="PROVIDER_NOT_AVAILABLE"))return NextResponse.json({success:false,message:"الوسيط غير متاح حاليًا."},{status:404});
     console.error("CREATE_ORDER_ERROR:",error);
-    return NextResponse.json({success:false,message:"حدث خطأ أثناء إنشاء الطلب"},{status:500});
+    return failureResponseShape(error, { label: "orders", message: "حدث خطأ أثناء إنشاء الطلب" });
   }
 }

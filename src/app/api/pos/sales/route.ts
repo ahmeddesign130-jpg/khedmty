@@ -10,6 +10,7 @@ import {
   computeSaleTotals,
 } from "@/lib/pos-calculations.mjs";
 import { buildAuditRecord } from "@/lib/pos-audit.mjs";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 const saleSchema = z.object({
@@ -111,6 +112,6 @@ export async function POST(request: NextRequest) {
     }
     if (messages[code]) return NextResponse.json({ message: messages[code] }, { status: 409 });
     console.error("POS_CREATE_SALE_ERROR", error);
-    return NextResponse.json({ message: "تعذر إتمام عملية البيع. حاول مرة أخرى." }, { status: 500 });
+    return failureResponse(error, { label: "pos/sales", message: "تعذر إتمام عملية البيع. حاول مرة أخرى." });
   }
 }

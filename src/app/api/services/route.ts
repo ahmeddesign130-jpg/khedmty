@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { isValidServiceCategory } from "@/lib/service-categories";
+import { failureResponseShape } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ success: true, services }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     console.error("GET_SERVICES_ERROR:", error);
-    return NextResponse.json({ success: false, message: "حدث خطأ أثناء تحميل الخدمات." }, { status: 500 });
+    return failureResponseShape(error, { label: "services", message: "حدث خطأ أثناء تحميل الخدمات." });
   }
 }
 
@@ -84,6 +85,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, message: "تم إرسال الخدمة إلى الإدارة للمراجعة.", service }, { status: 201 });
   } catch (error) {
     console.error("CREATE_SERVICE_ERROR:", error);
-    return NextResponse.json({ success: false, message: "حدث خطأ أثناء إنشاء الخدمة." }, { status: 500 });
+    return failureResponseShape(error, { label: "services", message: "حدث خطأ أثناء إنشاء الخدمة." });
   }
 }

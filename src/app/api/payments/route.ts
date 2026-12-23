@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ export async function GET() {
     return NextResponse.json({ payments }, { headers: { "Cache-Control": "private, no-store, max-age=0" } });
   } catch (error) {
     console.error("Payments GET error:", error);
-    return NextResponse.json({ message: "حدث خطأ أثناء تحميل المدفوعات." }, { status: 500 });
+    return failureResponse(error, { label: "payments", message: "حدث خطأ أثناء تحميل المدفوعات." });
   }
 }
 
@@ -72,6 +73,6 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     if (error instanceof Error && error.message === "PAYMENT_SUBMISSION_CONFLICT") return NextResponse.json({ message: "تم إرسال إيصال لهذا الطلب بالفعل أو لم يعد ينتظر الدفع." }, { status: 409 });
     console.error("Payments POST error:", error);
-    return NextResponse.json({ message: "حدث خطأ أثناء إرسال بيانات الدفع." }, { status: 500 });
+    return failureResponse(error, { label: "payments", message: "حدث خطأ أثناء إرسال بيانات الدفع." });
   }
 }

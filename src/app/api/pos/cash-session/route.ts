@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { computeCashDifference, computeExpectedCash } from "@/lib/pos-calculations.mjs";
 import { buildAuditRecord } from "@/lib/pos-audit.mjs";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -147,6 +148,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "لا توجد وردية مفتوحة لإغلاقها." }, { status: 404 });
     }
     console.error("POS_CASH_SESSION_ERROR", error);
-    return NextResponse.json({ message: "تعذر تحديث الوردية." }, { status: 500 });
+    return failureResponse(error, { label: "pos/cash-session", message: "تعذر تحديث الوردية." });
   }
 }

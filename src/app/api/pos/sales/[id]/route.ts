@@ -8,6 +8,7 @@ import {
   resolveRefundMoney,
 } from "@/lib/pos-calculations.mjs";
 import { buildAuditRecord } from "@/lib/pos-audit.mjs";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -157,6 +158,6 @@ export async function PATCH(
     const match = known[code];
     if (match) return NextResponse.json({ message: match.message }, { status: match.status });
     console.error("POS_SALE_REVERSAL_ERROR", error);
-    return NextResponse.json({ message: "تعذر تنفيذ العملية." }, { status: 500 });
+    return failureResponse(error, { label: "pos/sales/[id]", message: "تعذر تنفيذ العملية." });
   }
 }

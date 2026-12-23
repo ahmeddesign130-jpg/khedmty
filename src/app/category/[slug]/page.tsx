@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { productUrl } from "@/config/product.mjs";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Card, EmptyState, PageTitle } from "@/components/ui/primitives";
+import { ProductThumb } from "@/components/product-thumb";
 
 export const dynamic = "force-dynamic";
 
@@ -108,18 +109,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                   href={`/product/${product.id}`}
                   style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)", textDecoration: "none" }}
                 >
-                  {product.imageUrl ? (
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      style={{ width: "100%", height: 140, objectFit: "cover", borderRadius: 10 }}
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      style={{ width: "100%", height: 140, borderRadius: 10, background: "var(--surface-2, #f1f3f7)" }}
-                    />
-                  )}
+                  <ProductThumb src={product.imageUrl} name={product.name} store={product.store.name} />
                   <strong style={{ fontSize: "var(--text-sm)" }}>{product.name}</strong>
                   <span style={{ fontWeight: 800 }}>{product.price} ج.م</span>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>

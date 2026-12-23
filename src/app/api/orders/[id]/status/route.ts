@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canTransitionOrder, type OrderStatus } from "@/lib/order-workflow.mjs";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 const statusSchema = z.object({
   status: z.enum([
@@ -83,6 +84,6 @@ export async function PATCH(
       );
     }
     console.error("Order status update error:", error);
-    return NextResponse.json({ message: "حدث خطأ أثناء تحديث حالة الطلب." }, { status: 500 });
+    return failureResponse(error, { label: "orders/[id]/status", message: "حدث خطأ أثناء تحديث حالة الطلب." });
   }
 }

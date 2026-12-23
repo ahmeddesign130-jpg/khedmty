@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { productUrl } from "@/config/product.mjs";
 import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
+import { ProductThumb } from "@/components/product-thumb";
 
 export const dynamic = "force-dynamic";
 
@@ -222,18 +223,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                     href={`/product/${product.id}`}
                     style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)", textDecoration: "none" }}
                   >
-                    {product.imageUrl ? (
-                      <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        style={{ width: "100%", height: 140, objectFit: "cover", borderRadius: 10 }}
-                      />
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        style={{ width: "100%", height: 140, borderRadius: 10, background: "var(--surface-2, #f1f3f7)" }}
-                      />
-                    )}
+                    <ProductThumb src={product.imageUrl} name={product.name} store={store.name} />
                     <strong style={{ fontSize: "var(--text-sm)" }}>{product.name}</strong>
                     {product.description ? (
                       <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", display: "block" }}>

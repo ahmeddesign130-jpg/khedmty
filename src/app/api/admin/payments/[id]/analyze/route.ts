@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createStorageDownload, storageReady } from "@/lib/storage";
 import { classifyReceiptResult } from "@/lib/receipt-analysis.mjs";
+import { failureResponse } from "@/lib/api-failure.mjs";
 
 export const dynamic = "force-dynamic";
 const MODEL = "alibaba/qwen3.5-flash";
@@ -161,6 +162,6 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     });
   } catch (error) {
     console.error("AI_RECEIPT_ANALYSIS_ERROR", error);
-    return NextResponse.json({ message: "تعذر تحليل الإيصال. راجعه يدوياً أو حاول مرة أخرى." }, { status: 500 });
+    return failureResponse(error, { label: "admin/payments/[id]/analyze", message: "تعذر تحليل الإيصال. راجعه يدوياً أو حاول مرة أخرى." });
   }
 }
