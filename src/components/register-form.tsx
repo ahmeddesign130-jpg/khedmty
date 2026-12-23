@@ -4,18 +4,18 @@ import { Icon } from "@/components/ui/icon";
 import { useMemo, useState } from "react";
 
 const messages: Record<string, string> = {
-  terms_required: "لازم توافق على شروط الخدمة قبل إنشاء الحساب.",
-  invalid: "راجع الاسم والبريد الإلكتروني ورقم الهاتف.",
-  password_policy: "كلمة المرور لا تحقق القواعد الموضحة تحت الخانة.",
-  phone: "اكتب رقم موبايل مصري صحيح لاستكمال بيانات حسابك.",
-  address: "اكتب عنوانك بالتفصيل.",
-  birth_date: "اختار تاريخ ميلاد صحيح.",
-  role: "نوع الحساب غير صحيح.",
-  exists: "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول.",
-  email_send: "تعذر إرسال كود التأكيد. راجع إعدادات البريد وحاول مرة أخرى.",
-  phone_send: "تعذر إرسال كود التأكيد. راجع إعدادات البريد الإلكتروني وحاول مرة أخرى.",
-  database: "تعذر إكمال التسجيل بسبب إعدادات قاعدة البيانات. حاول مرة أخرى بعد قليل.",
-  google_account_required: "البريد ده مش مسجل في تجاري. أنشئ حسابك بالبريد الإلكتروني وكلمة المرور.",
+  terms_required: "Accept the terms of service before creating an account.",
+  invalid: "Check the name, email and phone number.",
+  password_policy: "The password does not meet the rules under the field.",
+  phone: "Enter a valid Egyptian mobile number to complete your account.",
+  address: "Enter your address in full.",
+  birth_date: "Choose a valid date of birth.",
+  role: "The account type is not valid.",
+  exists: "This email is already registered. Try signing in.",
+  email_send: "Could not send the verification code. Check the email settings and try again.",
+  phone_send: "Could not send the verification code. Check the email settings and try again.",
+  database: "Sign-up could not complete because of the database settings. Try again in a moment.",
+  google_account_required: "This email is not registered on Togarya. Create your account with an email and password.",
 };
 
 export function RegisterForm({ error }: { error?: string }) {
@@ -35,59 +35,59 @@ export function RegisterForm({ error }: { error?: string }) {
   return (
     <form action="/api/auth/register" method="POST" className="mt-6 space-y-4">
       {role === "PROVIDER" && <div className="rounded-2xl bg-orange-50 p-4">
-        <p className="text-sm font-black text-orange-900">إنشاء حساب بائع/وسيط — الخطوة 1 من 4</p>
-        <p className="mt-1 text-xs leading-6 text-orange-800">1) إنشاء الحساب، 2) تأكيد البريد الإلكتروني، 3) إكمال بياناتك وإرسال الطلب للإدارة. كل الخطوات هتكملها وراء بعض من غير تسجيل دخول مرة ثانية.</p>
+        <p className="text-sm font-black text-orange-900">Create a seller account, step 1 of 4</p>
+        <p className="mt-1 text-xs leading-6 text-orange-800">1) Create the account, 2) confirm your email, 3) complete your details and send the request to the team. The steps run one after another without signing in again.</p>
       </div>}
       <label className="terms-acceptance rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm font-medium leading-7 text-slate-700">
         <input type="checkbox" name="termsAccepted" value="yes" required className="mt-2 h-5 w-5 shrink-0 accent-orange-500"/>
-        <span>قرأت وأوافق على <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 underline">شروط الخدمة</a> وسياسة الاستخدام.</span>
+        <span>I have read and accept the <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-orange-700 underline">terms of service</a> and the usage policy.</span>
       </label>
       <div>
-        <label htmlFor="displayName" className="mb-1.5 block text-sm font-semibold text-slate-700">الاسم</label>
-        <input id="displayName" name="displayName" type="text" autoComplete="name" minLength={2} maxLength={70} required placeholder="اكتب اسمك" className="w-full px-4 py-3 text-sm"/>
+        <label htmlFor="displayName" className="mb-1.5 block text-sm font-semibold text-slate-700">Name</label>
+        <input id="displayName" name="displayName" type="text" autoComplete="name" minLength={2} maxLength={70} required placeholder="Enter your name" className="w-full px-4 py-3 text-sm"/>
       </div>
       <div>
-        <label htmlFor="address" className="mb-1.5 block text-sm font-semibold text-slate-700">العنوان بالتفصيل</label>
-        <input id="address" name="address" type="text" autoComplete="street-address" minLength={5} maxLength={250} required placeholder="المحافظة، المدينة، المنطقة، الشارع، ورقم العقار" className="w-full px-4 py-3 text-sm"/>
+        <label htmlFor="address" className="mb-1.5 block text-sm font-semibold text-slate-700">Full address</label>
+        <input id="address" name="address" type="text" autoComplete="street-address" minLength={5} maxLength={250} required placeholder="Governorate, city, area, street and building number" className="w-full px-4 py-3 text-sm"/>
       </div>
       <div>
-        <label htmlFor="dateOfBirth" className="mb-1.5 block text-sm font-semibold text-slate-700">تاريخ الميلاد</label>
+        <label htmlFor="dateOfBirth" className="mb-1.5 block text-sm font-semibold text-slate-700">Date of birth</label>
         <input id="dateOfBirth" name="dateOfBirth" type="date" autoComplete="bday" required max={new Date().toISOString().slice(0,10)} className="w-full px-4 py-3 text-sm"/>
-        <p className="mt-1 text-xs text-slate-500">اختار اليوم والشهر والسنة من التقويم 📅</p>
+        <p className="mt-1 text-xs text-slate-500">Pick the day, month and year from the calendar 📅</p>
       </div>
       <div>
-        <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-700">البريد الإلكتروني</label>
+        <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-slate-700">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" dir="ltr" className="w-full px-4 py-3 text-sm text-left"/>
       </div>
       <div>
-        <label htmlFor="phone" className="mb-1.5 block text-sm font-semibold text-slate-700">رقم الموبايل</label>
+        <label htmlFor="phone" className="mb-1.5 block text-sm font-semibold text-slate-700">Mobile number</label>
         <input id="phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel" pattern="01[0125][0-9]{8}" minLength={11} maxLength={11} required placeholder="01xxxxxxxxx" dir="ltr" className="w-full px-4 py-3 text-sm text-left"/>
       </div>
       <div>
-        <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-slate-700">كلمة المرور</label>
+        <label htmlFor="password" className="mb-1.5 block text-sm font-semibold text-slate-700">Password</label>
         <div className="relative">
-          <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="أنشئ كلمة مرور قوية" dir="ltr" className="w-full px-4 py-3 pe-12 text-sm text-left"/>
-          <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"} className="password-eye">
+          <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete="new-password" maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Create a strong password" dir="ltr" className="w-full px-4 py-3 pe-12 text-sm text-left"/>
+          <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? "Hide password" : "Show password"} className="password-eye">
             {showPassword ? <Icon name="eyeOff" size={20} aria-hidden="true" /> : <Icon name="eye" size={20} aria-hidden="true" />}
           </button>
         </div>
         <div className="mt-2 grid grid-cols-1 gap-1 text-xs leading-5 sm:grid-cols-2" aria-live="polite">
-          <span className={ruleClass(rules.length)}>• 10 أحرف على الأقل</span>
-          <span className={ruleClass(rules.cases)}>• حرف كبير وحرف صغير (A / a)</span>
-          <span className={ruleClass(rules.number)}>• رقم واحد على الأقل (0–9)</span>
-          <span className={ruleClass(rules.symbol)}>• رمز خاص مثل # أو *</span>
+          <span className={ruleClass(rules.length)}>• At least 10 characters</span>
+          <span className={ruleClass(rules.cases)}>• An upper and a lower case letter (A / a)</span>
+          <span className={ruleClass(rules.number)}>• At least one number (0–9)</span>
+          <span className={ruleClass(rules.symbol)}>• A symbol such as # or *</span>
         </div>
       </div>
       <div>
-        <label htmlFor="role" className="mb-1.5 block text-sm font-semibold text-slate-700">نوع الحساب</label>
+        <label htmlFor="role" className="mb-1.5 block text-sm font-semibold text-slate-700">Account type</label>
         <select id="role" name="role" value={role} onChange={(event) => setRole(event.target.value as "CUSTOMER" | "PROVIDER")} required className="w-full px-4 py-3 text-sm">
-          <option value="CUSTOMER">عميل - أريد إجراء طلبات الوساطة</option>
-          <option value="PROVIDER">بائع/وسيط - أريد استقبال طلبات الوساطة</option>
+          <option value="CUSTOMER">Customer - I want to place orders</option>
+          <option value="PROVIDER">Seller - I want to receive orders</option>
         </select>
       </div>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-700">{messages[error] || messages.email_send}</p>}
       <button type="submit" disabled={!validPassword} className="w-full rounded-xl bg-orange-500 px-5 py-3.5 text-base font-semibold text-white shadow-md shadow-orange-500/15 disabled:cursor-wait disabled:opacity-70">
-        إرسال كود التأكيد إلى البريد الإلكتروني
+        Send the verification code to my email
       </button>
     </form>
   );

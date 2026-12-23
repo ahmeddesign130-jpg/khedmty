@@ -13,7 +13,7 @@ import { Alert, Card, EmptyState, PageTitle } from "@/components/ui/primitives";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "إتمام الطلب | تجاري",
+  title: "Checkout | Togarya",
   robots: { index: false, follow: false },
   alternates: { canonical: productUrl("/checkout") },
 };
@@ -40,10 +40,10 @@ async function placeOrder(formData: FormData) {
   const note = String(formData.get("note") || "").trim().slice(0, 400);
 
   if (address.length < 10) {
-    redirect(`/checkout?error=${encodeURIComponent("اكتب عنوان التوصيل بالتفصيل: الشارع والمنطقة ورقم المبنى.")}`);
+    redirect(`/checkout?error=${encodeURIComponent("Enter the delivery address in full: street, area and building number.")}`);
   }
   if (!phonePattern.test(phone)) {
-    redirect(`/checkout?error=${encodeURIComponent("اكتب رقم موبايل مصري صحيح مثل 01012345678.")}`);
+    redirect(`/checkout?error=${encodeURIComponent("Enter a valid Egyptian mobile number, for example 01012345678.")}`);
   }
 
   const cart = await readCart();
@@ -51,7 +51,7 @@ async function placeOrder(formData: FormData) {
 
   // No order is written on a delivery price nobody set.
   if (!cart.deliveryFeeConfigured) {
-    redirect(`/checkout?error=${encodeURIComponent("سعر التوصيل لم يُحدَّد بعد، فلم يتم إنشاء الطلب. الإدارة تضبطه قريباً.")}`);
+    redirect(`/checkout?error=${encodeURIComponent("The delivery price is not set yet, so the order was not created. The team is setting it shortly.")}`);
   }
 
   // Nothing is silently removed or re-priced. If an item stopped being buyable, or
@@ -59,10 +59,10 @@ async function placeOrder(formData: FormData) {
   // told exactly what changed, so the order they confirm is the order they saw.
   if (cart.dropped.length || cart.changed.length) {
     const parts: string[] = [];
-    if (cart.dropped.length) parts.push(`لم يعد متاحاً: ${cart.dropped.map((item) => item.name).join("، ")}`);
+    if (cart.dropped.length) parts.push(`No longer available: ${cart.dropped.map((item) => item.name).join(", ")}`);
     if (cart.changed.length) {
       parts.push(
-        `تغيّر السعر: ${cart.changed.map((item) => `${item.name} من ${item.was} إلى ${item.now} ج.م`).join("، ")}`,
+        `Price changed: ${cart.changed.map((item) => `${item.name} from ${item.was} to ${item.now} EGP`).join(", ")}`,
       );
     }
     redirect(`/cart?notice=${encodeURIComponent(parts.join(" · "))}`);
@@ -71,7 +71,7 @@ async function placeOrder(formData: FormData) {
   // The fee the customer was shown, carried into every order this submit creates.
   const deliveryFeeAmount = cart.deliveryFee;
   if (deliveryFeeAmount === null) {
-    redirect(`/checkout?error=${encodeURIComponent("سعر التوصيل لم يُحدَّد بعد، فلم يتم إنشاء الطلب.")}`);
+    redirect(`/checkout?error=${encodeURIComponent("The delivery price is not set yet, so the order was not created.")}`);
   }
 
   // One order per store: a merchant only ever sees his own.
@@ -141,12 +141,12 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   const cart = await readCart();
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
-      <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
+      <PublicHeader searchPlaceholder="Search products or stores" searchLabel="Search the marketplace" />
 
       <main className="gx-public-main">
-        <PageTitle title="إتمام الطلب" subtitle="اكتب عنوان التوصيل ورقم الموبايل، وصاحب المتجر يجهّز طلبك." />
+        <PageTitle title="Checkout" subtitle="Enter the delivery address and mobile number, and the store prepares your order." />
 
         {error ? <Alert tone="error">{error}</Alert> : null}
 
@@ -154,11 +154,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           <Card>
             <EmptyState
               icon="cart"
-              title="سلتك فارغة"
-              body="أضف منتجاً أولاً ثم أكمل الطلب."
+              title="Your cart is empty"
+              body="Add a product first, then complete the order."
               action={
                 <Link className="gx-btn gx-btn-primary" href="/search">
-                  تصفح المتاجر
+                  Browse stores
                 </Link>
               }
             />
@@ -168,18 +168,18 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             <Card as="section">
               <form action={placeOrder} style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
                 <label style={{ display: "grid", gap: 4 }}>
-                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>عنوان التوصيل</span>
+                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>Delivery address</span>
                   <textarea
                     name="address"
                     required
                     minLength={10}
                     rows={3}
-                    placeholder="الشارع، المنطقة، رقم المبنى، الدور"
+                    placeholder="Street, area, building number, floor"
                     style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
                   />
                 </label>
                 <label style={{ display: "grid", gap: 4 }}>
-                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>رقم الموبايل</span>
+                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>Mobile number</span>
                   <input
                     name="phone"
                     required
@@ -191,10 +191,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                   />
                 </label>
                 <label style={{ display: "grid", gap: 4 }}>
-                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>ملاحظة للمتجر (اختياري)</span>
+                  <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>Note for the store (optional)</span>
                   <input
                     name="note"
-                    placeholder="مثلاً: اتصل قبل الوصول"
+                    placeholder="For example: call before arriving"
                     style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
                   />
                 </label>
@@ -204,44 +204,44 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                   style={{ marginTop: "var(--s-2)" }}
                   disabled={!cart.deliveryFeeConfigured}
                 >
-                  تأكيد الطلب
+                  Confirm the order
                 </button>
                 {!cart.deliveryFeeConfigured ? (
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                    لا يمكن إتمام الطلب قبل أن تحدد الإدارة سعر التوصيل. سلتك محفوظة.
+                    The order cannot complete before the team sets the delivery price. Your cart is saved.
                   </span>
                 ) : null}
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                  الدفع عند الاستلام. سيتواصل معك صاحب المتجر لتأكيد التوصيل.
+                  Cash on delivery. The store will contact you to confirm the delivery.
                 </span>
               </form>
             </Card>
 
             <Card as="section">
               <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
-                <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>ملخص الطلب</h2>
+                <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>Order summary</h2>
                 {cart.lines.map((line) => (
                   <div key={line.productId} style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-2)", fontSize: "var(--text-sm)" }}>
                     <span>
                       {line.name} × {line.quantity}
                     </span>
-                    <span style={{ fontWeight: 700 }}>{line.lineTotal} ج.م</span>
+                    <span style={{ fontWeight: 700 }}>{line.lineTotal} EGP</span>
                   </div>
                 ))}
                 <div style={{ height: 1, background: "var(--line-soft)" }} />
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--ink-muted)" }}>إجمالي المنتجات</span>
-                  <span style={{ fontWeight: 800 }}>{cart.goodsTotal} ج.م</span>
+                  <span style={{ color: "var(--ink-muted)" }}>Items total</span>
+                  <span style={{ fontWeight: 800 }}>{cart.goodsTotal} EGP</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ color: "var(--ink-muted)" }}>التوصيل</span>
+                  <span style={{ color: "var(--ink-muted)" }}>Delivery</span>
                   <span style={{ fontWeight: 800 }}>
-                    {cart.deliveryFeeConfigured ? `${cart.deliveryFee} ج.م` : "لم تُحدَّد قيمته بعد"}
+                    {cart.deliveryFeeConfigured ? `${cart.deliveryFee} EGP` : "Not priced yet"}
                   </span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span style={{ fontWeight: 800 }}>الإجمالي</span>
-                  <span style={{ fontWeight: 800 }}>{cart.total} ج.م</span>
+                  <span style={{ fontWeight: 800 }}>Total</span>
+                  <span style={{ fontWeight: 800 }}>{cart.total} EGP</span>
                 </div>
               </div>
             </Card>

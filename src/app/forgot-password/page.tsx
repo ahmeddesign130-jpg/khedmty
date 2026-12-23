@@ -5,25 +5,25 @@ import { Alert, Button } from "@/components/ui/primitives";
 type Params = { step?: string; email?: string; error?: string; sent?: string };
 
 const errors: Record<string, string> = {
-  email: "اكتب بريدًا إلكترونيًا صحيحًا.",
-  send: "تعذر إرسال الرسالة. راجع إعدادات البريد وحاول مرة أخرى.",
-  wait: "انتظر دقيقة قبل طلب كود جديد.",
-  code: "اكتب كودًا مكوّنًا من 6 أرقام.",
-  expired: "الكود انتهت صلاحيته. ابدأ طلب كود جديد.",
-  locked: "تم إيقاف المحاولات بعد 5 محاولات خاطئة.",
-  wrong: "الكود غير صحيح. حاول مرة أخرى.",
-  phone: "اكتب رقم الموبايل المصري المسجل في حسابك.",
-  mismatch: "رقم الهاتف غير مطابق للرقم المسجل في الحساب.",
-  restart: "انتهت صلاحية التحقق. ابدأ من جديد.",
-  password: "كلمة المرور لا تحقق الشروط أو أن التأكيد غير مطابق.",
-  server: "حدث خطأ. حاول مرة أخرى.",
+  email: "Enter a valid email address.",
+  send: "Could not send the message. Check the email settings and try again.",
+  wait: "Wait a minute before asking for a new code.",
+  code: "Enter the 6-digit code.",
+  expired: "The code has expired. Start a new code request.",
+  locked: "Attempts stopped after 5 wrong tries.",
+  wrong: "The code is incorrect. Try again.",
+  phone: "Enter the Egyptian mobile number on your account.",
+  mismatch: "The phone number does not match the one on the account.",
+  restart: "The verification expired. Start again.",
+  password: "The password does not meet the rules, or the confirmation does not match.",
+  server: "Something went wrong. Try again.",
 };
 
 const STEPS = [
-  { key: "email", label: "البريد" },
-  { key: "verify", label: "الكود" },
-  { key: "phone", label: "الهاتف" },
-  { key: "new", label: "كلمة المرور" },
+  { key: "email", label: "Email" },
+  { key: "verify", label: "Code" },
+  { key: "phone", label: "Phone" },
+  { key: "new", label: "Password" },
 ];
 
 /**
@@ -36,11 +36,11 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
   const step = p.step || "email";
 
   return (
-    <main dir="rtl" className="gx-auth">
+    <main dir="ltr" className="gx-auth">
       <div className="gx-mesh" aria-hidden="true" />
       <section className="gx-auth-card">
-        <h1>استعادة كلمة المرور</h1>
-        <p className="gx-auth-sub">هنأكد ملكيتك للحساب على مراحل قبل تغيير كلمة المرور.</p>
+        <h1>Reset your password</h1>
+        <p className="gx-auth-sub">We confirm you own the account in stages before the password changes.</p>
 
         <div className="gx-auth-steps">
           {STEPS.map((item) => (
@@ -51,15 +51,15 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
         </div>
 
         {p.error ? <Alert tone="error">{errors[p.error] || errors.server}</Alert> : null}
-        {p.sent === "1" ? <Alert tone="ok">لو البريد مسجل ومؤكد، هتوصلك رسالة فيها كود التحقق.</Alert> : null}
+        {p.sent === "1" ? <Alert tone="ok">If the email is registered and confirmed, a message with the verification code is on its way.</Alert> : null}
 
         {step === "email" ? (
           <form action="/api/auth/forgot-password/send-code" method="POST" className="gx-form">
             <div className="gx-field">
-              <label htmlFor="email">البريد الإلكتروني</label>
+              <label htmlFor="email">Email</label>
               <input id="email" name="email" type="email" required autoComplete="email" placeholder="name@example.com" dir="ltr" className="gx-input" />
             </div>
-            <Button type="submit" className="gx-btn-block">إرسال كود التحقق</Button>
+            <Button type="submit" className="gx-btn-block">Send the verification code</Button>
           </form>
         ) : null}
 
@@ -67,27 +67,27 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
           <form action="/api/auth/forgot-password/verify-email" method="POST" className="gx-form">
             <input type="hidden" name="email" value={p.email || ""} />
             <div className="gx-field">
-              <label htmlFor="code">كود البريد الإلكتروني</label>
+              <label htmlFor="code">Email code</label>
               <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required placeholder="000000" dir="ltr" className="gx-input" />
             </div>
-            <Button type="submit" className="gx-btn-block">تأكيد البريد</Button>
+            <Button type="submit" className="gx-btn-block">Confirm email</Button>
           </form>
         ) : null}
 
         {step === "phone" ? (
           <form action="/api/auth/forgot-password/verify-phone" method="POST" className="gx-form">
             <div className="gx-field">
-              <label htmlFor="phone">رقم الهاتف المسجل في حسابك</label>
+              <label htmlFor="phone">The phone number on your account</label>
               <input id="phone" name="phone" type="tel" inputMode="numeric" pattern="01[0125][0-9]{8}" maxLength={11} required placeholder="01xxxxxxxxx" dir="ltr" className="gx-input" />
-              <span className="gx-field-hint">هنطابق الرقم مع بيانات الحساب فقط، من غير إرسال SMS.</span>
+              <span className="gx-field-hint">We match the number against the account only, without sending an SMS.</span>
             </div>
-            <Button type="submit" className="gx-btn-block">تأكيد رقم الهاتف</Button>
+            <Button type="submit" className="gx-btn-block">Confirm phone number</Button>
           </form>
         ) : null}
 
         {step === "new" ? <ForgotPasswordNewForm /> : null}
 
-        <Link href="/login" prefetch={false} className="gx-auth-back">العودة لتسجيل الدخول</Link>
+        <Link href="/login" prefetch={false} className="gx-auth-back">Back to sign in</Link>
       </section>
     </main>
   );

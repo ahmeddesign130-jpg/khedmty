@@ -4,23 +4,23 @@ import { PasskeyLoginButton } from "@/components/passkey-login-button";
 import { Alert, Button } from "@/components/ui/primitives";
 
 const errors: Record<string, string> = {
-  missing: "اكتب البريد الإلكتروني وكلمة المرور.",
-  too_many: "محاولات كثيرة في وقت قصير. استنى شوية وجرب تاني.",
-  pos_access: "الحساب ده مش مرتبط بمتجر على تجاري. تقدر تفتح متجرك وتدخل بعد ما يتراجع.",
-  google_pos_access: "حساب Google ده مش مرتبط بمتجر على تجاري.",
-  invalid: "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-  suspended: "هذا الحساب موقوف. تواصل مع إدارة تجاري.",
-  server: "حصل خطأ أثناء تسجيل الدخول. حاول مرة أخرى بعد قليل.",
-  google_not_configured: "تسجيل Google يحتاج إكمال إعداداته أولًا.",
-  google_disabled: "لا يمكن تسجيل الدخول بهذا الحساب باستخدام Google. تواصل مع الإدارة إذا كان يجب أن يعمل.",
-  google_failed: "تعذر تسجيل الدخول باستخدام Google. حاول مرة أخرى.",
-  google_state: "انتهت جلسة Google أو لم تصل ملفات التحقق. جرّب مرة أخرى.",
-  google_config: "إعدادات Google غير مكتملة في نسخة التجربة.",
-  google_token: "تعذر تأكيد الدخول مع Google. راجع إعدادات رابط الرجوع.",
-  google_profile: "لم نتمكن من قراءة بيانات حساب Google الموثّق.",
-  google_session: "تم التحقق من Google لكن تعذر إنشاء جلسة الدخول.",
-  google_denied: "تم إلغاء تسجيل الدخول باستخدام Google.",
-  google_account_required: "البريد ده مش مسجل في تجاري. سجّل بالبريد الإلكتروني أولًا.",
+  missing: "Enter your email and password.",
+  too_many: "Too many attempts in a short time. Wait a moment and try again.",
+  pos_access: "This account is not linked to a store on Togarya. You can open your store and sign in once it is reviewed.",
+  google_pos_access: "This Google account is not linked to a store on Togarya.",
+  invalid: "The email or password is incorrect.",
+  suspended: "This account is suspended. Contact the Togarya team.",
+  server: "Something went wrong while signing in. Try again in a moment.",
+  google_not_configured: "Google sign-in needs its setup finished first.",
+  google_disabled: "This account cannot sign in with Google. Contact the team if it should work.",
+  google_failed: "Could not sign in with Google. Try again.",
+  google_state: "The Google session expired or the verification details did not arrive. Try again.",
+  google_config: "Google settings are incomplete in this trial build.",
+  google_token: "Could not confirm the Google sign-in. Check the callback URL settings.",
+  google_profile: "We could not read the verified Google account details.",
+  google_session: "Google verified the account but the session could not be created.",
+  google_denied: "Google sign-in was cancelled.",
+  google_account_required: "This email is not registered on Togarya. Sign up with your email first.",
 };
 
 export default async function LoginPage({
@@ -35,15 +35,15 @@ export default async function LoginPage({
   const next = requested.startsWith("/") && !requested.startsWith("//") ? requested : "";
 
   return (
-    <main dir="rtl" className="gx-auth">
+    <main dir="ltr" className="gx-auth">
       <div className="gx-mesh" aria-hidden="true" />
       <section className="gx-auth-card">
-        <h1>تسجيل الدخول</h1>
-        <p className="gx-auth-sub">ادخل على حسابك في تجاري: تابع طلباتك، أو ابدأ متجرك وابدأ تبيع.</p>
+        <h1>Sign in</h1>
+        <p className="gx-auth-sub">Sign in to your Togarya account to track your orders, or open your store and start selling.</p>
 
-        {params.verified === "1" ? <Alert tone="ok">تم تأكيد بريدك الإلكتروني. يمكنك الدخول الآن.</Alert> : null}
-        {params.registered === "1" ? <Alert tone="ok">تم إنشاء الحساب. سجّل الدخول للمتابعة.</Alert> : null}
-        {params.reset === "1" ? <Alert tone="ok">تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.</Alert> : null}
+        {params.verified === "1" ? <Alert tone="ok">Your email is confirmed. You can sign in now.</Alert> : null}
+        {params.registered === "1" ? <Alert tone="ok">Account created. Sign in to continue.</Alert> : null}
+        {params.reset === "1" ? <Alert tone="ok">Password changed. Sign in with the new password.</Alert> : null}
         {params.error ? <Alert tone="error">{errors[params.error] || errors.server}</Alert> : null}
 
         <a href={`/api/auth/google?intent=login${next ? `&next=${encodeURIComponent(next)}` : ""}`} className="gx-google">
@@ -53,47 +53,47 @@ export default async function LoginPage({
             <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
             <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
           </svg>
-          <span>المتابعة باستخدام Google</span>
+          <span>Continue with Google</span>
         </a>
 
         <PasskeyLoginButton />
 
         <div className="gx-divider">
-          <span>أو بالبريد الإلكتروني</span>
+          <span>Or with email</span>
         </div>
 
         <form action="/api/auth/login" method="POST" className="gx-form">
           <div className="gx-field">
-            <label htmlFor="email">البريد الإلكتروني</label>
+            <label htmlFor="email">Email</label>
             {next ? <input type="hidden" name="next" value={next} /> : null}
             <input id="email" name="email" type="email" autoComplete="email" required placeholder="name@example.com" dir="ltr" className="gx-input" />
           </div>
           <div className="gx-field">
-            <label htmlFor="password">كلمة المرور</label>
-            <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="أدخل كلمة المرور" className="gx-input" />
+            <label htmlFor="password">Password</label>
+            <PasswordInput id="password" name="password" autoComplete="current-password" placeholder="Enter your password" className="gx-input" />
             <Link href="/forgot-password" prefetch={false} className="gx-link">
-              نسيت كلمة المرور؟
+              Forgot your password?
             </Link>
           </div>
           <Button type="submit" className="gx-btn-block">
-            دخول
+            Sign in
           </Button>
         </form>
 
         <p className="gx-auth-foot">
-          لسه معندكش حساب؟{" "}
+          No account yet?{" "}
           <Link href="/register" prefetch={false} className="gx-link">
-            اعمل حساب جديد
+            Create an account
           </Link>
         </p>
         <p className="gx-auth-foot">
-          عندك متجر وعايز تبيع؟{" "}
+          Run a store and want to sell?{" "}
           <Link href="/open-store" prefetch={false} className="gx-link">
-            ابدأ متجرك
+            Start your store
           </Link>
         </p>
         <Link href="/" className="gx-auth-back">
-          العودة للرئيسية
+          Back to home
         </Link>
       </section>
     </main>

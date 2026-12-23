@@ -26,16 +26,16 @@ export default async function ComplaintsPage() {
   });
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 760, margin: "0 auto" }}>
-          <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>شكاواي</h1>
+          <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>My complaints</h1>
           <p style={{ color: "var(--ink-muted)", marginBottom: "var(--s-4)" }}>
-            الشكوى تُراجع من الإدارة. لو قررت الإدارة إظهار بيانات المتجر الرسمية لك، هتظهر هنا داخل الموقع فقط.
+            The team reviews the complaint. If the team decides to show you the official store details, they appear here, inside the site only.
           </p>
           {complaints.length === 0 ? (
-            <p style={{ color: "var(--ink-muted)" }}>لا توجد شكاوى.</p>
+            <p style={{ color: "var(--ink-muted)" }}>No complaints.</p>
           ) : (
             <ul style={{ display: "grid", gap: "var(--s-2)" }}>
               {complaints.map((complaint) => (
@@ -44,21 +44,21 @@ export default async function ComplaintsPage() {
                     <strong>{complaint.subject}</strong>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{complaint.store.name}</span>
                     <span style={{ marginInlineStart: "auto", fontSize: "var(--text-sm)", fontWeight: 700 }}>
-                      {complaint.status === "OPEN" ? "تحت المراجعة" : complaint.status === "UPHELD" ? "تم تأييدها" : "لم يتم تأييدها"}
+                      {complaint.status === "OPEN" ? "Under review" : complaint.status === "UPHELD" ? "Upheld" : "Not upheld"}
                     </span>
                   </div>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(complaint.createdAt)}</span>
                   {complaint.releasedFront || complaint.releasedBack ? (
                     <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-                      {complaint.releasedFront ? <a className="gx-link" href={`/complaints/${complaint.id}/identity/front`} target="_blank" rel="noreferrer">صورة البطاقة: الوش</a> : null}
-                      {complaint.releasedBack ? <a className="gx-link" href={`/complaints/${complaint.id}/identity/back`} target="_blank" rel="noreferrer">صورة البطاقة: الضهر</a> : null}
+                      {complaint.releasedFront ? <a className="gx-link" href={`/complaints/${complaint.id}/identity/front`} target="_blank" rel="noreferrer">ID card: front</a> : null}
+                      {complaint.releasedBack ? <a className="gx-link" href={`/complaints/${complaint.id}/identity/back`} target="_blank" rel="noreferrer">ID card: back</a> : null}
                     </div>
                   ) : null}
                 </li>
               ))}
             </ul>
           )}
-          <p style={{ marginTop: "var(--s-4)" }}><Link href="/" className="gx-link">العودة للرئيسية</Link></p>
+          <p style={{ marginTop: "var(--s-4)" }}><Link href="/" className="gx-link">Back to home</Link></p>
         </div>
       </div>
     </main>

@@ -120,14 +120,14 @@ export default async function ServiceDetailsPage({
   const total = service.price;
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f5f6f8]">
+    <main dir="ltr" className="min-h-screen bg-[#f5f6f8]">
       <header className="bg-[#14213d] px-5 py-5 text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <Link href="/" className="text-2xl font-black text-orange-400">
-            تجاري
+            Togarya
           </Link>
           <Link href="/services" className="font-bold">
-            جميع الخدمات
+            All services
           </Link>
         </div>
       </header>
@@ -137,12 +137,12 @@ export default async function ServiceDetailsPage({
           href="/services"
           className="font-bold text-orange-600"
         >
-          ← العودة للخدمات
+          ← Back to services
         </Link>
 
         <article className="mt-6 overflow-hidden rounded-3xl bg-white shadow-sm">
           <div className="grid gap-2 bg-slate-100 sm:grid-cols-2">
-            {service.mediaUrls.length ? service.mediaUrls.map((url,index)=> /\.(mp4|webm|mov)(\?|$)/i.test(url) ? <video key={url} src={url} aria-label={`فيديو ${service.title} رقم ${index+1}`} controls preload="none" playsInline className="max-h-[420px] w-full bg-black object-contain"/> : <img key={url} src={url} alt={`${service.title} - ${index+1}`} loading={index === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "low"} className="max-h-[420px] w-full object-contain"/>) : <div className="flex h-44 items-center justify-center text-slate-400">لا توجد صور مرفقة</div>}
+            {service.mediaUrls.length ? service.mediaUrls.map((url,index)=> /\.(mp4|webm|mov)(\?|$)/i.test(url) ? <video key={url} src={url} aria-label={`Video ${service.title} ${index+1}`} controls preload="none" playsInline className="max-h-[420px] w-full bg-black object-contain"/> : <img key={url} src={url} alt={`${service.title} - ${index+1}`} loading={index === 0 ? "eager" : "lazy"} decoding="async" fetchPriority={index === 0 ? "high" : "low"} className="max-h-[420px] w-full object-contain"/>) : <div className="flex h-44 items-center justify-center text-slate-400">No images attached</div>}
           </div>
 
           <div className="p-6 md:p-10">
@@ -153,50 +153,50 @@ export default async function ServiceDetailsPage({
 
             <div className="mt-6 rounded-2xl bg-slate-50 p-5">
               <p className="font-bold text-slate-700">
-                وصف الخدمة
+                Service description
               </p>
               <p className="mt-3 whitespace-pre-wrap leading-8 text-slate-600">
                 {service.description}
               </p>
             </div>
 
-            {service.requirements.length > 0 && <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/50 p-5"><h2 className="font-black text-[#14213d]">المعلومات المطلوبة لتنفيذ الخدمة</h2><ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-7 text-slate-600">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>}
-            <div className="mt-6 rounded-2xl border border-slate-100 p-5"><p className="text-sm text-slate-500">مقدم الخدمة</p><p className="mt-2 text-lg font-black text-[#14213d]">{service.provider.displayName}</p></div>
+            {service.requirements.length > 0 && <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/50 p-5"><h2 className="font-black text-[#14213d]">What the provider needs to deliver</h2><ul className="mt-3 list-inside list-disc space-y-2 text-sm leading-7 text-slate-600">{service.requirements.map((item) => <li key={item}>{item}</li>)}</ul></div>}
+            <div className="mt-6 rounded-2xl border border-slate-100 p-5"><p className="text-sm text-slate-500">Service provider</p><p className="mt-2 text-lg font-black text-[#14213d]">{service.provider.displayName}</p></div>
 
             <div className="mt-6 rounded-2xl bg-[#14213d] p-6 text-white">
               <h2 className="text-xl font-black">
-                تفاصيل السعر
+                Price details
               </h2>
 
               <div className="mt-5 space-y-3 text-sm">
                 <div className="border-t border-white/20 pt-4">
                   <div className="flex justify-between gap-3">
-                    <span className="font-bold">الإجمالي المطلوب</span>
+                    <span className="font-bold">Total due</span>
                     <span className="text-2xl font-black text-orange-400">
-                      {total.toLocaleString("en-US")} ج.م
+                      EGP {total.toLocaleString("en-US")}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {query.error === "requirements" && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">جاوب عن كل المتطلبات المطلوبة قبل إنشاء الطلب.</p>}
-              {query.error === "contact" && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">اكتب وسيلة تواصل صحيحة قبل إنشاء الطلب.</p>}
+              {query.error === "requirements" && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">Answer every requirement before placing the order.</p>}
+              {query.error === "contact" && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm font-bold text-red-700">Enter a valid contact before placing the order.</p>}
               
               <form action={createOrder}>
-                {service.requirements.map((item, index) => <label key={item} className="mb-4 block text-sm font-bold text-slate-700">{item}<textarea name={`requirement_${index}`} required minLength={2} maxLength={1500} rows={3} placeholder="اكتب التفاصيل المطلوبة هنا" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3" /></label>)}
-                <label className="mb-5 block text-sm font-bold text-slate-700">طريقة التواصل معك (هاتف أو واتساب أو بريد إلكتروني)
-                  <input name="customerContact" required minLength={5} maxLength={160} placeholder="اكتب رقمك أو بريدك للتواصل" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3" dir="auto" />
+                {service.requirements.map((item, index) => <label key={item} className="mb-4 block text-sm font-bold text-slate-700">{item}<textarea name={`requirement_${index}`} required minLength={2} maxLength={1500} rows={3} placeholder="Enter the details here" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3" /></label>)}
+                <label className="mb-5 block text-sm font-bold text-slate-700">How to reach you (phone, WhatsApp or email)
+                  <input name="customerContact" required minLength={5} maxLength={160} placeholder="Enter your number or email" className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3" dir="auto" />
                 </label>
                 <button
                   type="submit"
                   className="mt-7 w-full rounded-xl bg-orange-500 px-6 py-4 font-black text-white transition hover:bg-orange-600"
                 >
-                  اطلب الخدمة الآن
+                  Order the service now
                 </button>
               </form>
 
               <p className="mt-4 text-center text-xs leading-6 text-slate-300">
-                لن يتم اعتماد الدفع إلا بعد مراجعة الإدارة والتحقق من وصول المبلغ. لا يبدأ التواصل مع مقدم الخدمة إلا بعد تأكيد الدفع.
+                The payment is only accepted after the team reviews it and confirms the money arrived. Contact with the provider starts after the payment is confirmed.
               </p>
             </div>
           </div>

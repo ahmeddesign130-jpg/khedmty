@@ -528,11 +528,11 @@ function translateDocument(locale: "ar" | "en") {
 
 export function PreferenceInitializer({ userId }: { userId: string }) {
   useEffect(() => {
-    let locale: "ar" | "en" = "ar";
+    let locale: "ar" | "en" = "en";
     const root = document.documentElement;
     try {
       const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}") as { locale?: string; theme?: string; palette?: string; font?: string };
-      locale = saved.locale === "en" ? "en" : "ar";
+      locale = "en";
       root.dataset.theme = "light";
       root.dataset.palette = saved.palette || "brand";
       root.dataset.font = saved.font || "alexandria";
@@ -546,7 +546,7 @@ export function PreferenceInitializer({ userId }: { userId: string }) {
     const refresh = () => {
       try {
         const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}") as { locale?: string; theme?: string; palette?: string; font?: string };
-        locale = saved.locale === "en" ? "en" : "ar";
+        locale = "en";
         root.dataset.theme = "light";
         root.dataset.palette = saved.palette || "brand";
         root.dataset.font = saved.font || "alexandria";

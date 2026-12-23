@@ -24,14 +24,14 @@ const HIDDEN_PREFIXES = [
 ];
 
 const MORE_LINKS: { href: string; label: string; icon: "grid" | "search" | "clipboard-list" | "briefcase" | "bell" | "message" | "settings" | "plus-circle" }[] = [
-  { href: "/categories", label: "الأقسام", icon: "grid" },
-  { href: "/search", label: "كل المتاجر", icon: "search" },
-  { href: "/orders", label: "طلباتي", icon: "clipboard-list" },
-  { href: "/services", label: "الخدمات", icon: "briefcase" },
-  { href: "/notifications", label: "الإشعارات", icon: "bell" },
-  { href: "/complaints", label: "الشكاوى", icon: "message" },
-  { href: "/settings", label: "الإعدادات", icon: "settings" },
-  { href: "/open-store", label: "تجاري للتجار", icon: "plus-circle" },
+  { href: "/categories", label: "Categories", icon: "grid" },
+  { href: "/search", label: "All stores", icon: "search" },
+  { href: "/orders", label: "My orders", icon: "clipboard-list" },
+  { href: "/services", label: "Services", icon: "briefcase" },
+  { href: "/notifications", label: "Notifications", icon: "bell" },
+  { href: "/complaints", label: "Complaints", icon: "message" },
+  { href: "/settings", label: "Settings", icon: "settings" },
+  { href: "/open-store", label: "Togarya for merchants", icon: "plus-circle" },
 ];
 
 function isCurrent(pathname: string, href: string) {
@@ -43,7 +43,7 @@ function isCurrent(pathname: string, href: string) {
  * The phone's glass dock: home, browse, cart and the account.
  *
  * It is the dashboard look laid on its side — a frosted panel with soft edges,
- * each item a pill, and the current one in the brand orange. "تصفح" opens the
+ * each item a pill, and the current one in the brand orange. "Browse" opens the
  * rest of the pages, and the cart carries how many items are waiting. The body
  * keeps room beneath it, so no page is ever covered by it.
  */
@@ -78,12 +78,12 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
   return (
     <>
       {sheet ? (
-        <div className="tg-sheet" role="dialog" aria-modal="true" aria-label="تصفح">
-          <button type="button" className="tg-sheet-backdrop" aria-label="إغلاق" onClick={() => setSheet(false)} />
+        <div className="tg-sheet" role="dialog" aria-modal="true" aria-label="Browse">
+          <button type="button" className="tg-sheet-backdrop" aria-label="Close" onClick={() => setSheet(false)} />
           <div className="tg-sheet-panel">
             <div className="tg-sheet-head">
-              <strong>تصفح تجاري</strong>
-              <button type="button" className="tg-sheet-close" aria-label="إغلاق" onClick={() => setSheet(false)}>
+              <strong>Browse Togarya</strong>
+              <button type="button" className="tg-sheet-close" aria-label="Close" onClick={() => setSheet(false)}>
                 <UiIcon name="x" size={18} />
               </button>
             </div>
@@ -98,23 +98,23 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
             {signedIn ? (
               <form action="/api/auth/logout" method="POST" className="tg-sheet-signout">
                 <button type="submit">
-                  <UiIcon name="log-out" size={18} /> تسجيل الخروج
+                  <UiIcon name="log-out" size={18} /> Sign out
                 </button>
               </form>
             ) : (
               <Link href="/login" className="tg-sheet-login" onClick={() => setSheet(false)}>
-                تسجيل الدخول
+                Sign in
               </Link>
             )}
           </div>
         </div>
       ) : null}
 
-      <nav className="tg-tabbar" aria-label="التنقل السريع">
+      <nav className="tg-tabbar" aria-label="Quick navigation">
         <div className="tg-tabbar-inner">
           <Link href="/" className="tg-tab" aria-current={pathname === "/" ? "page" : undefined}>
             <UiIcon name="home" size={18} />
-            <span>الرئيسية</span>
+            <span>Home</span>
           </Link>
           <button
             type="button"
@@ -124,22 +124,22 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
             onClick={() => setSheet((value) => !value)}
           >
             <UiIcon name="dots" size={18} />
-            <span className="tg-tab-label-more">تصفح</span>
+            <span className="tg-tab-label-more">Browse</span>
           </button>
           <Link href="/cart" className="tg-tab" aria-current={isCurrent(pathname, "/cart") ? "page" : undefined}>
             <span className="tg-tab-icon">
               <UiIcon name="shopping-bag" size={18} />
               {cartCount > 0 ? (
-                <span className="tg-tab-badge" aria-label={`${cartCount} في العربة`}>{cartCount > 99 ? "٩٩+" : cartCount}</span>
+                <span className="tg-tab-badge" aria-label={`${cartCount} in cart`}>{cartCount > 99 ? "99+" : cartCount}</span>
               ) : null}
             </span>
-            <span>السلة</span>
+            <span>Cart</span>
           </Link>
           <Link href="/account" className="tg-tab" aria-current={isCurrent(pathname, "/account") ? "page" : undefined}>
             <span className={`tg-tab-avatar${signedIn ? " is-online" : ""}`} aria-hidden="true">
               {initial || <UiIcon name="user" size={14} />}
             </span>
-            <span>حسابي</span>
+            <span>My account</span>
           </Link>
         </div>
       </nav>

@@ -6,8 +6,8 @@ import { Button, Card, EmptyState } from "@/components/ui/primitives";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "الخدمات | تجاري",
-  description: "خدمات يقدمها مزوّدون معتمدون على تجاري: تصفح الخدمة وسعرها ثم اطلبها من صفحتها.",
+  title: "Services | Togarya",
+  description: "Services from approved providers on Togarya: read the service and its price, then order it from its page.",
 };
 
 type ServiceRow = {
@@ -41,35 +41,35 @@ export default async function ServicesPage() {
   }
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
       <header className="gx-public-head">
         <div className="gx-public-bar">
-          <Link href="/" className="gx-brand" aria-label="تجاري">
+          <Link href="/" className="gx-brand" aria-label="Togarya">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+            <span>Togarya</span>
           </Link>
           <form className="gx-public-search" action="/search" method="GET">
             <label className="gx-search">
               <Icon name="search" size={18} />
-              <input type="search" name="q" placeholder="ابحث عن منتج أو متجر" aria-label="ابحث عن منتج أو متجر" />
+              <input type="search" name="q" placeholder="Search products or stores" aria-label="Search products or stores" />
             </label>
-            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
+            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="Search">
               <Icon name="search" size={18} />
             </button>
           </form>
         </div>
         <div className="gx-cat-strip">
-          <Link href="/search" className="gx-cat">كل المتاجر</Link>
-          <Link href="/services" className="gx-cat" aria-current="page">الخدمات</Link>
+          <Link href="/search" className="gx-cat">All stores</Link>
+          <Link href="/services" className="gx-cat" aria-current="page">Services</Link>
         </div>
       </header>
 
       <main className="gx-public-main">
         <section>
           <div className="gx-row-head">
-            <h1>الخدمات</h1>
-            <span className="gx-link">{services.length ? `${services.length} خدمة` : ""}</span>
+            <h1>Services</h1>
+            <span className="gx-link">{services.length ? `${services.length} services` : ""}</span>
           </div>
           {services.length ? (
             <div className="gx-store-grid">
@@ -83,7 +83,7 @@ export default async function ServicesPage() {
                       <span className="gx-store-name">{service.title}</span>
                       <span className="gx-store-meta">{service.category} · {service.provider.displayName}</span>
                       <span className="gx-store-desc">{service.description.slice(0, 90)}</span>
-                      <span style={{ fontWeight: 800 }}>{service.price} ج.م</span>
+                      <span style={{ fontWeight: 800 }}>EGP {service.price}</span>
                     </span>
                   </Link>
                 </Card>
@@ -93,9 +93,9 @@ export default async function ServicesPage() {
             <Card>
               <EmptyState
                 icon="briefcase"
-                title="لا توجد خدمات معتمدة بعد"
-                body="الخدمة تظهر هنا بعد أن ينشرها مزوّد وتوافق عليها الإدارة. تقدر تتصفح المتاجر في الوقت الحالي."
-                action={<Button href="/search" variant="secondary">تصفح المتاجر</Button>}
+                title="No approved services yet"
+                body="A service appears here once a provider publishes it and the team approves it. You can browse the stores in the meantime."
+                action={<Button href="/search" variant="secondary">Browse stores</Button>}
               />
             </Card>
           )}
@@ -103,8 +103,8 @@ export default async function ServicesPage() {
       </main>
 
       <footer className="gx-public-foot">
-        <span>تجاري · سوق المتاجر المصرية</span>
-        <Link href="/terms">الشروط والأحكام</Link>
+        <span>Togarya · The Egyptian store marketplace</span>
+        <Link href="/terms">Terms and conditions</Link>
       </footer>
     </div>
   );

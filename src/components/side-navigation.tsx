@@ -8,53 +8,53 @@ type Role = "CUSTOMER" | "PROVIDER" | "STORE_MANAGER" | "CASHIER" | "SUPER_ADMIN
 type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
-  CUSTOMER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
+  CUSTOMER: [{ href: "/pos", label: "Store dashboard", icon: "grid" }],
   // Only pages that exist. The merchant's own screens (products, orders,
   // renewal) are built on top of these, and are added here as they land.
   MERCHANT: [
-    { href: "/open-store/status", label: "متجري", icon: "briefcase" },
-    { href: "/merchant/products", label: "المنتجات", icon: "grid" },
-    { href: "/merchant/orders", label: "الطلبات", icon: "clipboard-list" },
-    { href: "/open-store/payment", label: "الاشتراك", icon: "wallet" },
+    { href: "/open-store/status", label: "My store", icon: "briefcase" },
+    { href: "/merchant/products", label: "Products", icon: "grid" },
+    { href: "/merchant/orders", label: "Orders", icon: "clipboard-list" },
+    { href: "/open-store/payment", label: "Subscription", icon: "wallet" },
   ],
-  PROVIDER: [{ href: "/pos", label: "لوحة المتجر", icon: "grid" }],
+  PROVIDER: [{ href: "/pos", label: "Store dashboard", icon: "grid" }],
   STORE_MANAGER: [
-    { href: "/pos", label: "لوحة المتجر", icon: "grid" },
-    { href: "/pos/sales", label: "الكاشير والبيع", icon: "wallet" },
-    { href: "/pos/cash", label: "الوردية والخزنة", icon: "wallet" },
-    { href: "/pos/sales/history", label: "فواتير البيع", icon: "clipboard-list" },
-    { href: "/pos/products", label: "المنتجات", icon: "briefcase" },
-    { href: "/pos/categories", label: "أقسام المنتجات", icon: "grid" },
-    { href: "/pos/inventory", label: "حركة المخزون", icon: "clipboard-list" },
-    { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
-    { href: "/pos/expenses", label: "المصروفات", icon: "wallet" },
-    { href: "/pos/suppliers", label: "الموردون", icon: "users" },
-    { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
-    { href: "/pos/staff", label: "الموظفون", icon: "user-cog" },
-    { href: "/pos/settings", label: "إعدادات المتجر", icon: "settings" },
+    { href: "/pos", label: "Store dashboard", icon: "grid" },
+    { href: "/pos/sales", label: "Sales and checkout", icon: "wallet" },
+    { href: "/pos/cash", label: "Shift and cash", icon: "wallet" },
+    { href: "/pos/sales/history", label: "Sales invoices", icon: "clipboard-list" },
+    { href: "/pos/products", label: "Products", icon: "briefcase" },
+    { href: "/pos/categories", label: "Categories", icon: "grid" },
+    { href: "/pos/inventory", label: "Stock movements", icon: "clipboard-list" },
+    { href: "/pos/purchases", label: "Purchases", icon: "clipboard-list" },
+    { href: "/pos/expenses", label: "Expenses", icon: "wallet" },
+    { href: "/pos/suppliers", label: "Suppliers", icon: "users" },
+    { href: "/pos/reports", label: "Reports", icon: "badge-check" },
+    { href: "/pos/staff", label: "Staff", icon: "user-cog" },
+    { href: "/pos/settings", label: "Store settings", icon: "settings" },
   ],
   CASHIER: [
-    { href: "/pos/sales", label: "الكاشير والبيع", icon: "wallet" },
-    { href: "/pos/cash", label: "الوردية والخزنة", icon: "wallet" },
-    { href: "/pos/sales/history", label: "فواتير البيع", icon: "clipboard-list" },
-    { href: "/settings", label: "الإعدادات", icon: "settings" },
+    { href: "/pos/sales", label: "Sales and checkout", icon: "wallet" },
+    { href: "/pos/cash", label: "Shift and cash", icon: "wallet" },
+    { href: "/pos/sales/history", label: "Sales invoices", icon: "clipboard-list" },
+    { href: "/settings", label: "Settings", icon: "settings" },
   ],
   SUPER_ADMIN: [
-    { href: "/pos", label: "لوحة المتجر", icon: "grid" },
-    { href: "/pos/sales", label: "الكاشير والبيع", icon: "wallet" },
-    { href: "/pos/cash", label: "الوردية والخزنة", icon: "wallet" },
-    { href: "/pos/sales/history", label: "فواتير البيع", icon: "clipboard-list" },
-    { href: "/pos/products", label: "المنتجات", icon: "briefcase" },
-    { href: "/pos/categories", label: "أقسام المنتجات", icon: "grid" },
-    { href: "/pos/inventory", label: "حركة المخزون", icon: "clipboard-list" },
-    { href: "/pos/purchases", label: "المشتريات", icon: "clipboard-list" },
-    { href: "/pos/expenses", label: "المصروفات", icon: "wallet" },
-    { href: "/pos/suppliers", label: "الموردون", icon: "users" },
-    { href: "/pos/reports", label: "التقارير", icon: "badge-check" },
-    { href: "/pos/staff", label: "الموظفون", icon: "user-cog" },
-    { href: "/pos/settings", label: "إعدادات المتجر", icon: "settings" },
-    { href: "/admin/security", label: "مركز الأمن السيبراني", icon: "shield" },
-    { href: "/assistant", label: "المساعد الذكي", icon: "sparkles" },
+    { href: "/pos", label: "Store dashboard", icon: "grid" },
+    { href: "/pos/sales", label: "Sales and checkout", icon: "wallet" },
+    { href: "/pos/cash", label: "Shift and cash", icon: "wallet" },
+    { href: "/pos/sales/history", label: "Sales invoices", icon: "clipboard-list" },
+    { href: "/pos/products", label: "Products", icon: "briefcase" },
+    { href: "/pos/categories", label: "Categories", icon: "grid" },
+    { href: "/pos/inventory", label: "Stock movements", icon: "clipboard-list" },
+    { href: "/pos/purchases", label: "Purchases", icon: "clipboard-list" },
+    { href: "/pos/expenses", label: "Expenses", icon: "wallet" },
+    { href: "/pos/suppliers", label: "Suppliers", icon: "users" },
+    { href: "/pos/reports", label: "Reports", icon: "badge-check" },
+    { href: "/pos/staff", label: "Staff", icon: "user-cog" },
+    { href: "/pos/settings", label: "Store settings", icon: "settings" },
+    { href: "/admin/security", label: "Security center", icon: "shield" },
+    { href: "/assistant", label: "AI assistant", icon: "sparkles" },
   ],
 };
 
@@ -86,7 +86,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}");
-      const nextLocale: Locale = saved.locale === "en" ? "en" : "ar";
+      const nextLocale = "en" as Locale;
       setLocale(nextLocale);
       document.documentElement.lang = nextLocale;
       document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
@@ -116,8 +116,8 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
   }
 
   const links = role ? items[role] : [
-    { href: "/", label: "الرئيسية", icon: "grid" as const },
-    { href: "/login", label: "تسجيل الدخول", icon: "users" as const },
+    { href: "/", label: "Home", icon: "grid" as const },
+    { href: "/login", label: "Sign in", icon: "users" as const },
   ];
   const englishLabels: Record<string, string> = {
     "طلباتي": "My orders",
@@ -162,23 +162,23 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
 
   return (
     <>
-      <button ref={triggerRef} type="button" aria-label={locale === "en" ? "Open Togarya menu" : "فتح قائمة تجاري"} aria-expanded={open} aria-controls="khedmty-side-menu" aria-hidden={open} tabIndex={open ? -1 : 0}
+      <button ref={triggerRef} type="button" aria-label={"Open Togarya menu"} aria-expanded={open} aria-controls="khedmty-side-menu" aria-hidden={open} tabIndex={open ? -1 : 0}
           onClick={() => setOpen(true)}
           className={`khedmty-menu-trigger fixed right-3 top-[13px] z-[50] inline-flex h-[42px] w-[42px] items-center justify-center rounded-[13px] border-0 bg-[#14213d] text-white shadow-none transition hover:bg-[#243957] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 ${open ? "invisible pointer-events-none opacity-0" : ""}`}>
           <UiIcon name="menu" size={24} />
         </button>
-      {open && <button type="button" aria-label={locale === "en" ? "Close menu" : "إغلاق القائمة"} onClick={() => setOpen(false)} className="khedmty-menu-backdrop fixed inset-0 z-[80] cursor-default bg-[#14213d]/40 backdrop-blur-[3px]" />}
-      <aside ref={drawerRef} role="dialog" aria-modal="true" inert={!open} id="khedmty-side-menu" dir={locale === "en" ? "ltr" : "rtl"} aria-label={locale === "en" ? "Main menu" : "القائمة الرئيسية"} aria-hidden={!open}
+      {open && <button type="button" aria-label={"Close menu"} onClick={() => setOpen(false)} className="khedmty-menu-backdrop fixed inset-0 z-[80] cursor-default bg-[#14213d]/40 backdrop-blur-[3px]" />}
+      <aside ref={drawerRef} role="dialog" aria-modal="true" inert={!open} id="khedmty-side-menu" dir={"ltr"} aria-label={"Main menu"} aria-hidden={!open}
         data-open={open ? "true" : "false"}
         className="khedmty-side-drawer fixed top-0 z-[90] flex h-[100dvh] w-[min(88vw,360px)] flex-col overflow-y-auto border-slate-100/80 bg-white p-5 shadow-2xl">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
           <div className="min-w-0">
-            <p className="whitespace-nowrap text-2xl font-black leading-tight tracking-normal text-[#14213d]">{locale === "en" ? "Togarya" : "تجاري"}</p>
+            <p className="whitespace-nowrap text-2xl font-black leading-tight tracking-normal text-[#14213d]">{"Togarya"}</p>
           </div>
-          <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={locale === "en" ? "Close menu" : "إغلاق القائمة"} className="ios-icon-glass relative z-[100] h-10 w-10 shrink-0 cursor-pointer touch-manipulation text-slate-600 hover:bg-orange-50" style={{ pointerEvents: "auto" }}><UiIcon name="x" size={20} /></button>
+          <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={"Close menu"} className="ios-icon-glass relative z-[100] h-10 w-10 shrink-0 cursor-pointer touch-manipulation text-slate-600 hover:bg-orange-50" style={{ pointerEvents: "auto" }}><UiIcon name="x" size={20} /></button>
         </div>
 
-        <nav aria-label={locale === "en" ? "Page navigation" : "التنقل بين الصفحات"} className="flex flex-col gap-2">
+        <nav aria-label={"Page navigation"} className="flex flex-col gap-2">
           {visibleLinks.map((item) => (
             <a key={item.href} href={item.href} onClick={() => setOpen(false)}
               aria-current={pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/")) ? "page" : undefined}
@@ -190,17 +190,10 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
           ))}
         </nav>
 
-        <section className="mt-6 rounded-2xl border border-slate-100 bg-slate-50 p-4">
-          <div className="mb-3 flex items-center gap-2 font-black text-[#14213d]"><UiIcon name="settings" size={20} /> {locale === "en" ? "Site language" : "لغة الموقع"}</div>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" aria-pressed={locale === "ar"} onClick={() => savePreferences("ar")} className={`menu-preference-button ${locale === "ar" ? "is-active" : ""}`}><UiIcon name="languages" size={16}/> العربية</button>
-            <button type="button" aria-pressed={locale === "en"} onClick={() => savePreferences("en")} className={`menu-preference-button ${locale === "en" ? "is-active" : ""}`}><UiIcon name="globe" size={16}/> English</button>
-          </div>
-       </section>
 
         {role && <form action="/api/auth/logout" method="POST" className="mt-auto border-t border-slate-100 pt-4">
           <button type="submit" className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-start font-bold text-red-600 transition hover:bg-red-50">
-            <span className="ios-icon-glass h-10 w-10 shrink-0 text-red-500"><UiIcon name="log-out" size={20} /></span><span className="min-w-0 flex-1">{locale === "en" ? "Log out" : "تسجيل الخروج"}</span>
+            <span className="ios-icon-glass h-10 w-10 shrink-0 text-red-500"><UiIcon name="log-out" size={20} /></span><span className="min-w-0 flex-1">{"Log out"}</span>
           </button>
         </form>}
       </aside>

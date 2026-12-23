@@ -6,16 +6,16 @@ import { Card, CardHead, EmptyState, PageTitle } from "@/components/ui/primitive
 import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "طلباتي | تجاري", robots: { index: false, follow: false } };
+export const metadata = { title: "My orders | Togarya", robots: { index: false, follow: false } };
 
 const STORE_STATUS: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار الدفع",
-  PAID: "مدفوع",
-  PREPARING: "قيد التجهيز",
-  SHIPPED: "تم الشحن",
-  DELIVERED: "تم التسليم",
-  CANCELLED: "ملغي",
-  REFUNDED: "مسترد",
+  PENDING_PAYMENT: "Awaiting payment",
+  PAID: "Paid",
+  PREPARING: "Being prepared",
+  SHIPPED: "Shipped",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Refunded",
 };
 
 /**
@@ -53,23 +53,23 @@ export default async function CustomerOrders() {
   ]);
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 820, margin: "0 auto", padding: "var(--s-4)" }}>
         <div style={{ display: "flex", alignItems: "center", marginBottom: "var(--s-3)" }}>
-          <Link href="/" className="gx-brand" aria-label="تجاري">
+          <Link href="/" className="gx-brand" aria-label="Togarya">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+            <span>Togarya</span>
           </Link>
-          <Link className="gx-link" href="/account" style={{ marginInlineStart: "auto" }}>حسابي</Link>
+          <Link className="gx-link" href="/account" style={{ marginInlineStart: "auto" }}>My account</Link>
         </div>
 
-        <PageTitle title="طلباتي" subtitle="كل طلب طلبته من متجر أو من مزوّد خدمة، وحالته الآن." />
+        <PageTitle title="My orders" subtitle="Every order you placed with a store or a service provider, and where it stands." />
 
         <Card>
-          <CardHead title={`طلبات المتاجر (${storeOrders.length})`} />
+          <CardHead title={`Store orders (${storeOrders.length})`} />
           {storeOrders.length === 0 ? (
-            <EmptyState icon="cart" title="لا طلبات من متاجر" body="عندما تطلب من متجر على تجاري يظهر الطلب هنا بحالته." action={<Link className="gx-btn gx-btn-primary" href="/">تصفح المتاجر</Link>} />
+            <EmptyState icon="cart" title="No store orders" body="When you order from a store on Togarya, the order appears here with its status." action={<Link className="gx-btn gx-btn-primary" href="/">Browse stores</Link>} />
           ) : (
             <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
               {storeOrders.map((order) => (
@@ -86,9 +86,9 @@ export default async function CustomerOrders() {
         </Card>
 
         <Card>
-          <CardHead title={`طلبات الخدمات (${serviceOrders.length})`} />
+          <CardHead title={`Service orders (${serviceOrders.length})`} />
           {serviceOrders.length === 0 ? (
-            <EmptyState icon="receipt" title="لا طلبات خدمات" body="طلبات الخدمات التي تطلبها من مزوّدي الخدمة تظهر هنا." />
+            <EmptyState icon="receipt" title="No service orders" body="Service requests you place with providers appear here." />
           ) : (
             <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
               {serviceOrders.map((order) => (
@@ -96,7 +96,7 @@ export default async function CustomerOrders() {
                   <strong>{order.orderNo}</strong>
                   <span>{order.provider.displayName}</span>
                   <span>{formatMoney(order.total)}</span>
-                  <Link className="gx-link" href={`/orders/${order.id}`}>التفاصيل</Link>
+                  <Link className="gx-link" href={`/orders/${order.id}`}>Details</Link>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>{formatDateTime(order.createdAt)}</span>
                 </div>
               ))}

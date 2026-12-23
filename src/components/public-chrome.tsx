@@ -10,8 +10,8 @@ import { Icon } from "@/components/ui/icon";
  */
 export function PublicHeader({
   searchAction = "/search",
-  searchPlaceholder = "ابحث عن متجر",
-  searchLabel = "ابحث عن متجر",
+  searchPlaceholder = "Search stores",
+  searchLabel = "Search stores",
 }: {
   searchAction?: string;
   searchPlaceholder?: string;
@@ -20,27 +20,27 @@ export function PublicHeader({
   return (
     <header className="gx-public-head">
       <div className="gx-public-bar">
-        <Link href="/" className="gx-brand" aria-label="تجاري">
+        <Link href="/" className="gx-brand" aria-label="Togarya">
           <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-          <span>تجاري</span>
+          <span>Togarya</span>
         </Link>
         <form className="gx-public-search" action={searchAction} method="GET">
           <label className="gx-search">
             <Icon name="search" size={18} />
             <input type="search" name="q" placeholder={searchPlaceholder} aria-label={searchLabel} />
           </label>
-          <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
+          <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="Search">
             <Icon name="search" size={18} />
           </button>
         </form>
-        <nav className="gx-public-links" aria-label="حسابك">
+        <nav className="gx-public-links" aria-label="Your account">
           <Link href="/cart" className="gx-public-link">
             <Icon name="cart" size={18} />
-            <span>السلة</span>
+            <span>Cart</span>
           </Link>
           <Link href="/account" className="gx-public-link">
             <Icon name="users" size={18} />
-            <span>حسابي</span>
+            <span>My account</span>
           </Link>
         </nav>
       </div>
@@ -51,8 +51,8 @@ export function PublicHeader({
 export function PublicFooter() {
   return (
     <footer className="gx-public-foot">
-      <span>تجاري · سوق المتاجر المصرية</span>
-      <Link href="/terms">الشروط والأحكام</Link>
+      <span>Togarya · The Egyptian store marketplace</span>
+      <Link href="/terms">Terms and conditions</Link>
     </footer>
   );
 }

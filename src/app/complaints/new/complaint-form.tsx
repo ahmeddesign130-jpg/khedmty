@@ -20,7 +20,7 @@ export function ComplaintForm({ stores }: { stores: StoreOption[] }) {
     setError("");
     const form = new FormData(event.currentTarget);
     if (!storeId) {
-      setError("اختار المتجر اللي الشكوى ضده.");
+      setError("Choose the store the complaint is about.");
       return;
     }
     setBusy(true);
@@ -35,11 +35,11 @@ export function ComplaintForm({ stores }: { stores: StoreOption[] }) {
         }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "تعذر إرسال الشكوى.");
+      if (!response.ok) throw new Error(data.message || "Could not send the complaint.");
       router.push("/complaints");
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "حدث خطأ.");
+      setError(cause instanceof Error ? cause.message : "Something went wrong.");
     } finally {
       setBusy(false);
     }
@@ -48,7 +48,7 @@ export function ComplaintForm({ stores }: { stores: StoreOption[] }) {
   return (
     <form onSubmit={submit} style={{ display: "grid", gap: "var(--s-3)" }}>
       {error ? <div className="gx-alert gx-alert-error">{error}</div> : null}
-      <label>المتجر
+      <label>Store
         <select
           name="store"
           required
@@ -57,22 +57,22 @@ export function ComplaintForm({ stores }: { stores: StoreOption[] }) {
           className="gx-input"
           style={{ marginTop: 6 }}
         >
-          <option value="">اختار المتجر</option>
+          <option value="">Choose the store</option>
           {stores.map((store) => (
             <option key={store.id} value={store.id}>{store.name}</option>
           ))}
         </select>
       </label>
-      <label>عنوان الشكوى
+      <label>Complaint subject
         <input name="subject" required minLength={4} className="gx-input" style={{ marginTop: 6 }} />
       </label>
-      <label>التفاصيل
+      <label>Details
         <textarea name="body" required minLength={20} rows={6} className="gx-input" style={{ marginTop: 6 }} />
       </label>
       <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-        الشكوى تُراجع من إدارة تجاري. بيانات المتجر الرسمية لا تُشارك معك تلقائيًا، والقرار بيد الإدارة.
+        The complaint is reviewed by the Togarya team. The official store details are not shared with you automatically; the team decides.
       </p>
-      <button type="submit" className="gx-btn gx-btn-primary" disabled={busy}>{busy ? "جاري الإرسال…" : "إرسال الشكوى"}</button>
+      <button type="submit" className="gx-btn gx-btn-primary" disabled={busy}>{busy ? "Sending..." : "Send the complaint"}</button>
     </form>
   );
 }

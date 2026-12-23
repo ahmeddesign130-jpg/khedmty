@@ -24,21 +24,21 @@ export default async function NewComplaintPage() {
   }
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 720, margin: "0 auto" }}>
-          <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>شكوى ضد متجر</h1>
+          <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>Complaint about a store</h1>
           {user ? (
             <Suspense fallback={null}>
               <ComplaintForm stores={stores} />
             </Suspense>
           ) : (
             <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", lineHeight: 1.9 }}>
-              الشكوى محتاجة حساب على تجاري، عشان الإدارة تعرف ترجع لك بقرارها.{" "}
-              <Link href="/login?next=/complaints/new" className="gx-link">ادخل من هنا</Link>{" "}
-              أو{" "}
-              <Link href="/register" className="gx-link">اعمل حساب جديد</Link>.
+              A complaint needs a Togarya account, so the team can come back to you with its decision.{" "}
+              <Link href="/login?next=/complaints/new" className="gx-link">Sign in here</Link>{" "}
+              or{" "}
+              <Link href="/register" className="gx-link">Create an account</Link>.
             </p>
           )}
         </div>

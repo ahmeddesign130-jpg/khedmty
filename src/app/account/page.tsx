@@ -6,15 +6,15 @@ import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, PageTitle } from "@/components/ui/primitives";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "حسابي | تجاري", robots: { index: false, follow: false } };
+export const metadata = { title: "My account | Togarya", robots: { index: false, follow: false } };
 
 const ROLE: Record<string, string> = {
-  CUSTOMER: "عميل",
-  PROVIDER: "مزوّد خدمة",
-  MERCHANT: "تاجر",
-  STORE_MANAGER: "مدير متجر",
-  CASHIER: "كاشير",
-  SUPER_ADMIN: "إدارة المنصة",
+  CUSTOMER: "Customer",
+  PROVIDER: "Service provider",
+  MERCHANT: "Merchant",
+  STORE_MANAGER: "Store manager",
+  CASHIER: "Cashier",
+  SUPER_ADMIN: "Platform team",
 };
 
 /**
@@ -34,52 +34,52 @@ export default async function AccountPage() {
   if (!account) redirect("/login?next=/account");
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main gx-account" style={{ maxWidth: 720, margin: "0 auto", padding: "var(--s-4) var(--s-4) 96px" }}>
         <div className="gx-account-brand" style={{ display: "flex", alignItems: "center", marginBottom: "var(--s-3)" }}>
-          <Link href="/" className="gx-brand" aria-label="تجاري">
+          <Link href="/" className="gx-brand" aria-label="Togarya">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+            <span>Togarya</span>
           </Link>
         </div>
 
-        <PageTitle title="حسابي" subtitle="بياناتك على تجاري، وما يمكنك الوصول إليه." />
+        <PageTitle title="My account" subtitle="Your details on Togarya, and what you can reach." />
 
         <Card>
-          <CardHead title="البيانات" />
+          <CardHead title="Details" />
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             <div><strong>{account.displayName}</strong></div>
             <div dir="ltr" style={{ color: "var(--ink-muted)" }}>{account.email}</div>
-            <div>نوع الحساب: {ROLE[account.role] ?? account.role}</div>
+            <div>Account type: {ROLE[account.role] ?? account.role}</div>
           </div>
         </Card>
 
         <Card>
-          <CardHead title="الوصول السريع" />
+          <CardHead title="Quick access" />
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
-            <Link className="gx-link" href="/orders"><Icon name="receipt" size={16} /> طلباتي</Link>
+            <Link className="gx-link" href="/orders"><Icon name="receipt" size={16} /> My orders</Link>
             {account.store ? (
-              <Link className="gx-link" href="/merchant/products"><Icon name="store" size={16} /> متجري: {account.store.name}</Link>
+              <Link className="gx-link" href="/merchant/products"><Icon name="store" size={16} /> My store: {account.store.name}</Link>
             ) : (
-              <Link className="gx-link" href="/open-store"><Icon name="store" size={16} /> افتح متجرك</Link>
+              <Link className="gx-link" href="/open-store"><Icon name="store" size={16} /> Open your store</Link>
             )}
-            <Link className="gx-link" href="/"><Icon name="search" size={16} /> تصفح المتاجر</Link>
-            <Link className="gx-link" href="/settings"><Icon name="settings" size={16} /> الإعدادات</Link>
+            <Link className="gx-link" href="/"><Icon name="search" size={16} /> Browse stores</Link>
+            <Link className="gx-link" href="/settings"><Icon name="settings" size={16} /> Settings</Link>
           </div>
         </Card>
 
         {/* The account tab leads here, so signing out has to be here too: it is
             the first place a person looks for it. */}
         <Card>
-          <CardHead title="تسجيل الخروج" />
+          <CardHead title="Sign out" />
           <div style={{ padding: "var(--s-3)" }}>
             <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginBottom: "var(--s-2)" }}>
-              يقفل جلستك على هذا الجهاز ويرجعك للصفحة الرئيسية كزائر.
+              Closes your session on this device and returns you to the homepage as a guest.
             </p>
             <form action="/api/auth/logout" method="POST">
               <button type="submit" className="gx-btn gx-btn-secondary" style={{ width: "100%" }}>
-                تسجيل الخروج من الحساب
+                Sign out of the account
               </button>
             </form>
           </div>

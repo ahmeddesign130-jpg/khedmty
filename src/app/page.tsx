@@ -37,37 +37,37 @@ export default async function MarketplaceHome() {
   }
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
       <header className="gx-public-head">
         <div className="gx-public-bar">
-          <Link href="/" className="gx-brand" aria-label="تجاري">
+          <Link href="/" className="gx-brand" aria-label="Togarya">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+            <span>Togarya</span>
           </Link>
           <form className="gx-public-search" action="/search" method="GET">
             <label className="gx-search">
               <Icon name="search" size={18} />
-              <input type="search" name="q" placeholder="ابحث عن منتج أو متجر" aria-label="ابحث عن متجر" />
+              <input type="search" name="q" placeholder="Search products or stores" aria-label="Search stores" />
             </label>
-            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
+            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="Search">
               <Icon name="search" size={18} />
             </button>
           </form>
-          <nav className="gx-public-links" aria-label="حسابك">
+          <nav className="gx-public-links" aria-label="Your account">
             <Link href="/account" className="gx-public-link">
               <Icon name="users" size={18} />
-              <span>حسابي</span>
+              <span>My account</span>
             </Link>
             <Link href="/orders" className="gx-public-link">
               <Icon name="receipt" size={18} />
-              <span>طلباتي</span>
+              <span>My orders</span>
             </Link>
           </nav>
         </div>
         <div className="gx-cat-strip">
-          <Link href="/search" className="gx-cat">كل المتاجر</Link>
-          <Link href="/search?sort=new" className="gx-cat">وصل حديثًا</Link>
+          <Link href="/search" className="gx-cat">All stores</Link>
+          <Link href="/search?sort=new" className="gx-cat">New arrivals</Link>
         </div>
       </header>
 
@@ -75,24 +75,24 @@ export default async function MarketplaceHome() {
       <main className="gx-public-main">
         <section className="gx-hero" data-reveal>
           <div className="gx-hero-copy">
-            <h1>كل متاجر مدينتك في مكان واحد</h1>
-            <p>اطلب من المتاجر الموثقة، وادفع عند الاستلام أو بالمحفظة.</p>
+            <h1>Every store in your city, in one place</h1>
+            <p>Order from verified stores. Pay on delivery or with your wallet.</p>
             <div className="gx-hero-actions">
-              <Button href="/search">تسوّق الآن</Button>
-              <Button href="/open-store" variant="secondary">افتح متجرك</Button>
+              <Button href="/search">Start shopping</Button>
+              <Button href="/open-store" variant="secondary">Open your store</Button>
             </div>
           </div>
           <div className="gx-hero-badges">
-            <span className="gx-chip gx-chip-ok">متاجر موثقة</span>
-            <span className="gx-chip gx-chip-info">الدفع عند الاستلام</span>
-            <span className="gx-chip gx-chip-neutral">توصيل بنفس اليوم</span>
+            <span className="gx-chip gx-chip-ok">Verified stores</span>
+            <span className="gx-chip gx-chip-info">Cash on delivery</span>
+            <span className="gx-chip gx-chip-neutral">Same-day delivery</span>
           </div>
         </section>
 
         <section>
           <div className="gx-row-head" data-reveal>
-            <h2>متاجر على تجاري</h2>
-            <Link href="/search" className="gx-link">كل المتاجر ←</Link>
+            <h2>Stores on Togarya</h2>
+            <Link href="/search" className="gx-link">All stores →</Link>
           </div>
           {stores.length ? (
             <div className="gx-store-grid">
@@ -104,10 +104,10 @@ export default async function MarketplaceHome() {
                     </span>
                     <span className="gx-store-body">
                       <span className="gx-store-name">{store.name}</span>
-                      <span className="gx-store-meta">{store.city || "مصر"}</span>
+                      <span className="gx-store-meta">{store.city || "Egypt"}</span>
                       {store.description ? <span className="gx-store-desc">{store.description}</span> : null}
                     </span>
-                    <Chip tone="ok">مفتوح</Chip>
+                    <Chip tone="ok">Open</Chip>
                   </Link>
                 </Card>
               ))}
@@ -116,9 +116,9 @@ export default async function MarketplaceHome() {
             <Card>
               <EmptyState
                 icon="store"
-                title="لا توجد متاجر منشورة بعد"
-                body="أول متجر يُعتمد من الإدارة يظهر هنا مباشرة. إن كنت صاحب متجر، افتح متجرك وأكمل الاشتراك ليظهر للعملاء."
-                action={<Button href="/open-store" variant="secondary">افتح متجرك</Button>}
+                title="No stores published yet"
+                body="The first store approved by the team appears here right away. If you run a store, open it and complete the subscription to show it to customers."
+                action={<Button href="/open-store" variant="secondary">Open your store</Button>}
               />
             </Card>
           )}
@@ -126,8 +126,8 @@ export default async function MarketplaceHome() {
       </main>
 
       <footer className="gx-public-foot">
-        <span>تجاري · سوق المتاجر المصرية</span>
-        <Link href="/terms">الشروط والأحكام</Link>
+        <span>Togarya · The Egyptian store marketplace</span>
+        <Link href="/terms">Terms and conditions</Link>
       </footer>
     </div>
   );

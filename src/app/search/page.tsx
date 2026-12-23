@@ -8,8 +8,8 @@ import { ProductThumb } from "@/components/product-thumb";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "البحث | تجاري",
-  description: "ابحث عن منتج أو متجر في تجاري: أسعار المنتجات المنشورة ومتاجرها المتاحة للطلب.",
+  title: "Search | Togarya",
+  description: "Search products and stores on Togarya: published prices and the stores that sell them.",
 };
 
 type SearchParams = { q?: string; sort?: string };
@@ -91,13 +91,13 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
   }
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
       <header className="gx-public-head">
         <div className="gx-public-bar">
-          <Link href="/" className="gx-brand" aria-label="تجاري">
+          <Link href="/" className="gx-brand" aria-label="Togarya">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+            <span>Togarya</span>
           </Link>
           <form className="gx-public-search" action="/search" method="GET">
             <label className="gx-search">
@@ -106,28 +106,28 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                 type="search"
                 name="q"
                 defaultValue={q}
-                placeholder="ابحث عن منتج أو متجر"
-                aria-label="ابحث عن متجر"
+                placeholder="Search products or stores"
+                aria-label="Search stores"
               />
             </label>
-            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
+            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="Search">
               <Icon name="search" size={18} />
             </button>
           </form>
-          <nav className="gx-public-links" aria-label="حسابك">
+          <nav className="gx-public-links" aria-label="Your account">
             <Link href="/account" className="gx-public-link">
               <Icon name="users" size={18} />
-              <span>حسابي</span>
+              <span>My account</span>
             </Link>
             <Link href="/orders" className="gx-public-link">
               <Icon name="receipt" size={18} />
-              <span>طلباتي</span>
+              <span>My orders</span>
             </Link>
           </nav>
         </div>
         <div className="gx-cat-strip">
-          <Link href="/search" className="gx-cat">كل المتاجر</Link>
-          <Link href="/search?sort=new" className="gx-cat">وصل حديثًا</Link>
+          <Link href="/search" className="gx-cat">All stores</Link>
+          <Link href="/search?sort=new" className="gx-cat">New arrivals</Link>
         </div>
       </header>
 
@@ -135,8 +135,8 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
         {q ? (
           <section>
             <div className="gx-row-head">
-              <h1>منتجات تطابق «{q}»</h1>
-              <span className="gx-link">{products.length ? `${products.length} منتج` : ""}</span>
+              <h1>Products matching «{q}»</h1>
+              <span className="gx-link">{products.length ? `${products.length} products` : ""}</span>
             </div>
             {products.length ? (
               <div className="gx-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "var(--s-3)" }}>
@@ -148,7 +148,7 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                     >
                       <ProductThumb src={product.imageUrl} name={product.name} store={product.store.name} />
                       <strong style={{ fontSize: "var(--text-sm)" }}>{product.name}</strong>
-                      <span style={{ fontWeight: 800 }}>{product.price} ج.م</span>
+                      <span style={{ fontWeight: 800 }}>EGP {product.price}</span>
                       <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                         {product.unit} · {product.store.name}
                       </span>
@@ -157,15 +157,15 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                 ))}
               </div>
             ) : (
-              <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>لا منتج بهذا الاسم. جرّب كلمة أخرى، أو ابحث في المتاجر تحت.</p>
+              <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>No product by that name. Try another word, or search the stores below.</p>
             )}
           </section>
         ) : null}
 
         <section>
           <div className="gx-row-head">
-            <h1>{q ? `متاجر تطابق «${q}»` : "كل المتاجر"}</h1>
-            <span className="gx-link">{stores.length ? `${stores.length} متجر` : ""}</span>
+            <h1>{q ? `Stores matching «${q}»` : "All stores"}</h1>
+            <span className="gx-link">{stores.length ? `${stores.length} stores` : ""}</span>
           </div>
           {stores.length ? (
             <div className="gx-store-grid">
@@ -180,10 +180,10 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                     </span>
                     <span className="gx-store-body">
                       <span className="gx-store-name">{store.name}</span>
-                      <span className="gx-store-meta">{store.city || "مصر"}</span>
+                      <span className="gx-store-meta">{store.city || "Egypt"}</span>
                       {store.description ? <span className="gx-store-desc">{store.description}</span> : null}
                     </span>
-                    <Chip tone="ok">مفتوح</Chip>
+                    <Chip tone="ok">Open</Chip>
                   </Link>
                 </Card>
               ))}
@@ -192,17 +192,17 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
             <Card>
               <EmptyState
                 icon="store"
-                title={q ? "لا يوجد متجر بهذا الاسم" : "لا توجد متاجر منشورة بعد"}
+                title={q ? "No store by that name" : "No stores published yet"}
                 body={
                   q
-                    ? "جرّب اسمًا آخر، أو تصفح كل المتاجر المنشورة."
-                    : "أول متجر يُعتمد من الإدارة يظهر هنا مباشرة. إن كنت صاحب متجر، افتح متجرك وأكمل الاشتراك ليظهر للعملاء."
+                    ? "Try another name, or browse all published stores."
+                    : "The first store approved by the team appears here right away. If you run a store, open it and complete the subscription to show it to customers."
                 }
                 action={
                   q ? (
-                    <Button href="/search" variant="secondary">كل المتاجر</Button>
+                    <Button href="/search" variant="secondary">All stores</Button>
                   ) : (
-                    <Button href="/open-store" variant="secondary">افتح متجرك</Button>
+                    <Button href="/open-store" variant="secondary">Open your store</Button>
                   )
                 }
               />
@@ -212,8 +212,8 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
       </main>
 
       <footer className="gx-public-foot">
-        <span>تجاري · سوق المتاجر المصرية</span>
-        <Link href="/terms">الشروط والأحكام</Link>
+        <span>Togarya · The Egyptian store marketplace</span>
+        <Link href="/terms">Terms and conditions</Link>
       </footer>
     </div>
   );

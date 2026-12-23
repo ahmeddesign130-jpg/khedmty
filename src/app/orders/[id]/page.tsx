@@ -10,7 +10,7 @@ import { Card, Chip, PageTitle } from "@/components/ui/primitives";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "طلبك | تجاري",
+  title: "Your order | Togarya",
   robots: { index: false, follow: false },
 };
 
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
  */
 
 const STATUS_LABEL: Record<string, string> = {
-  PENDING_PAYMENT: "بانتظار التأكيد",
-  PAID: "مدفوع",
-  PREPARING: "قيد التجهيز",
-  SHIPPED: "في الطريق",
-  DELIVERED: "تم التسليم",
-  CANCELLED: "ملغي",
-  REFUNDED: "مرتجع",
+  PENDING_PAYMENT: "Awaiting confirmation",
+  PAID: "Paid",
+  PREPARING: "Being prepared",
+  SHIPPED: "On the way",
+  DELIVERED: "Delivered",
+  CANCELLED: "Cancelled",
+  REFUNDED: "Returned",
 };
 
 export default async function OrderPage({
@@ -63,17 +63,17 @@ export default async function OrderPage({
   if (!order) notFound();
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
-      <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
+      <PublicHeader searchPlaceholder="Search products or stores" searchLabel="Search the marketplace" />
 
       <main className="gx-public-main">
         <PageTitle
-          title={placed ? "تم استلام طلبك" : `طلب ${order.orderNo}`}
-          subtitle={placed ? `رقم الطلب ${order.orderNo} · ${order.store.name} سيتواصل معك لتأكيد التوصيل.` : order.store.name}
+          title={placed ? "Order received" : `Order ${order.orderNo}`}
+          subtitle={placed ? `Order number ${order.orderNo} · ${order.store.name} will contact you to confirm the delivery.` : order.store.name}
           action={
             <Link className="gx-link" href="/orders">
-              كل طلباتي
+              All my orders
             </Link>
           }
         />
@@ -85,7 +85,7 @@ export default async function OrderPage({
                 {STATUS_LABEL[order.status] ?? order.status}
               </Chip>
               <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(order.placedAt)}</span>
-              <span style={{ marginInlineStart: "auto", fontWeight: 800 }}>{order.total} ج.م</span>
+              <span style={{ marginInlineStart: "auto", fontWeight: 800 }}>{order.total} EGP</span>
             </div>
 
             {order.lines.map((line) => (
@@ -93,45 +93,45 @@ export default async function OrderPage({
                 <span>
                   {line.nameSnapshot} × {line.quantity} <span style={{ color: "var(--ink-muted)" }}>({line.unitSnapshot})</span>
                 </span>
-                <span style={{ fontWeight: 700 }}>{line.lineTotal} ج.م</span>
+                <span style={{ fontWeight: 700 }}>{line.lineTotal} EGP</span>
               </div>
             ))}
 
             <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid var(--line-soft)", paddingTop: "var(--s-2)" }}>
-              <span style={{ color: "var(--ink-muted)" }}>إجمالي المنتجات</span>
-              <span>{order.goodsTotal} ج.م</span>
+              <span style={{ color: "var(--ink-muted)" }}>Items total</span>
+              <span>{order.goodsTotal} EGP</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "var(--ink-muted)" }}>التوصيل</span>
-              <span>{order.deliveryFee ? `${order.deliveryFee} ج.م` : "لم تُحدَّد قيمته"}</span>
+              <span style={{ color: "var(--ink-muted)" }}>Delivery</span>
+              <span>{order.deliveryFee ? `${order.deliveryFee} EGP` : "Not priced yet"}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
-              <span>الإجمالي</span>
-              <span>{order.total} ج.م</span>
+              <span>Total</span>
+              <span>{order.total} EGP</span>
             </div>
 
             <div style={{ borderTop: "1px solid var(--line-soft)", paddingTop: "var(--s-2)", display: "grid", gap: 4 }}>
               <span style={{ fontSize: "var(--text-sm)" }}>
-                <strong>التوصيل إلى:</strong> {order.addressText || "—"}
+                <strong>Deliver to:</strong> {order.addressText || "—"}
               </span>
               {order.customerPhone ? (
                 <span style={{ fontSize: "var(--text-sm)", direction: "ltr", textAlign: "right" }}>
-                  <strong>الهاتف:</strong> {order.customerPhone}
+                  <strong>Phone:</strong> {order.customerPhone}
                 </span>
               ) : null}
               {order.customerNote ? (
                 <span style={{ fontSize: "var(--text-sm)" }}>
-                  <strong>ملاحظة:</strong> {order.customerNote}
+                  <strong>Note:</strong> {order.customerNote}
                 </span>
               ) : null}
             </div>
 
             <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", marginTop: "var(--s-2)" }}>
               <Link className="gx-btn gx-btn-secondary" href={`/store/${encodeURIComponent(order.store.slug)}`}>
-                زيارة المتجر
+                Visit the store
               </Link>
               <Link className="gx-btn gx-btn-secondary" href="/search">
-                أكمل التسوق
+                Continue shopping
               </Link>
             </div>
           </div>

@@ -43,11 +43,11 @@ export default function StoreDetails({
         body: JSON.stringify(values),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "تعذر حفظ بيانات المتجر.");
+      if (!response.ok) throw new Error(data.message || "Could not save the store details.");
       setSaved(true);
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
+      setError(cause instanceof Error ? cause.message : "Something unexpected went wrong.");
     } finally {
       setBusy(false);
     }
@@ -56,17 +56,17 @@ export default function StoreDetails({
   return (
     <form onSubmit={save} className="gx-card pay-block" aria-labelledby="pay-details-title">
       <div className="pay-block-head">
-        <span className="pay-num" aria-hidden="true">١</span>
-        <h2 id="pay-details-title">بيانات متجرك</h2>
-        <span>دي الحاجات اللي العملاء هيشوفوها. راجعها قبل ما تدفع.</span>
+        <span className="pay-num" aria-hidden="true">1</span>
+        <h2 id="pay-details-title">Your store details</h2>
+        <span>This is what customers see. Review it before you pay.</span>
       </div>
 
       {error ? <div className="gx-alert gx-alert-error" role="alert">{error}</div> : null}
-      {saved ? <div className="gx-alert gx-alert-ok">تم حفظ بيانات المتجر.</div> : null}
+      {saved ? <div className="gx-alert gx-alert-ok">Store details saved.</div> : null}
 
       <div className="pay-details-grid">
         <div className="pay-field">
-          <label htmlFor="pay-store-name">اسم المتجر</label>
+          <label htmlFor="pay-store-name">Store name</label>
           <input
             id="pay-store-name"
             className="gx-input"
@@ -77,7 +77,7 @@ export default function StoreDetails({
           />
         </div>
         <div className="pay-field">
-          <label htmlFor="pay-store-whatsapp">رقم واتساب يظهر للعملاء</label>
+          <label htmlFor="pay-store-whatsapp">WhatsApp number shown to customers</label>
           <input
             id="pay-store-whatsapp"
             className="gx-input"
@@ -88,16 +88,16 @@ export default function StoreDetails({
             dir="ltr"
             maxLength={11}
           />
-          <small>العميل بيكلّمك منه على واتساب من صفحة المتجر والمنتج.</small>
+          <small>Customers reach you on WhatsApp from the store and product pages.</small>
         </div>
         <div className="pay-field" style={{ gridColumn: "1 / -1" }}>
-          <label htmlFor="pay-store-address">عنوان المكان اللي بتبيع منه</label>
+          <label htmlFor="pay-store-address">The address you sell from</label>
           <input
             id="pay-store-address"
             className="gx-input"
             value={values.address}
             onChange={(event) => setValues((old) => ({ ...old, address: event.target.value }))}
-            placeholder="الشارع والمنطقة والمدينة"
+            placeholder="Street, area and city"
             maxLength={200}
             required
           />
@@ -107,14 +107,14 @@ export default function StoreDetails({
       <div className="pay-login">
         <Icon name="users" size={16} />
         <span>
-          حساب الدخول بتاعك (هتدخل بيه وتضيف المنتجات): <strong dir="ltr">{loginEmail}</strong>
+          Your sign-in account (you use it to add products): <strong dir="ltr">{loginEmail}</strong>
         </span>
-        <a className="gx-link" href="/settings" style={{ marginInlineStart: "auto" }}>تغيير كلمة المرور</a>
+        <a className="gx-link" href="/settings" style={{ marginInlineStart: "auto" }}>Change password</a>
       </div>
 
       <div>
         <button type="submit" className="gx-btn gx-btn-secondary" disabled={busy || !dirty}>
-          {busy ? "جاري الحفظ…" : dirty ? "حفظ بيانات المتجر" : "البيانات محفوظة"}
+          {busy ? "Saving..." : dirty ? "Save the store details" : "Details saved"}
         </button>
       </div>
     </form>

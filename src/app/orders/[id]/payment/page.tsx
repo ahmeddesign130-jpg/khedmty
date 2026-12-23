@@ -25,35 +25,35 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
   const walletReady = Boolean(walletNumber.trim());
 
   return (
-    <main dir="rtl" className="min-h-screen bg-[#f5f6f8]">
+    <main dir="ltr" className="min-h-screen bg-[#f5f6f8]">
       <header className="bg-[#14213d] px-5 py-5 text-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <Link href="/" className="text-2xl font-black text-orange-400">تجاري</Link>
-          <Link href={`/orders/${order.id}`} className="font-bold">تفاصيل الطلب</Link>
+          <Link href="/" className="text-2xl font-black text-orange-400">Togarya</Link>
+          <Link href={`/orders/${order.id}`} className="font-bold">Order details</Link>
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-5 py-10">
         <div className="rounded-3xl border border-slate-100 bg-white p-6 shadow-sm md:p-9">
-          <p className="text-sm font-bold text-orange-600">الخطوة الأخيرة لإرسال طلبك</p>
-          <h1 className="mt-2 text-2xl font-black text-[#14213d]">الدفع وإثبات التحويل</h1>
+          <p className="text-sm font-bold text-orange-600">The last step to send your order</p>
+          <h1 className="mt-2 text-2xl font-black text-[#14213d]">Payment and transfer proof</h1>
           <p className="mt-3 leading-7 text-slate-600">
-            حوّل من أي بنك أو محفظة أو تطبيق تحويل يناسبك إلى محفظة تجاري الموضحة أدناه،
-            ثم ارفع صورة إيصال التحويل. لن يبدأ تنفيذ الطلب إلا بعد مراجعة الإدارة والتأكد من وصول المبلغ كاملًا.
+            Transfer from any bank, wallet or transfer app you use to the Togarya wallet shown below,
+            then upload a photo of the transfer receipt. The order only starts after the team reviews it and confirms the full amount arrived.
           </p>
 
           <div className="mt-7 rounded-2xl bg-[#14213d] p-6 text-white">
-            <p className="text-sm text-slate-300">رقم الطلب</p>
+            <p className="text-sm text-slate-300">Order number</p>
             <p className="mt-2 text-xl font-black" dir="ltr">{order.orderNo}</p>
-            <p className="mt-5 text-sm text-slate-300">المبلغ المطلوب تحويله</p>
-            <p className="mt-2 text-3xl font-black text-orange-400">{order.total.toLocaleString("en-US")} ج.م</p>
+            <p className="mt-5 text-sm text-slate-300">Amount to transfer</p>
+            <p className="mt-2 text-3xl font-black text-orange-400">{order.total.toLocaleString("en-US")} EGP</p>
           </div>
 
           <div className="mt-6 rounded-2xl border border-orange-100 bg-orange-50/60 p-5">
             <div className="flex items-center gap-3">
               <span className="ui-icon-tile"><span aria-hidden="true">◈</span></span>
               <div>
-                <h2 className="font-black text-[#14213d]">محفظة استقبال تجاري</h2>
-                <p className="mt-1 text-sm text-slate-600">حوّل إلى هذا الرقم من أي وسيلة تحويل متاحة لديك</p>
+                <h2 className="font-black text-[#14213d]">Togarya receiving wallet</h2>
+                <p className="mt-1 text-sm text-slate-600">Transfer to this number from any transfer method you have</p>
               </div>
             </div>
             {walletReady ? (
@@ -62,16 +62,16 @@ export default async function PaymentPage({ params }: { params: Promise<{ id: st
               </div>
             ) : (
               <p className="mt-4 rounded-xl bg-white p-4 text-sm font-bold text-orange-800">
-                رقم محفظة الاستقبال لم يُضبط بعد. لن نعرض رقمًا غير موثوق؛ يرجى التواصل مع الإدارة.
+                The receiving wallet number is not set yet. We will not show an unverified number; please contact the team.
               </p>
             )}
-            <p className="mt-3 text-xs leading-6 text-slate-500">اسم صاحب المحفظة غير معروض. تأكد من الرقم والمبلغ قبل تأكيد التحويل.</p>
+            <p className="mt-3 text-xs leading-6 text-slate-500">The wallet owner name is not shown. Check the number and the amount before confirming the transfer.</p>
           </div>
 
           {walletReady ? (
             <PaymentSubmissionForm orderId={order.id} amount={order.total} />
           ) : (
-            <p className="mt-6 rounded-xl bg-orange-50 p-4 text-sm font-bold text-orange-800">إرسال إثبات الدفع متوقف مؤقتًا حتى تضيف الإدارة رقم المحفظة.</p>
+            <p className="mt-6 rounded-xl bg-orange-50 p-4 text-sm font-bold text-orange-800">Sending payment proof is paused until the team adds the wallet number.</p>
           )}
         </div>
       </section>

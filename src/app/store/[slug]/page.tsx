@@ -59,7 +59,7 @@ const storeBySlug = async (slug: string) =>
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const store = await storeBySlug(readableSlug(slug));
-  if (!store) return { title: "المتجر غير موجود | تجاري" };
+  if (!store) return { title: "Store not found | Togarya" };
 
   const published = store.status === "ACTIVE" && !store.isTest;
   if (!published) {
@@ -71,11 +71,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     if (!user || user.id !== store.ownerId) notFound();
   }
 
-  const description = store.description || `${store.name} على تجاري${store.city ? ` · ${store.city}` : ""}`;
+  const description = store.description || `${store.name} on Togarya${store.city ? ` · ${store.city}` : ""}`;
   const canonical = productUrl(`/store/${store.slug}`);
 
   return {
-    title: `${store.name} | تجاري`,
+    title: `${store.name} | Togarya`,
     description,
     alternates: { canonical },
     // A store that is not live yet is a preview for its owner, not a result.
@@ -85,7 +85,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: store.name,
       description,
       url: canonical,
-      siteName: "تجاري",
+      siteName: "Togarya",
       ...(store.logoUrl ? { images: [{ url: store.logoUrl, alt: store.name }] } : {}),
     },
     twitter: {
@@ -137,7 +137,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
           ? {
               hasOfferCatalog: {
                 "@type": "OfferCatalog",
-                name: `منتجات ${store.name}`,
+                name: `Products · ${store.name}`,
                 itemListElement: products.slice(0, 24).map((product) => ({
                   "@type": "Offer",
                   itemOffered: { "@type": "Product", name: product.name },
@@ -151,27 +151,27 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
     : null;
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
       <header className="gx-public-head">
         <div className="gx-public-bar">
-          <Link href="/" className="gx-brand" aria-label="تجاري">
+          <Link href="/" className="gx-brand" aria-label="Togarya">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-            <span>تجاري</span>
+            <span>Togarya</span>
           </Link>
           <form className="gx-public-search" action="/search" method="GET">
             <label className="gx-search">
               <Icon name="search" size={18} />
-              <input type="search" name="q" placeholder="ابحث عن متجر" aria-label="ابحث عن متجر" />
+              <input type="search" name="q" placeholder="Search stores" aria-label="Search stores" />
             </label>
-            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
+            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="Search">
               <Icon name="search" size={18} />
             </button>
           </form>
-          <nav className="gx-public-links" aria-label="حسابك">
+          <nav className="gx-public-links" aria-label="Your account">
             <Link href="/account" className="gx-public-link">
               <Icon name="users" size={18} />
-              <span>حسابي</span>
+              <span>My account</span>
             </Link>
           </nav>
         </div>
@@ -181,7 +181,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       <main className="gx-public-main">
         {!published ? (
           <div className="gx-alert gx-alert-warn" style={{ marginBottom: "var(--s-3)" }}>
-            معاينة: هذا المتجر لم يُنشر بعد ولا يراه العملاء. تظهر لك هذه الصفحة لأنك صاحب المتجر.
+            Preview: this store is not published yet and customers cannot see it. You are seeing this page because you own the store.
           </div>
         ) : null}
 
@@ -196,10 +196,10 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
               </span>
               <span className="gx-store-body">
                 <h1 className="gx-store-name">{store.name}</h1>
-                <span className="gx-store-meta">{[store.city, store.address].filter(Boolean).join(" · ") || "مصر"}</span>
+                <span className="gx-store-meta">{[store.city, store.address].filter(Boolean).join(" · ") || "Egypt"}</span>
                 {store.description ? <span className="gx-store-desc">{store.description}</span> : null}
               </span>
-              <Chip tone={published ? "ok" : "warn"}>{published ? "مفتوح" : "غير منشور"}</Chip>
+              <Chip tone={published ? "ok" : "warn"}>{published ? "Open" : "Not published"}</Chip>
             </div>
             {store.whatsapp ? (
               <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
@@ -209,7 +209,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <Icon name="phone" size={18} /> واتساب المتجر
+                  <Icon name="phone" size={18} /> Store WhatsApp
                 </a>
               </div>
             ) : null}
@@ -218,16 +218,16 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
 
         <section>
           <div className="gx-row-head" data-reveal>
-            <h2>منتجات المتجر</h2>
-            {products.length ? <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{products.length} منتج</span> : null}
+            <h2>Store products</h2>
+            {products.length ? <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{products.length} products</span> : null}
           </div>
           {products.length === 0 ? (
             <Card>
               <EmptyState
                 icon="store"
-                title="لم ينشر المتجر منتجاته بعد"
-                body="عندما ينشر صاحب المتجر قائمة منتجاته تظهر هنا مباشرة مع الأسعار وإمكانية الطلب."
-                action={<Button href="/search" variant="secondary">تصفح متاجر أخرى</Button>}
+                title="This store has not published its products yet"
+                body="When the owner publishes the product list, it appears here with prices and ordering."
+                action={<Button href="/search" variant="secondary">Browse other stores</Button>}
               />
             </Card>
           ) : (
@@ -247,12 +247,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                         {product.description.slice(0, 80)}
                       </span>
                     ) : null}
-                    <span style={{ fontWeight: 800 }}>{product.price} ج.م</span>
+                    <span style={{ fontWeight: 800 }}>EGP {product.price}</span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{product.unit}</span>
                   </a>
                   {published ? (
                     <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
-                      <AddToCart productId={product.id} price={product.price} name={product.name} label="أضف إلى السلة" className="gx-btn gx-btn-secondary" />
+                      <AddToCart productId={product.id} price={product.price} name={product.name} label="Add to cart" className="gx-btn gx-btn-secondary" />
                     </div>
                   ) : null}
                 </Card>
@@ -263,8 +263,8 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
       </main>
 
       <footer className="gx-public-foot">
-        <span>تجاري · سوق المتاجر المصرية</span>
-        <Link href="/terms">الشروط والأحكام</Link>
+        <span>Togarya · The Egyptian store marketplace</span>
+        <Link href="/terms">Terms and conditions</Link>
       </footer>
 
       {structuredData ? (

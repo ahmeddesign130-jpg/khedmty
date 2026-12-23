@@ -51,61 +51,61 @@ export default function OpenStorePage() {
           setBusy(false);
           return;
         }
-        throw new Error(data.message || "تعذر إنشاء الحساب.");
+        throw new Error(data.message || "Could not create the account.");
       }
       router.push(data.next || "/open-store/payment");
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
+      setError(cause instanceof Error ? cause.message : "Something unexpected went wrong.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 620, margin: "0 auto" }}>
           <MerchantHeader />
-          <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", margin: 0 }}>الخطوة ١ من ٣ · حساب التاجر</p>
-          <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, margin: "6px 0 var(--s-2)" }}>اعمل حسابك الأول</h1>
+          <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", margin: 0 }}>Step 1 of 3 · The merchant account</p>
+          <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, margin: "6px 0 var(--s-2)" }}>Create your account first</h1>
           <p style={{ color: "var(--ink-muted)", marginBottom: "var(--s-4)" }}>
-            الحساب بس في الخطوة دي. بعد ما تدفع الاشتراك وتوافق الإدارة على التحويل، تكمّل بيانات متجرك:
-            الاسم، رقم الواتساب، والعنوان اللي بتبيع منه.
+            The account only, in this step. Once you pay the subscription and the team approves the transfer, you complete your store details:
+            the name, the WhatsApp number and the address you sell from.
           </p>
 
           {error ? <div className="gx-alert gx-alert-error" role="alert" style={{ marginBottom: "var(--s-3)" }}>{error}</div> : null}
 
           {existing ? (
             <div className="gx-card" style={{ padding: "var(--s-3)", marginBottom: "var(--s-3)", display: "grid", gap: "var(--s-2)", borderColor: "var(--accent)" }}>
-              <strong style={{ color: "var(--ink-strong)" }}>الإيميل ده عليه حساب بالفعل</strong>
+              <strong style={{ color: "var(--ink-strong)" }}>This email already has an account</strong>
               <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                كمّل بحساب جوجل اللي بنفس الإيميل، أو اكتب كلمة المرور الصح فوق. الاتنين بيثبتوا إن الحساب بتاعك، وبعدها بتكمّل على الدفع على طول.
+                Continue with the Google account on the same email, or enter the right password above. Either one proves the account is yours, then you go straight on to payment.
               </p>
               <a className="gx-btn gx-btn-primary" href="/api/auth/google?intent=login&next=/open-store/payment" style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                <Icon name="users" size={18} /> المتابعة بحساب جوجل
+                <Icon name="users" size={18} /> Continue with a Google account
               </a>
               <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                بناخد الإيميل من جوجل بعد ما جوجل يتأكد إنه بتاعك، وبنربطه بالحساب الموجود. مفيش حد بيقدر يكمّل على إيميل مش بتاعه.
+                We take the email from Google once Google confirms it is yours, and link it to the existing account. Nobody can continue on an email that is not theirs.
               </span>
             </div>
           ) : null}
 
           <form onSubmit={submit} style={{ display: "grid", gap: "var(--s-3)" }}>
-            <label>اسمك
-              <input name="ownerName" className="gx-input" style={{ marginTop: 6 }} placeholder="اسم صاحب المتجر" autoComplete="name" />
+            <label>Your name
+              <input name="ownerName" className="gx-input" style={{ marginTop: 6 }} placeholder="Store owner name" autoComplete="name" />
             </label>
-            <label>البريد الإلكتروني
+            <label>Email
               <input name="email" type="email" required className="gx-input" style={{ marginTop: 6 }} placeholder="name@example.com" dir="ltr" autoComplete="email" />
               <span style={{ display: "block", color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginTop: 4 }}>
-                ده اللي هنبلغك عليه بقرار المراجعة، وهو حساب الدخول بتاعك.
+                This is where we tell you the review decision, and it is the account you sign in with.
               </span>
             </label>
-            <label>رقم الموبايل (اختياري)
+            <label>Mobile number (optional)
               <input name="phone" inputMode="numeric" pattern="01[0-9]{9}" className="gx-input" style={{ marginTop: 6 }} placeholder="01xxxxxxxxx" dir="ltr" autoComplete="tel" />
             </label>
-            <label>كلمة المرور
+            <label>Password
               <span className="password-field">
                 <input
                   name="password"
@@ -113,7 +113,7 @@ export default function OpenStorePage() {
                   required
                   minLength={8}
                   className="gx-input"
-                  placeholder="٨ أحرف على الأقل"
+                  placeholder="At least 8 characters"
                   dir="ltr"
                   autoComplete="new-password"
                 />
@@ -121,7 +121,7 @@ export default function OpenStorePage() {
                   type="button"
                   className="password-eye"
                   onClick={() => setShowPassword((old) => !old)}
-                  aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                 >
                   <Icon name={showPassword ? "eyeOff" : "eye"} size={20} />
@@ -131,19 +131,19 @@ export default function OpenStorePage() {
             <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: "var(--text-sm)" }}>
               <input type="checkbox" name="termsAccepted" required style={{ marginTop: 4 }} />
               <span>
-                أوافق على <Link href="/terms" className="gx-link">الشروط والأحكام</Link> وعلى أن بيانات المتجر تُراجع قبل نشره.
+                I accept <Link href="/terms" className="gx-link">Terms and conditions</Link> and that the store details are reviewed before it goes live.
               </span>
             </label>
             <button type="submit" className="gx-btn gx-btn-primary" disabled={busy} style={{ minHeight: 46 }}>
-              {busy ? "جاري إنشاء الحساب…" : "إنشاء الحساب والانتقال للدفع"}
+              {busy ? "Creating the account..." : "Create the account and go to payment"}
             </button>
           </form>
 
           <p style={{ marginTop: "var(--s-3)", color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-            عندك حساب؟ <Link href="/login?next=/open-store/payment" className="gx-link">ادخل من هنا</Link>
+            Already have an account? <Link href="/login?next=/open-store/payment" className="gx-link">Sign in here</Link>
           </p>
           <p style={{ marginTop: "var(--s-2)", color: "var(--ink-muted)", fontSize: "var(--text-xs)", display: "flex", gap: 6, alignItems: "center" }}>
-            <Icon name="alert" size={16} /> مفيش متجر بيتعمل قبل ما الاشتراك يتدفع ويتقبل.
+            <Icon name="alert" size={16} /> No store is created before the subscription is paid and accepted.
           </p>
         </div>
       </div>

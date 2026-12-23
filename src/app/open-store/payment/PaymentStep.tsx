@@ -13,8 +13,8 @@ const ACCEPTED = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 8 * 1024 * 1024;
 
 function fileSize(bytes: number) {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} ميجابايت`;
-  return `${Math.max(1, Math.round(bytes / 1024))} كيلوبايت`;
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
 /**
@@ -61,11 +61,11 @@ export default function PaymentStep({
     setError("");
     if (!next) return;
     if (!ACCEPTED.includes(next.type)) {
-      setError("الإيصال لازم يكون صورة JPG أو PNG أو WEBP.");
+      setError("The receipt must be a JPG, PNG or WEBP image.");
       return;
     }
     if (next.size > MAX_BYTES) {
-      setError("حجم الصورة أكبر من ٨ ميجابايت. صوّرها أو ضغطها وارفعها تاني.");
+      setError("The image is larger than 8 MB. Take it again or compress it, then upload.");
       return;
     }
     setFile(next);
@@ -90,29 +90,29 @@ export default function PaymentStep({
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      setError(`النسخ ممنوع من المتصفح. الرقم: ${destination.number}`);
+      setError(`The browser blocked copying. The number: ${destination.number}`);
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!plan) { setError("اختار الخطة الأول."); return; }
-    if (!file) { setError("ارفع صورة إيصال التحويل الأول."); return; }
+    if (!plan) { setError("Choose the plan first."); return; }
+    if (!file) { setError("Upload the transfer receipt photo first."); return; }
     setBusy(true);
     try {
-      const receiptPath = await uploadFile(file, "store-receipt", "الإيصال");
+      const receiptPath = await uploadFile(file, "store-receipt", "Receipt");
       const response = await fetch("/api/open-store/payment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ planId: plan.id, receiptUrl: receiptPath, reference, transferFrom, transferDate }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "تعذر إرسال الإيصال. جرّب تاني.");
+      if (!response.ok) throw new Error(data.message || "Could not send the receipt. Try again.");
       router.push("/open-store/status");
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "حدث خطأ غير متوقع.");
+      setError(cause instanceof Error ? cause.message : "Something unexpected went wrong.");
     } finally {
       setBusy(false);
     }
@@ -125,9 +125,9 @@ export default function PaymentStep({
 
         <section className="gx-card pay-block" aria-labelledby="pay-plan-title">
           <div className="pay-block-head">
-            <span className="pay-num" aria-hidden="true">٢</span>
-            <h2 id="pay-plan-title">اختار الخطة</h2>
-            <span>السعر نهائي بالجنيه، ومفيش رسوم على التحويل.</span>
+            <span className="pay-num" aria-hidden="true">2</span>
+            <h2 id="pay-plan-title">Choose the plan</h2>
+            <span>The price is final in Egyptian pounds, with no transfer fees.</span>
           </div>
           <div className="pay-plans">
             {plans.map((entry) => {
@@ -148,13 +148,13 @@ export default function PaymentStep({
                   <span className="pay-plan-tick" aria-hidden="true"><Icon name="check" size={16} /></span>
                   <span className="pay-plan-top">
                     <span className="pay-plan-name">{entry.name}</span>
-                    {saving > 0 ? <span className="pay-plan-badge">توفير {saving}%</span> : null}
+                    {saving > 0 ? <span className="pay-plan-badge">Save {saving}%</span> : null}
                   </span>
                   <span className="pay-plan-price">
                     {formatMoney(entry.price)}
                   </span>
                   <span className="pay-plan-meta">
-                    {entry.months === 12 ? "١٢ شهر" : `${entry.months} شهر`} · {formatMoney(perMonth)} في الشهر
+                    {entry.months === 12 ? "12 months" : `${entry.months} months`} · {formatMoney(perMonth)} a month
                   </span>
                 </label>
               );
@@ -164,16 +164,16 @@ export default function PaymentStep({
 
         {!plan ? (
           <div className="gx-alert gx-alert-warn">
-            اختار الخطة الأول، وبعدها هيظهرلك رقم التحويل والمبلغ اللي تحوّله بالظبط.
+            Choose the plan first, then the transfer number and the exact amount appear.
           </div>
         ) : null}
 
         {plan ? (
         <section className="gx-card pay-block" aria-labelledby="pay-transfer-title">
           <div className="pay-block-head">
-            <span className="pay-num" aria-hidden="true">٣</span>
-            <h2 id="pay-transfer-title">حوّل المبلغ</h2>
-            <span>من أي تطبيق محفظة أو إنستاباي، على الرقم اللي تحت.</span>
+            <span className="pay-num" aria-hidden="true">3</span>
+            <h2 id="pay-transfer-title">Transfer the amount</h2>
+            <span>From any wallet app or InstaPay, to the number below.</span>
           </div>
           <div className="pay-transfer">
             <div className="pay-transfer-row">
@@ -187,21 +187,21 @@ export default function PaymentStep({
                 data-copied={copied}
                 onClick={copyNumber}
               >
-                {copied ? <><Icon name="check" size={16} /> تم نسخ الرقم</> : "نسخ الرقم"}
+                {copied ? <><Icon name="check" size={16} /> Number copied</> : "Copy the number"}
               </button>
               <div className="pay-amount">
-                <span>المبلغ المطلوب</span>
+                <span>Amount due</span>
                 <strong>{plan ? formatMoney(plan.price) : "—"}</strong>
               </div>
             </div>
             <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-              حوّل <strong>{plan ? formatMoney(plan.price) : "المبلغ"}</strong> بالظبط. مبلغ أقل بيأخّر التفعيل لحد ما نتفق،
-              ومبلغ أكبر مش بيتحوّل رصيد.
+              Transfer <strong>{plan ? formatMoney(plan.price) : "Amount"}</strong> exactly. A smaller amount delays activation until we agree,
+              and a larger amount does not become credit.
             </p>
           </div>
           <div className="pay-details-grid">
             <div className="pay-field">
-              <label htmlFor="pay-transfer-date">تاريخ التحويل</label>
+              <label htmlFor="pay-transfer-date">Transfer date</label>
               <input
                 id="pay-transfer-date"
                 className="gx-input"
@@ -213,7 +213,7 @@ export default function PaymentStep({
               />
             </div>
             <div className="pay-field">
-              <label htmlFor="pay-transfer-from">الرقم اللي حوّلت منه (اختياري)</label>
+              <label htmlFor="pay-transfer-from">The number you transferred from (optional)</label>
               <input
                 id="pay-transfer-from"
                 className="gx-input"
@@ -224,20 +224,20 @@ export default function PaymentStep({
                 dir="ltr"
                 maxLength={11}
               />
-              <small>بنسجّل بيه التحويل بسرعة أكبر.</small>
+              <small>It helps us record the transfer faster.</small>
             </div>
           </div>
           <div className="pay-field">
-            <label htmlFor="pay-reference">رقم العملية أو ملاحظة التحويل (اختياري)</label>
+            <label htmlFor="pay-reference">Reference number or transfer note (optional)</label>
             <input
               id="pay-reference"
               className="gx-input"
               value={reference}
               onChange={(event) => setReference(event.target.value)}
-              placeholder="مثال: 883412"
+              placeholder="For example: 883412"
               maxLength={60}
             />
-            <small>لو عندك رقم عملية من المحفظة اكتبه، بيسرّع المراجعة.</small>
+            <small>If the wallet gave you a reference number, enter it; it speeds up the review.</small>
           </div>
         </section>
         ) : null}
@@ -245,21 +245,21 @@ export default function PaymentStep({
         {plan ? (
         <section className="gx-card pay-block" aria-labelledby="pay-receipt-title">
           <div className="pay-block-head">
-            <span className="pay-num" aria-hidden="true">٤</span>
-            <h2 id="pay-receipt-title">ارفع صورة الإيصال</h2>
-            <span>صورة من تطبيق المحفظة بعد التحويل، والمبلغ والتاريخ يبانوا فيها.</span>
+            <span className="pay-num" aria-hidden="true">4</span>
+            <h2 id="pay-receipt-title">Upload the receipt photo</h2>
+            <span>A screenshot from the wallet app after the transfer, with the amount and date visible.</span>
           </div>
 
           {file && previewUrl ? (
             <div className="pay-preview">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={previewUrl} alt="معاينة صورة الإيصال" />
+              <img src={previewUrl} alt="Receipt preview" />
               <div className="pay-preview-meta">
                 <span className="pay-preview-name">{file.name}</span>
-                <span className="pay-preview-size">{fileSize(file.size)} · جاهزة للإرسال</span>
+                <span className="pay-preview-size">{fileSize(file.size)} · ready to send</span>
               </div>
               <button type="button" className="gx-btn gx-btn-secondary" style={{ marginInlineStart: "auto" }} onClick={clearFile}>
-                تغيير الصورة
+                Change the image
               </button>
             </div>
           ) : (
@@ -281,8 +281,8 @@ export default function PaymentStep({
                 onChange={(event) => chooseFile(event.target.files?.[0] ?? null)}
               />
               <Icon name="receipt" size={32} />
-              <span className="pay-drop-title">اسحب الصورة هنا أو اضغط للاختيار</span>
-              <span className="pay-drop-hint">JPG أو PNG أو WEBP، لحد ٨ ميجابايت</span>
+              <span className="pay-drop-title">Drag the image here or tap to choose</span>
+              <span className="pay-drop-hint">JPG, PNG or WEBP, up to 8 MB</span>
             </label>
           )}
         </section>
@@ -291,46 +291,46 @@ export default function PaymentStep({
 
       <aside className="pay-aside">
         <section className="gx-card pay-sum" aria-labelledby="pay-sum-title">
-          <h2 id="pay-sum-title">ملخص الاشتراك</h2>
+          <h2 id="pay-sum-title">Subscription summary</h2>
           <div className="pay-sum-row">
-            <span>المتجر</span>
+            <span>Store</span>
             <strong>{storeName}</strong>
           </div>
           <div className="pay-sum-row">
-            <span>الخطة</span>
+            <span>Plan</span>
             <strong>{plan ? plan.name : "—"}</strong>
           </div>
           <div className="pay-sum-row">
-            <span>المدة</span>
-            <strong>{plan ? (plan.months === 12 ? "١٢ شهر" : `${plan.months} شهر`) : "—"}</strong>
+            <span>Duration</span>
+            <strong>{plan ? (plan.months === 12 ? "12 months" : `${plan.months} months`) : "—"}</strong>
           </div>
           <div className="pay-sum-row">
-            <span>طريقة الدفع</span>
-            <strong>تحويل على {destination.label}</strong>
+            <span>Payment method</span>
+            <strong>Transfer to {destination.label}</strong>
           </div>
           <div className="pay-sum-total">
-            <span>الإجمالي</span>
+            <span>Total</span>
             <strong>{plan ? formatMoney(plan.price) : "—"}</strong>
           </div>
         </section>
 
         <section className="gx-card pay-block" aria-labelledby="pay-next-title">
           <div className="pay-block-head">
-            <h2 id="pay-next-title" style={{ fontSize: "var(--text-md)" }}>إيه اللي بعد كده؟</h2>
+            <h2 id="pay-next-title" style={{ fontSize: "var(--text-md)" }}>What happens next?</h2>
           </div>
           <ol className="pay-next">
-            <li><Icon name="receipt" size={16} /><span><b>نراجع الإيصال.</b> بنطابق المبلغ والرقم اللي حوّلت عليه.</span></li>
-            <li><Icon name="store" size={16} /><span><b>نفعّل المتجر.</b> يظهر للعملاء، وتضيف منتجاتك من لوحة المتجر.</span></li>
-            <li><Icon name="alert" size={16} /><span><b>لو الإيصال ناقص</b> بنكتبلك السبب هنا، وترفعه تاني من غير ما تدفع زيادة.</span></li>
+            <li><Icon name="receipt" size={16} /><span><b>We review the receipt.</b> We match the amount and the number you transferred to.</span></li>
+            <li><Icon name="store" size={16} /><span><b>We activate the store.</b> It appears to customers, and you add your products from the store dashboard.</span></li>
+            <li><Icon name="alert" size={16} /><span><b>If the receipt is incomplete</b> We write the reason here, and you upload it again without paying again.</span></li>
           </ol>
         </section>
 
         <div className="pay-submit">
           <button type="submit" className="gx-btn gx-btn-primary gx-btn-block" disabled={busy || !plan || !file}>
-            {busy ? "جاري رفع الإيصال…" : "إرسال الإيصال للمراجعة"}
+            {busy ? "Uploading the receipt..." : "Send the receipt for review"}
           </button>
           <p className="pay-legal">
-            الإرسال مش بيفعّل المتجر. التفعيل بعد ما الإدارة تراجع التحويل.
+            Sending does not activate the store. Activation comes after the team reviews the transfer.
           </p>
         </div>
       </aside>

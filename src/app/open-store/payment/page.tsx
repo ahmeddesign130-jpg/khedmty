@@ -10,7 +10,7 @@ import PaymentStep from "./PaymentStep";
 import "./payment.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "دفع اشتراك المتجر | تجاري", robots: { index: false, follow: false } };
+export const metadata = { title: "Store subscription payment | Togarya", robots: { index: false, follow: false } };
 
 /**
  * The merchant's payment screen: the plan, the transfer, the receipt.
@@ -65,54 +65,54 @@ export default async function StorePaymentPage() {
     ? null
     : store.status === "SUSPENDED"
       ? {
-          title: "متجرك موقوف الآن",
-          body: "الإيقاف من إدارة تجاري، ودفع الاشتراك لا يرفعه من تلقاء نفسه. كلّم الإدارة قبل ما تحوّل، عشان ما تدفعش مرتين على نفس المشكلة.",
+          title: "Your store is suspended",
+          body: "The suspension comes from the Togarya team, and paying the subscription does not lift it on its own. Talk to the team before transferring, so you do not pay twice for the same problem.",
           tone: "error",
         }
       : store.status === "EXPIRED"
         ? {
-            title: "اشتراكك منتهي",
-            body: "متجرك مش ظاهر للعملاء. جدّد الاشتراك وارفع الإيصال، وأول ما نراجعه يرجع المتجر للظهور.",
+            title: "Your subscription has ended",
+            body: "Your store is not visible to customers. Renew the subscription and upload the receipt; once we review it the store comes back.",
             tone: "warn",
           }
         : null;
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main pay-wrap">
         <header className="pay-top gx-page-bar">
-          <Link href="/open-store" className="merchant-brand" aria-label="تجاري للتجار">
+          <Link href="/open-store" className="merchant-brand" aria-label="Togarya for merchants">
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={30} height={30} />
-            <span>تجاري للتجار</span>
+            <span>Togarya for merchants</span>
           </Link>
           <ol className="pay-steps">
             <li className="pay-step" data-state="done">
               <span className="pay-step-dot" aria-hidden="true">✓</span>
-              بيانات المتجر
+              Store details
             </li>
             <li className="pay-step" data-state="current">
-              <span className="pay-step-dot" aria-hidden="true">٢</span>
-              الدفع
+              <span className="pay-step-dot" aria-hidden="true">2</span>
+              Payment
             </li>
             <li className="pay-step">
-              <span className="pay-step-dot" aria-hidden="true">٣</span>
-              المراجعة
+              <span className="pay-step-dot" aria-hidden="true">3</span>
+              Review
             </li>
           </ol>
         </header>
 
         <section className="gx-card pay-hero">
-          <span className="pay-kicker">الخطوة ٢ من ٣ · دفع اشتراك المتجر</span>
-          <h1>اشتراك {store?.name ?? "متجرك"}</h1>
+          <span className="pay-kicker">Step 2 of 3 · Paying the store subscription</span>
+          <h1>Subscription · {store?.name ?? "Your store"}</h1>
           <p>
-            اختار الخطة، حوّل المبلغ على المحفظة، وارفع صورة الإيصال. الإدارة تراجع التحويل وتفعّل المتجر،
-            وده اللي بيخلّي المتجر يظهر للعملاء.
+            Choose a plan, transfer the amount to the wallet and upload the receipt photo. The team reviews the transfer and activates the store,
+            and that is what makes the store appear to customers.
           </p>
           <ul className="pay-facts">
-            <li className="pay-fact"><Icon name="wallet" size={16} /> تحويل على {destination.label}</li>
-            <li className="pay-fact"><Icon name="receipt" size={16} /> مراجعة بشرية للإيصال</li>
-            <li className="pay-fact"><Icon name="store" size={16} /> المتجر يظهر بعد الموافقة فقط</li>
+            <li className="pay-fact"><Icon name="wallet" size={16} /> Transfer to {destination.label}</li>
+            <li className="pay-fact"><Icon name="receipt" size={16} /> A person reviews the receipt</li>
+            <li className="pay-fact"><Icon name="store" size={16} /> The store only appears after approval</li>
           </ul>
         </section>
 
@@ -125,39 +125,39 @@ export default async function StorePaymentPage() {
         {pending ? (
           <section className="gx-card pay-state" aria-labelledby="pay-state-title">
             <div className="pay-state-head">
-              <span className="gx-chip gx-chip-warn">بانتظار المراجعة</span>
-              <h2 id="pay-state-title">إيصالك وصل، ودورك في الطابور</h2>
+              <span className="gx-chip gx-chip-warn">Awaiting review</span>
+              <h2 id="pay-state-title">Your receipt arrived and you are in the queue</h2>
             </div>
             <p style={{ margin: 0, color: "var(--ink-muted)" }}>
-              مش محتاج تعمل حاجة تانية. بنراجع التحويل وبنفعّل المتجر، ولو في مشكلة في الإيصال بنكتبلك السبب هنا.
+              You do not need to do anything else. We review the transfer and activate the store, and if there is a problem with the receipt we write the reason here.
             </p>
             <ol className="pay-track">
-              <li data-state="done"><Icon name="check" size={16} /> اخترت الخطة</li>
-              <li data-state="done"><Icon name="check" size={16} /> حوّلت ورفعت الإيصال</li>
-              <li data-state="current"><Icon name="receipt" size={16} /> مراجعة الإدارة</li>
-              <li>تفعيل المتجر</li>
+              <li data-state="done"><Icon name="check" size={16} /> Choose a plan</li>
+              <li data-state="done"><Icon name="check" size={16} /> Transfer and upload the receipt</li>
+              <li data-state="current"><Icon name="receipt" size={16} /> The team reviews</li>
+              <li>The store goes live</li>
             </ol>
             <div className="pay-state-grid">
               <div className="pay-state-cell">
-                <span>الخطة</span>
-                <strong>{pending.planName} · {pending.monthsGranted === 12 ? "١٢ شهر" : `${pending.monthsGranted} شهر`}</strong>
+                <span>Plan</span>
+                <strong>{pending.planName} · {pending.monthsGranted === 12 ? "12 months" : `${pending.monthsGranted} months`}</strong>
               </div>
               <div className="pay-state-cell">
-                <span>المبلغ</span>
+                <span>Amount</span>
                 <strong>{formatMoney(pending.amount)}</strong>
               </div>
               <div className="pay-state-cell">
-                <span>رقم العملية</span>
-                <strong>{pending.reference || "لم تكتبه"}</strong>
+                <span>Reference number</span>
+                <strong>{pending.reference || "Not given"}</strong>
               </div>
               <div className="pay-state-cell">
-                <span>وقت الإرسال</span>
+                <span>Sent at</span>
                 <strong>{formatDateTime(pending.createdAt)}</strong>
               </div>
             </div>
             <div>
               <Link href="/open-store/status" className="gx-btn gx-btn-secondary">
-                متابعة الحالة
+                Track the status
               </Link>
             </div>
           </section>
@@ -165,17 +165,17 @@ export default async function StorePaymentPage() {
           <>
             {rejected ? (
               <Alert tone="error">
-                <strong>الإيصال الأخير اترفض.</strong> {rejected.reviewNote || "من غير سبب مكتوب."}{" "}
-                ارفع إيصال التحويل الصح من تاني، ومتغيرش المبلغ.
+                <strong>The last receipt was rejected.</strong> {rejected.reviewNote || "No reason was written."}{" "}
+                Upload the right transfer receipt again, and do not change the amount.
               </Alert>
             ) : null}
             {approved ? (
               <Alert tone="warn">
-                عندك دفعة مقبولة بالفعل ({approved.planName} · {formatMoney(approved.amount)}). لو المتجر لسه مش ظاهر، كلّم الإدارة
-                قبل ما تحوّل تاني.
+                You already have an accepted payment ({approved.planName} · {formatMoney(approved.amount)}). If the store is still not visible, talk to the team
+                before transferring again.
               </Alert>
             ) : null}
-            <PaymentStep plans={plans} destination={destination} storeName={store?.name ?? "متجرك"} />
+            <PaymentStep plans={plans} destination={destination} storeName={store?.name ?? "Your store"} />
           </>
         )}
       </div>
