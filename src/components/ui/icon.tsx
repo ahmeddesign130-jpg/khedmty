@@ -25,13 +25,51 @@ const paths: Record<string, string[]> = {
   alert: ["M12 9v4", "M12 17h.01", "M10.3 4.3 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"],
   check: ["M20 6 9 17l-5-5"],
   spark: ["M12 3v4", "M12 17v4", "M3 12h4", "M17 12h4", "M5.6 5.6l2.8 2.8", "M15.6 15.6l2.8 2.8", "M18.4 5.6l-2.8 2.8", "M8.4 15.6l-2.8 2.8"],
+  eye: ["M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7z", "M12 14.7a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4z"],
+  eyeOff: ["M3 3l18 18", "M10.6 10.6a2 2 0 0 0 2.8 2.8", "M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.5 4.5 9.5 7-.4 1-1.2 2.2-2.4 3.3M6.2 6.2C3.8 7.8 2.7 10 2.5 12c.5 1.2 3.8 7 9.5 7 1.4 0 2.7-.4 3.8-1"],
   phone: ["M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A18 18 0 0 1 3 5a2 2 0 0 1 2-2z"],
   logout: ["M15 17l5-5-5-5", "M20 12H9", "M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"],
 };
 
 export type IconName = keyof typeof paths;
 
+/**
+ * The icon scale. Every icon in the app is drawn at one of these sizes, so a
+ * header row, a nav item and a table cell line up on the same optical grid
+ * instead of each component inventing its own number.
+ *
+ *   16 - inline with text, small chips and table cells
+ *   20 - the default: buttons, header controls, nav items
+ *   24 - a panel or card heading, a menu item
+ *   32 - a tile or an empty-state mark
+ *   40 - a hero or a large tile
+ *
+ * The stroke is 1.75 units in a 24-unit box, which is the one weight the set is
+ * drawn at; it scales with the box, so a 16 and a 32 read as the same family.
+ * A brand mark (the Google sign-in logo, a payment network logo) is not an icon
+ * and keeps its own artwork.
+ */
+export const ICON_SCALE = [16, 20, 24, 32, 40] as const;
+export type IconSize = (typeof ICON_SCALE)[number];
+
+/** The nearest step of the scale; a tie goes to the larger size. */
+export function snapIconSize(size: number): IconSize {
+  let best: IconSize = ICON_SCALE[0];
+  let bestDistance = Math.abs(size - best);
+  for (const step of ICON_SCALE) {
+    const distance = Math.abs(size - step);
+    if (distance < bestDistance || (distance === bestDistance && step > best)) {
+      best = step;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 export function Icon({ name, size = 20, ...rest }: { name: IconName; size?: number } & SVGProps<SVGSVGElement>) {
+  // A caller that asks for 17 gets 16, and one that asks for 26 gets 24: the set
+  // stays on the scale even where a page was written before the scale existed.
+  size = snapIconSize(size);
   return (
     <svg
       width={size}

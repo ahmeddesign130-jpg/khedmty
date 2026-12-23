@@ -130,3 +130,22 @@
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
 }
+
+/* ---------------------------------------------------------------------------
+   Icons
+
+   One scale, one weight, one family. The set is drawn on a 24-unit grid at a
+   1.75 stroke; the size is the only thing a component chooses, and it chooses
+   from this scale:
+
+     16  inline with text, chips, table cells
+     20  the default: buttons, header controls, nav items, field toggles
+     24  a panel or card heading, a menu row
+     32  a tile or an empty-state mark
+     40  a hero or a large tile
+
+   Both icon components snap whatever number they are given onto this scale, so a
+   page written before the scale existed still lands on it. A brand mark (the
+   Google sign-in logo, a payment network logo) is artwork, not an icon, and
+   keeps its own colours and geometry.
+   --------------------------------------------------------------------------- */

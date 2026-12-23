@@ -1,4 +1,5 @@
 import type { ReactNode, SVGProps } from "react";
+import { snapIconSize } from "@/components/ui/icon";
 
 type IconName =
   | "grid" | "search" | "shopping-bag" | "user" | "log-out"
@@ -51,8 +52,10 @@ type UiIconProps = SVGProps<SVGSVGElement> & {
 
 export function UiIcon({
   name,
-  size = 22,
-  strokeWidth = 2,
+  size = 20,
+  // The same weight as the shared set, so a menu drawn with this set and a header
+  // drawn with the other are one family to the eye.
+  strokeWidth = 1.75,
   className,
   style,
   ...svgProps
@@ -64,16 +67,16 @@ export function UiIcon({
       style={{
         display: "block",
         flex: "0 0 auto",
-        width: size,
-        height: size,
-        minWidth: size,
-        minHeight: size,
+        width: snapIconSize(size),
+        height: snapIconSize(size),
+        minWidth: snapIconSize(size),
+        minHeight: snapIconSize(size),
         maxWidth: "none",
         overflow: "visible",
         ...style,
       }}
-      width={size}
-      height={size}
+      width={snapIconSize(size)}
+      height={snapIconSize(size)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
