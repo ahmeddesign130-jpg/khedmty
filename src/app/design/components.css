@@ -377,7 +377,7 @@ body:has(.gx-side) { padding-top: 0 !important; }
   .gx-public-search { order: 1; flex: 1 1 100%; width: 100%; gap: 0; }
   .gx-public-search .gx-search { flex: 1 1 auto; min-width: 0; height: 46px; border-radius: 14px; background: #fff; }
   .gx-public-search .gx-search-go { display: none; }
-  .gx-public-search .gx-search:focus-within { border-color: #f59e0b; box-shadow: 0 0 0 3px rgb(245 158 11 / 18%); }
+  .gx-public-search .gx-search:focus-within { border-color: #14213d; box-shadow: 0 0 0 3px rgb(20 33 61 / 10%); }
   .gx-public-links { order: 2; }
 }
 
@@ -444,3 +444,8 @@ body:has(.gx-auth) .khedmty-menu-trigger { display: none !important; }
 .gx-admin-console .gx-header-inner, .gx-admin-console .gx-header-inner * { color: #e2e8f0; }
 .gx-admin-console .gx-header-inner .gx-btn { color: #131921; }
 .gx-admin-console .gx-card { border-radius: 14px; }
+
+/* A search field is not a warning: no peach or amber box around it when it takes
+   focus. The field darkens its own border and nothing else. */
+.gx-search:focus-within { border-color: #14213d; box-shadow: 0 0 0 3px rgb(20 33 61 / 8%); }
+.gx-search input:focus, .gx-search input:focus-visible { outline: none !important; box-shadow: none !important; border-color: transparent !important; }

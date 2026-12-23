@@ -56,7 +56,7 @@
   /* The focus ring is the brand's own darker orange: 5.02:1 on white, 4.55:1 on
      the auth background, 3.52:1 on the navy sidebar, so one ring works
      everywhere instead of a colour that vanishes on dark. */
-  --focus-ring: #B45309;
+  --focus-ring: #14213d;
   --danger: #9B1C1C;
   --danger-soft: #FBEAEA;
   --warn: #7A4A05;
