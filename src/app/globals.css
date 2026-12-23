@@ -3121,3 +3121,22 @@ html.reveal-ready [data-reveal][data-reveal-delay="360"] { --reveal-delay: 360; 
     transition: none !important;
   }
 }
+
+/* The floating store mark is gone.
+   Ahmed saw it covering page content all over the site, and he was right: it was
+   a fixed 48px pill pinned over every screen that did not happen to hide it. Every
+   page either draws its own brand (the marketplace header, the dashboard shell)
+   or gets one in flow inside its card, so nothing has to float over the content
+   any more. */
+a.khedmty-global-brand { display: none !important; }
+
+/* The sign-in, sign-up and recovery cards carry the mark themselves, in flow, at
+   the top of the card, so the brand is still there without anything floating. */
+.gx-auth-card::before {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: 0 auto var(--s-2);
+  background: url("/brand/mark.svg") center / contain no-repeat;
+}
