@@ -1,3 +1,111 @@
-import {redirect} from "next/navigation";
-export const metadata={title:"الأقسام | تجاري",description:"تصفح أقسام ومتاجر تجاري."};
-export default function LegacyServicesRedirect(){redirect("/search");}
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
+import { Icon } from "@/components/ui/icon";
+import { Button, Card, EmptyState } from "@/components/ui/primitives";
+
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "الخدمات | تجاري",
+  description: "خدمات يقدمها مزوّدون معتمدون على تجاري: تصفح الخدمة وسعرها ثم اطلبها من صفحتها.",
+};
+
+type ServiceRow = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  price: number;
+  provider: { displayName: string };
+};
+
+/**
+ * The public services list.
+ *
+ * Services are a real part of the platform: a provider publishes one, the office
+ * approves it, and a customer orders it from its own page. The link in the phone
+ * menu used to land on the store search instead, so this page says what the
+ * platform actually offers and what it costs.
+ */
+export default async function ServicesPage() {
+  let services: ServiceRow[] = [];
+  try {
+    services = await prisma.service.findMany({
+      where: { status: "APPROVED" },
+      orderBy: { createdAt: "desc" },
+      take: 48,
+      select: { id: true, title: true, description: true, category: true, price: true, provider: { select: { displayName: true } } },
+    });
+  } catch {
+    services = [];
+  }
+
+  return (
+    <div className="gx-shell gx-market" dir="rtl">
+      <div className="gx-mesh" aria-hidden="true" />
+      <header className="gx-public-head">
+        <div className="gx-public-bar">
+          <Link href="/" className="gx-brand" aria-label="تجاري">
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
+            <span>تجاري</span>
+          </Link>
+          <form className="gx-public-search" action="/search" method="GET">
+            <label className="gx-search">
+              <Icon name="search" size={18} />
+              <input type="search" name="q" placeholder="ابحث عن منتج أو متجر" aria-label="ابحث عن منتج أو متجر" />
+            </label>
+            <button type="submit" className="gx-btn gx-btn-primary gx-search-go" aria-label="ابحث">
+              <Icon name="search" size={18} />
+            </button>
+          </form>
+        </div>
+        <div className="gx-cat-strip">
+          <Link href="/search" className="gx-cat">كل المتاجر</Link>
+          <Link href="/services" className="gx-cat" aria-current="page">الخدمات</Link>
+        </div>
+      </header>
+
+      <main className="gx-public-main">
+        <section>
+          <div className="gx-row-head">
+            <h1>الخدمات</h1>
+            <span className="gx-link">{services.length ? `${services.length} خدمة` : ""}</span>
+          </div>
+          {services.length ? (
+            <div className="gx-store-grid">
+              {services.map((service) => (
+                <Card key={service.id} as="article">
+                  <Link href={`/services/${service.id}`} className="gx-store-card" style={{ alignItems: "flex-start" }}>
+                    <span className="gx-store-logo" style={{ background: "var(--accent-soft)", color: "var(--accent-text)" }}>
+                      <Icon name="box" size={22} />
+                    </span>
+                    <span className="gx-store-body">
+                      <span className="gx-store-name">{service.title}</span>
+                      <span className="gx-store-meta">{service.category} · {service.provider.displayName}</span>
+                      <span className="gx-store-desc">{service.description.slice(0, 90)}</span>
+                      <span style={{ fontWeight: 800 }}>{service.price} ج.م</span>
+                    </span>
+                  </Link>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Card>
+              <EmptyState
+                icon="briefcase"
+                title="لا توجد خدمات معتمدة بعد"
+                body="الخدمة تظهر هنا بعد أن ينشرها مزوّد وتوافق عليها الإدارة. تقدر تتصفح المتاجر في الوقت الحالي."
+                action={<Button href="/search" variant="secondary">تصفح المتاجر</Button>}
+              />
+            </Card>
+          )}
+        </section>
+      </main>
+
+      <footer className="gx-public-foot">
+        <span>تجاري · سوق المتاجر المصرية</span>
+        <Link href="/terms">الشروط والأحكام</Link>
+      </footer>
+    </div>
+  );
+}
