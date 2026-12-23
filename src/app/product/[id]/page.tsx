@@ -154,10 +154,22 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
                 style={{ width: "100%", maxHeight: 360, objectFit: "cover", borderRadius: 12 }}
               />
             ) : (
-              <span
-                aria-hidden="true"
-                style={{ width: "100%", height: 220, borderRadius: 12, background: "var(--surface-2, #f1f3f7)" }}
-              />
+              <div
+                style={{
+                  width: "100%",
+                  height: 220,
+                  borderRadius: 12,
+                  background: "var(--surface-2, #f1f3f7)",
+                  border: "1px dashed var(--field-border)",
+                  display: "grid",
+                  placeItems: "center",
+                  gap: "var(--s-2)",
+                  color: "var(--ink-muted)",
+                }}
+              >
+                <Icon name="box" size={32} />
+                <span style={{ fontSize: "var(--text-xs)" }}>لا توجد صورة لهذا المنتج</span>
+              </div>
             )}
 
             <div style={{ display: "grid", gap: "var(--s-2)" }}>

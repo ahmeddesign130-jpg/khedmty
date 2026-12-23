@@ -89,6 +89,11 @@ export async function POST(request: NextRequest) {
   const parsed = productSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "بيانات المنتج غير صحيحة. الاسم مطلوب والسعر أكبر من صفر." }, { status: 400 });
 
+  // A suspended store cannot put anything new in front of a customer.
+  if (parsed.data.isPublished && found.store.status === "SUSPENDED") {
+    return NextResponse.json({ message: "المتجر موقوف الآن، فلا يمكن نشر منتج. تواصل مع إدارة المنصة." }, { status: 409 });
+  }
+
   const category = await usableCategory(parsed.data.categoryId);
   if (!category.ok) return NextResponse.json({ message: "القسم غير موجود أو غير متاح." }, { status: 400 });
 

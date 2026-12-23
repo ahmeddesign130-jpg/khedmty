@@ -1,10 +1,12 @@
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { rateLimit } from "@/lib/rate-limit.mjs";
 import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, requireOwner } from "@/lib/admin";
 import { reviewStorePayment } from "@/lib/store-review";
+import { reactivateStore, suspendStore } from "@/lib/store-lifecycle";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
@@ -42,6 +44,37 @@ async function review(formData: FormData) {
   revalidatePath("/admin");
 }
 
+/**
+ * Suspend a live store, or put it back. Owner-only: an administrator who runs the
+ * operating screens is not the person who decides a merchant goes dark.
+ */
+async function changeStoreState(formData: FormData) {
+  "use server";
+  const owner = await requireOwner();
+
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "STORE_STATE"), { limit: 30, windowMs: 10 * 60 * 1000 }).allowed) {
+    redirect(`/admin/stores?error=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+  }
+
+  const storeId = String(formData.get("storeId") || "");
+  const action = String(formData.get("action") || "");
+  const reason = String(formData.get("reason") || "");
+  if (!storeId) redirect(`/admin/stores?error=${encodeURIComponent("لم يُحدَّد المتجر.")}`);
+
+  const result =
+    action === "REACTIVATE"
+      ? await reactivateStore({ storeId, actorId: owner.id })
+      : await suspendStore({ storeId, reason, actorId: owner.id });
+
+  revalidatePath("/admin/stores");
+  revalidatePath("/admin");
+  redirect(`/admin/stores?${result.ok ? "ok" : "error"}=${encodeURIComponent(result.ok ? "تم تسجيل تغيير حالة المتجر." : result.error)}`);
+}
+
 export default async function AdminStores({
   searchParams,
 }: {
@@ -64,6 +97,7 @@ export default async function AdminStores({
         name: true,
         slug: true,
         status: true,
+        suspendedReason: true,
         createdAt: true,
         subscriptionExpiresAt: true,
         idFrontPath: true,
@@ -135,18 +169,49 @@ export default async function AdminStores({
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {stores.map((store) => (
-              <div key={store.id} style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
-                <strong>{store.name}</strong>
-                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{store.owner.email}</span>
-                <Chip tone={store.status === "ACTIVE" ? "ok" : store.status === "PENDING_REVIEW" ? "warn" : "neutral"}>
-                  {STATUS_LABEL[store.status] ?? store.status}
-                </Chip>
-                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                  {store.subscriptionExpiresAt ? formatDateTime(store.subscriptionExpiresAt) : "—"}
-                </span>
-                <span style={{ fontSize: "var(--text-xs)" }}>
-                  {store.idFrontPath && store.idBackPath ? "البطاقة مرفوعة" : "البطاقة ناقصة"}
-                </span>
+              <div key={store.id} style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-2) 0", borderBottom: "1px solid var(--line-soft)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
+                  <strong>{store.name}</strong>
+                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{store.owner.email}</span>
+                  <Chip tone={store.status === "ACTIVE" ? "ok" : store.status === "SUSPENDED" ? "danger" : store.status === "PENDING_REVIEW" ? "warn" : "neutral"}>
+                    {STATUS_LABEL[store.status] ?? store.status}
+                  </Chip>
+                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                    {store.subscriptionExpiresAt ? formatDateTime(store.subscriptionExpiresAt) : "—"}
+                  </span>
+                  <span style={{ fontSize: "var(--text-xs)" }}>
+                    {store.idFrontPath && store.idBackPath ? "البطاقة مرفوعة" : "البطاقة ناقصة"}
+                  </span>
+                </div>
+
+                {store.status === "ACTIVE" ? (
+                  <form action={changeStoreState} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
+                    <input type="hidden" name="storeId" value={store.id} />
+                    <input type="hidden" name="action" value="SUSPEND" />
+                    <input
+                      name="reason"
+                      required
+                      minLength={3}
+                      placeholder="سبب الإيقاف (مطلوب، يظهر للتاجر)"
+                      aria-label={`سبب إيقاف ${store.name}`}
+                      style={{ flex: "1 1 240px", padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
+                    />
+                    <Button type="submit" variant="secondary">إيقاف المتجر</Button>
+                  </form>
+                ) : null}
+
+                {store.status === "SUSPENDED" ? (
+                  <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
+                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                      موقوف: {store.suspendedReason || "بدون سبب مسجّل"}
+                    </span>
+                    <form action={changeStoreState}>
+                      <input type="hidden" name="storeId" value={store.id} />
+                      <input type="hidden" name="action" value="REACTIVATE" />
+                      <Button type="submit">إعادة التفعيل</Button>
+                    </form>
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

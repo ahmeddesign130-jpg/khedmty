@@ -34,7 +34,7 @@ async function usableCategory(id: string | null | undefined) {
 
 /** The product must belong to the signed-in merchant's own store. */
 async function owned(userId: string, productId: string) {
-  const store = await prisma.store.findUnique({ where: { ownerId: userId }, select: { id: true } });
+  const store = await prisma.store.findUnique({ where: { ownerId: userId }, select: { id: true, status: true } });
   if (!store) return null;
   const product = await prisma.storefrontProduct.findFirst({
     where: { id: productId, storeId: store.id },
@@ -60,6 +60,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
   const parsed = patchSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ message: "بيانات غير صحيحة." }, { status: 400 });
+
+  if (parsed.data.isPublished === true && found.store.status === "SUSPENDED") {
+    return NextResponse.json({ message: "المتجر موقوف الآن، فلا يمكن نشر منتج. تواصل مع إدارة المنصة." }, { status: 409 });
+  }
 
   const category = await usableCategory(parsed.data.categoryId);
   if (!category.ok) return NextResponse.json({ message: "القسم غير موجود أو غير متاح." }, { status: 400 });

@@ -27,13 +27,18 @@ export default function ProductManager({
   products,
   categories,
   storeStatus,
+  suspendedReason,
   storeSlug,
 }: {
   products: Product[];
   categories: Category[];
   storeStatus: string;
+  suspendedReason?: string | null;
   storeSlug: string;
 }) {
+  // A suspended store is dark: nothing here can be published or sold until the
+  // platform puts it back, and the merchant is told why.
+  const suspended = storeStatus === "SUSPENDED";
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -83,7 +88,12 @@ export default function ProductManager({
     <div style={{ display: "grid", gap: "var(--s-3)", padding: "var(--s-3)" }}>
       {error ? <div className="gx-alert gx-alert-error">{error}</div> : null}
       {notice ? <div className="gx-alert gx-alert-ok">{notice}</div> : null}
-      {storeStatus !== "ACTIVE" ? (
+      {suspended ? (
+        <div className="gx-alert gx-alert-error">
+          متجرك موقوف الآن ولا يراه العملاء. السبب: {suspendedReason || "غير مسجّل"}. لا يمكنك النشر أو البيع حتى يُعاد
+          تفعيل المتجر، ومنتجاتك وأسعارك محفوظة كما هي.
+        </div>
+      ) : storeStatus !== "ACTIVE" ? (
         <div className="gx-alert gx-alert-warn">
           المتجر لم يُفعّل بعد، فالمنتجات المنشورة لا يراها العملاء حتى يتم اعتماد الاشتراك. يمكنك تجهيز القائمة الآن.
         </div>
@@ -107,7 +117,7 @@ export default function ProductManager({
         ) : null}
         <input name="description" placeholder="وصف قصير (اختياري)" aria-label="الوصف" className="gx-input" />
         <input name="imageUrl" placeholder="رابط صورة عام يبدأ بـ https (اختياري)" aria-label="رابط الصورة" className="gx-input" />
-        <button type="submit" className="gx-btn gx-btn-primary" disabled={busy}>
+        <button type="submit" className="gx-btn gx-btn-primary" disabled={busy || suspended}>
           {busy ? "جاري الحفظ…" : "إضافة منتج"}
         </button>
       </form>
@@ -152,7 +162,7 @@ export default function ProductManager({
                 <button
                   type="button"
                   className="gx-btn gx-btn-secondary"
-                  disabled={busy}
+                  disabled={busy || suspended}
                   onClick={() => call(`/api/merchant/products/${product.id}`, "PATCH", { isPublished: !product.isPublished })}
                 >
                   {product.isPublished ? "إخفاء من المتجر" : "نشر في المتجر"}

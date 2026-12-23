@@ -23,7 +23,7 @@ export default async function MerchantProducts() {
 
   const store = await prisma.store.findUnique({
     where: { ownerId: user.id },
-    select: { id: true, name: true, slug: true, status: true },
+    select: { id: true, name: true, slug: true, status: true, suspendedReason: true },
   });
   if (!store) redirect("/open-store");
 
@@ -73,7 +73,7 @@ export default async function MerchantProducts() {
 
         <Card>
           <CardHead title={`المنتجات (${products.length})`} />
-          <ProductManager products={products} categories={categories} storeStatus={store.status} storeSlug={store.slug} />
+          <ProductManager products={products} categories={categories} storeStatus={store.status} suspendedReason={store.suspendedReason} storeSlug={store.slug} />
         </Card>
       </div>
     </main>
