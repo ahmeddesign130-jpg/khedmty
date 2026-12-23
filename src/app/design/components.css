@@ -357,5 +357,5 @@ body:has(.gx-side) { padding-top: 0 !important; }
    instead, in the empty space beside the account links. */
 @media (max-width: 560px) {
   .gx-public-bar { position: relative; }
-  .gx-public-bar .gx-brand { position: absolute; inset-inline-start: 8px; top: 6px; order: 0; margin: 0; }
+  .gx-public-bar .gx-brand { position: absolute; left: 8px; right: auto; top: 6px; order: 0; margin: 0; }
 }
