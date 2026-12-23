@@ -8,7 +8,7 @@
 -- so every column the model declares and the table may lack is added here, in one
 -- place, idempotently, with the schema's own defaults.
 ALTER TABLE IF EXISTS public."Category"
-  ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT '#f47721';
+  ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT '#B45309';
 
 ALTER TABLE IF EXISTS public."Category"
   ADD COLUMN IF NOT EXISTS "isActive" BOOLEAN NOT NULL DEFAULT true;

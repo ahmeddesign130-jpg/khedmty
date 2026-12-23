@@ -477,7 +477,7 @@ model StoreSettings {
 model Category {
   id        String   @id @default(cuid())
   name      String   @unique
-  color     String   @default("#f47721")
+  color     String   @default("#B45309")
   isActive  Boolean  @default(true)
   products  Product[]
   /// Storefront products filed under this category. One list for the whole
