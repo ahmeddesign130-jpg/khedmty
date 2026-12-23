@@ -16,9 +16,12 @@ function prismaDatabaseUrl() {
       // queries queue instead of opening more. Queuing is fine; throwing after
       // ten seconds is not, so a request waits longer before it gives up.
       if (!url.searchParams.has("connection_limit")) url.searchParams.set("connection_limit", "1");
-      if (!url.searchParams.has("pool_timeout")) url.searchParams.set("pool_timeout", "25");
-      if (!url.searchParams.has("connect_timeout")) url.searchParams.set("connect_timeout", "15");
     }
+    // Whatever the provider, a request waits for the connection instead of
+    // failing at ten seconds: a cold start runs the schema check first, and a
+    // page with many reads behind it was giving up while that ran.
+    if (!url.searchParams.has("pool_timeout")) url.searchParams.set("pool_timeout", "25");
+    if (!url.searchParams.has("connect_timeout")) url.searchParams.set("connect_timeout", "15");
     return url.toString();
   } catch {
     return raw;
