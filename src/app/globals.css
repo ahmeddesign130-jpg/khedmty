@@ -2899,7 +2899,7 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     flex-direction: column;
     align-items: center;
     gap: 3px;
-    padding: 5px 2px 4px;
+    padding: 6px 2px 6px;
     border: 0;
     border-radius: 13px;
     background: transparent;
@@ -2910,14 +2910,16 @@ html body button[class*="bg-[var(--brand-primary)]"] {
     cursor: pointer;
   }
   .tg-tab span { white-space: nowrap; font-size: 10px; }
-  .tg-tab svg { width: 19px; height: 19px; }
+  .tg-tab svg { width: 20px; height: 20px; display: block; }
+  .tg-tab-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 20px; }
+  .tg-tab-label-more { font-size: 9px; letter-spacing: 0; }
   .tg-tab svg { color: inherit; stroke: currentColor; }
   .tg-tab[aria-current="page"], .tg-tab.is-active { color: #b45309; background: rgb(245 158 11 / 18%); }
   .tg-tab[aria-current="page"] svg, .tg-tab.is-active svg { stroke: #d97706; }
   .tg-tab-badge {
     position: absolute;
-    top: 0;
-    inset-inline-end: 14px;
+    top: -5px;
+    inset-inline-end: -9px;
     min-width: 18px;
     height: 18px;
     padding: 0 4px;

@@ -110,17 +110,21 @@ export function MobileTabBar({ cartCount, signedIn }: { cartCount: number; signe
       <nav className="tg-tabbar" aria-label="التنقل السريع">
         <div className="tg-tabbar-inner">
           <Link href="/" className="tg-tab" aria-current={pathname === "/" ? "page" : undefined}>
-            <UiIcon name="home" size={21} />
+            <span className="tg-tab-icon"><UiIcon name="home" size={20} /></span>
             <span>الرئيسية</span>
           </Link>
           <Link href="/account" className="tg-tab" aria-current={isCurrent(pathname, "/account") ? "page" : undefined}>
-            <UiIcon name="user" size={21} />
+            <span className="tg-tab-icon"><UiIcon name="user" size={20} /></span>
             <span>حسابك</span>
           </Link>
           <Link href="/cart" className="tg-tab" aria-current={isCurrent(pathname, "/cart") ? "page" : undefined}>
-            <UiIcon name="shopping-bag" size={21} />
+            <span className="tg-tab-icon">
+              <UiIcon name="shopping-bag" size={20} />
+              {cartCount > 0 ? (
+                <span className="tg-tab-badge" aria-label={`${cartCount} في العربة`}>{cartCount > 99 ? "٩٩+" : cartCount}</span>
+              ) : null}
+            </span>
             <span>العربة</span>
-            {cartCount > 0 ? <span className="tg-tab-badge" aria-label={`${cartCount} في العربة`}>{cartCount > 99 ? "٩٩+" : cartCount}</span> : null}
           </Link>
           <button
             type="button"
@@ -129,8 +133,8 @@ export function MobileTabBar({ cartCount, signedIn }: { cartCount: number; signe
             aria-haspopup="dialog"
             onClick={() => setSheet((value) => !value)}
           >
-            <UiIcon name="dots" size={21} />
-            <span>تصفح</span>
+            <span className="tg-tab-icon"><UiIcon name="dots" size={20} /></span>
+            <span className="tg-tab-label-more">تصفح</span>
           </button>
         </div>
       </nav>
