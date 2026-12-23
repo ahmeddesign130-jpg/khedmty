@@ -401,3 +401,12 @@ body:has(.gx-side) { padding-top: 0 !important; }
   .gx-account-brand { margin-bottom: var(--s-1) !important; }
   .gx-account .gx-card { padding: var(--s-2) var(--s-3); }
 }
+
+/* The recovery steps read as one line of four, the current one in the accent. */
+.gx-auth-steps { display: flex; align-items: center; justify-content: center; gap: var(--s-2); font-size: var(--text-xs); color: var(--ink-faint); }
+.gx-auth-steps span { padding: 2px 8px; border-radius: var(--r-full); }
+.gx-auth-steps .is-current { background: var(--accent-soft); color: var(--accent-text); font-weight: 800; }
+.gx-field-hint { font-size: var(--text-xs); color: var(--ink-muted); }
+/* The floating menu belongs to the browsing screens. On a sign-in or recovery
+   card it is the wrong control in the wrong place, so it steps aside there. */
+body:has(.gx-auth) .khedmty-menu-trigger { display: none !important; }
