@@ -3143,3 +3143,13 @@ a.khedmty-global-brand { display: none !important; }
   margin: 0 auto var(--s-2);
   background: url("/brand/mark.svg") center / contain no-repeat;
 }
+
+/* The search field is a quiet control: it never draws a ring around itself when
+   it takes focus. The field's own border and a soft shadow say "you are here". */
+html body .gx-search input:focus,
+html body .gx-search input:focus-visible,
+html body .gx-public-search .gx-search input:focus {
+  outline: none !important;
+  outline-width: 0 !important;
+  box-shadow: none !important;
+}
