@@ -16,5 +16,19 @@ ALTER TABLE IF EXISTS public."Category"
 ALTER TABLE IF EXISTS public."Category"
   ADD COLUMN IF NOT EXISTS "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
 
+-- updatedAt is @updatedAt in the schema, which means the client sets it and the
+-- database carries no default. Adding it with a default would leave the table
+-- permanently different from the schema (prisma migrate diff caught exactly that),
+-- so it is added empty, filled, then made NOT NULL without a default.
 ALTER TABLE IF EXISTS public."Category"
-  ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+  ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP(3);
+
+UPDATE public."Category"
+  SET "updatedAt" = COALESCE("createdAt", CURRENT_TIMESTAMP)
+  WHERE "updatedAt" IS NULL;
+
+ALTER TABLE IF EXISTS public."Category"
+  ALTER COLUMN "updatedAt" SET NOT NULL;
+
+ALTER TABLE IF EXISTS public."Category"
+  ALTER COLUMN "updatedAt" DROP DEFAULT;

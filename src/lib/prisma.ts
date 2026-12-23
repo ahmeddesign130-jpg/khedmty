@@ -217,7 +217,18 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "color" TEXT NOT NULL DEFAULT '#f47721',
          ADD COLUMN IF NOT EXISTS "isActive" BOOLEAN NOT NULL DEFAULT true,
          ADD COLUMN IF NOT EXISTS "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-         ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP`
+         ADD COLUMN IF NOT EXISTS "updatedAt" TIMESTAMP(3)`
+      );
+      // updatedAt carries no database default in the schema, so the column is
+      // filled and made NOT NULL rather than given one.
+      await basePrisma.$executeRawUnsafe(
+        `UPDATE public."Category" SET "updatedAt" = COALESCE("createdAt", CURRENT_TIMESTAMP) WHERE "updatedAt" IS NULL`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Category" ALTER COLUMN "updatedAt" SET NOT NULL`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Category" ALTER COLUMN "updatedAt" DROP DEFAULT`
       );
       // A storefront product's marketplace category, so a customer can browse one
       // category across every store. Nullable: an uncategorised product still
