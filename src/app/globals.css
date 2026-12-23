@@ -1242,7 +1242,9 @@ html[data-theme="dark"] main :where(.text-orange-400,.text-orange-500,.text-oran
   top: max(10px, env(safe-area-inset-top)) !important;
   left: auto !important;
   right: auto !important;
-  inset-inline-end: max(12px, env(safe-area-inset-right)) !important;
+  left: max(12px, env(safe-area-inset-left)) !important;
+  right: auto !important;
+  inset-inline-end: auto !important;
   z-index: 60 !important;
   transform: none !important;
   display: inline-flex !important;

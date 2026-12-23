@@ -329,3 +329,20 @@ body:has(.gx-side) { padding-top: 0 !important; }
 .store-link .gx-btn[data-copied="true"] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
 .store-link-inline { padding: var(--s-2); box-shadow: none; background: var(--surface-sunken); }
 @media (max-width: 560px) { .store-link .gx-btn { margin-inline-start: 0; width: 100%; } }
+
+/* ---- Password field ----------------------------------------------------- */
+/* The field with its own eye: what is typed stays hidden until the person asks
+   to see it, and the button is inside the field rather than beside it. */
+.password-field { position: relative; display: block; }
+.password-field .gx-input { padding-inline-end: 44px; }
+.password-eye { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: var(--r-xs);
+  background: transparent; color: var(--ink-muted); cursor: pointer; }
+.password-eye:hover { background: var(--accent-soft); color: var(--ink-strong); }
+.password-eye:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ---- Brand pinned to the left ------------------------------------------- */
+/* The mark belongs at the far left of the bar on every page, in the RTL layout
+   too, so it can never drift into a page's own controls. */
+.gx-public-bar .gx-brand,
+.gx-header-inner .gx-brand { order: 99; margin-inline-start: auto; margin-inline-end: 0; padding: 0; }

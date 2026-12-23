@@ -42,8 +42,14 @@ export async function POST(request: Request) {
     if (existing) {
       const ownsIt = existing.passwordHash ? await bcrypt.compare(password, existing.passwordHash) : false;
       if (!ownsIt) {
+        // Not a dead end: the page offers Google as the other way to prove this
+        // account is theirs. Nothing here says whether the email is registered
+        // beyond what the person already typed.
         return NextResponse.json(
-          { message: "الإيميل ده عليه حساب بالفعل، وكلمة المرور مش مطابقة. اكتب كلمة المرور الصح، أو ادخل من صفحة الدخول." },
+          {
+            code: "EMAIL_TAKEN",
+            message: "الإيميل ده عليه حساب بالفعل. كمّل بحساب جوجل بنفس الإيميل، أو اكتب كلمة المرور الصح.",
+          },
           { status: 409 },
         );
       }

@@ -102,17 +102,21 @@ export async function GET(req: NextRequest) {
     const verifiedAccount = !account.emailVerifiedAt
       ? await prisma.user.update({ where: { id: account.id }, data: { emailVerifiedAt: new Date() }, select: { id: true, role: true, status: true } })
       : authorizedAccount;
-    const destination = verifiedAccount.role === "SUPER_ADMIN"
+    // A page that asked to come back to itself wins over the role's default
+    // landing, so a merchant who signed in from the payment step returns there.
+    const requested = req.cookies.get("khedmty_google_next")?.value || "";
+    const requestedPath = requested.startsWith("/") && !requested.startsWith("//") ? requested : "";
+    const destination = requestedPath || (verifiedAccount.role === "SUPER_ADMIN"
       ? "/admin"
       : verifiedAccount.role === "STORE_MANAGER"
         ? "/pos"
         : verifiedAccount.role === "CASHIER"
         ? "/pos/sales"
-        : "/";
+        : "/");
     const sessionToken = await createSession({ id: verifiedAccount.id, role: verifiedAccount.role, status: verifiedAccount.status });
     const response = NextResponse.redirect(new URL(destination, req.url));
     response.cookies.set(SESSION_COOKIE_NAME, sessionToken, SESSION_COOKIE_OPTIONS);
-    for (const name of ["khedmty_google_state", "khedmty_google_verifier"]) {
+    for (const name of ["khedmty_google_state", "khedmty_google_verifier", "khedmty_google_next"]) {
       response.cookies.set(name, "", { path: "/api/auth/google/callback", maxAge: 0 });
     }
     return response;

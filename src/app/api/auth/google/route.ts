@@ -37,8 +37,14 @@ export async function GET(req: NextRequest) {
   url.searchParams.set("code_challenge_method", "S256");
   url.searchParams.set("prompt", "select_account");
 
-  const response = NextResponse.redirect(url);
+  // Where to land afterwards, when the page that started the sign-in needs to
+  // come back to itself. Only a path on this site is ever stored.
+  const requested = req.nextUrl.searchParams.get("next") || "";
+  const next = requested.startsWith("/") && !requested.startsWith("//") ? requested.slice(0, 200) : "";
+
   const cookieOptions = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/api/auth/google/callback", maxAge: 600 };
+  const response = NextResponse.redirect(url);
+  if (next) response.cookies.set("khedmty_google_next", next, cookieOptions);
   response.cookies.set("khedmty_google_state", state, cookieOptions);
   response.cookies.set("khedmty_google_verifier", verifier, cookieOptions);
   return response;
