@@ -10,9 +10,9 @@ export const dynamic = "force-dynamic";
 const STATUS_LABEL: Record<string, string> = {
   PENDING_PAYMENT: "Awaiting payment",
   PENDING_REVIEW: "Awaiting review",
-  ACTIVE: "نشط",
-  SUSPENDED: "موقوف",
-  EXPIRED: "منتهي",
+  ACTIVE: "Active",
+  SUSPENDED: "Suspended",
+  EXPIRED: "Ended",
 };
 
 export default async function AdminHome() {
@@ -29,18 +29,18 @@ export default async function AdminHome() {
   const statusCount = (status: string) => storesByStatus.find((row) => row.status === status)?._count._all ?? 0;
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الإدارة">
-      <PageTitle title="لوحة الإدارة" subtitle="حالة المنصة كما هي الآن، لا تقديرات." />
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
+      <PageTitle title="Admin console" subtitle="The platform as it stands right now, not an estimate." />
 
       <div className="gx-grid gx-grid-stats">
-        <StatCard label="اشتراكات بانتظار المراجعة" value={String(pendingPayments)} icon="wallet" note="كل واحد منها إيصال تحويل ينتظر قرارك" />
-        <StatCard label="متاجر نشطة" value={String(statusCount("ACTIVE"))} icon="store" />
-        <StatCard label="متاجر بانتظار الدفع" value={String(statusCount("PENDING_PAYMENT") + statusCount("PENDING_REVIEW"))} icon="receipt" />
-        <StatCard label="حسابات" value={String(users)} icon="users" note={`${newUsers} خلال آخر ٧ أيام`} />
+        <StatCard label="Subscriptions awaiting review" value={String(pendingPayments)} icon="wallet" note="Each one is a transfer receipt waiting for your decision" />
+        <StatCard label="Active stores" value={String(statusCount("ACTIVE"))} icon="store" />
+        <StatCard label="Stores awaiting payment" value={String(statusCount("PENDING_PAYMENT") + statusCount("PENDING_REVIEW"))} icon="receipt" />
+        <StatCard label="Accounts" value={String(users)} icon="users" note={`${newUsers} in the last 7 days`} />
       </div>
 
       <Card>
-        <CardHead title="المتاجر بحسب الحالة" />
+        <CardHead title="Stores by status" />
         <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "var(--s-3)" }}>
           {["ACTIVE", "PENDING_REVIEW", "PENDING_PAYMENT", "SUSPENDED", "EXPIRED"].map((status) => (
             <Chip key={status} tone={status === "ACTIVE" ? "ok" : status === "PENDING_REVIEW" ? "warn" : "neutral"}>
@@ -51,18 +51,18 @@ export default async function AdminHome() {
       </Card>
 
       <Card>
-        <CardHead title="ما يحتاج قرارك" action={<Link className="gx-link" href="/admin/stores">فتح القائمة</Link>} />
+        <CardHead title="What needs your decision" action={<Link className="gx-link" href="/admin/stores">Open the menu</Link>} />
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
           {pendingPayments > 0
-            ? `${pendingPayments} إيصال تحويل بانتظار المراجعة. الموافقة تفتح المتجر وتحدد تاريخ انتهاء الاشتراك.`
-            : "لا يوجد إيصال بانتظار المراجعة الآن."}
+            ? `${pendingPayments} transfer receipts await review. Approving opens the store and sets the subscription end date.`
+            : "No receipt is waiting for review right now."}
         </p>
       </Card>
 
       <Card>
-        <CardHead title="الطلبات على المنصة" />
+        <CardHead title="Orders on the platform" />
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
-          {orders > 0 ? `${orders} طلب مسجّل.` : "لا توجد طلبات مسجّلة بعد."}
+          {orders > 0 ? `${orders} orders recorded.` : "No orders recorded yet."}
         </p>
       </Card>
     </Shell>

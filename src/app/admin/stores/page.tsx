@@ -18,9 +18,9 @@ export const dynamic = "force-dynamic";
 const STATUS_LABEL: Record<string, string> = {
   PENDING_PAYMENT: "Awaiting payment",
   PENDING_REVIEW: "Awaiting review",
-  ACTIVE: "نشط",
-  SUSPENDED: "موقوف",
-  EXPIRED: "منتهي",
+  ACTIVE: "Active",
+  SUSPENDED: "Suspended",
+  EXPIRED: "Ended",
 };
 
 async function review(formData: FormData) {
@@ -58,13 +58,13 @@ async function changeStoreState(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "STORE_STATE"), { limit: 30, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/stores?error=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+    redirect(`/admin/stores?error=${encodeURIComponent("Too many attempts in a short time.")}`);
   }
 
   const storeId = String(formData.get("storeId") || "");
   const action = String(formData.get("action") || "");
   const reason = String(formData.get("reason") || "");
-  if (!storeId) redirect(`/admin/stores?error=${encodeURIComponent("لم يُحدَّد المتجر.")}`);
+  if (!storeId) redirect(`/admin/stores?error=${encodeURIComponent("No store was given.")}`);
 
   const result =
     action === "REACTIVATE"
@@ -73,7 +73,7 @@ async function changeStoreState(formData: FormData) {
 
   revalidatePath("/admin/stores");
   revalidatePath("/admin");
-  redirect(`/admin/stores?${result.ok ? "ok" : "error"}=${encodeURIComponent(result.ok ? "تم تسجيل تغيير حالة المتجر." : result.error)}`);
+  redirect(`/admin/stores?${result.ok ? "ok" : "error"}=${encodeURIComponent(result.ok ? "The store status change was recorded." : result.error)}`);
 }
 
 /**
@@ -88,12 +88,12 @@ async function toggleTestStore(formData: FormData) {
   const host = headerList.get("host");
   if (origin && !sameOrigin(origin, host)) return;
   if (!rateLimit(mutationBudgetKey(owner.id, "STORE_TEST_FLAG"), { limit: 20, windowMs: 10 * 60 * 1000 }).allowed) {
-    redirect(`/admin/stores?error=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+    redirect(`/admin/stores?error=${encodeURIComponent("Too many attempts in a short time.")}`);
   }
   const storeId = String(formData.get("storeId") || "");
   const next = String(formData.get("isTest") || "") === "true";
   const before = await prisma.store.findUnique({ where: { id: storeId }, select: { id: true, name: true, isTest: true } });
-  if (!before) redirect(`/admin/stores?error=${encodeURIComponent("المتجر غير موجود.")}`);
+  if (!before) redirect(`/admin/stores?error=${encodeURIComponent("That store does not exist.")}`);
   await prisma.store.update({ where: { id: before.id }, data: { isTest: next } });
   await recordAudit({
     actorId: owner.id,
@@ -105,7 +105,7 @@ async function toggleTestStore(formData: FormData) {
   revalidatePath("/admin/stores");
   revalidatePath("/admin/reports");
   revalidatePath("/admin");
-  redirect(`/admin/stores?ok=${encodeURIComponent(next ? "تم تعليم المتجر كمتجر اختبار، وأرقامه لن تُحسب." : "تم إلغاء تعليم المتجر كمتجر اختبار.")}`);
+  redirect(`/admin/stores?ok=${encodeURIComponent(next ? "The store is marked as a test store; its numbers are left out." : "The store is no longer marked as a test store.")}`);
 }
 
 export default async function AdminStores({
@@ -145,29 +145,29 @@ export default async function AdminStores({
   ]);
 
   return (
-    <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: "مالك المنصة" }} searchPlaceholder="ابحث في الإدارة">
-      <PageTitle title="المتاجر والاشتراكات" subtitle="كل إيصال تحويل ينتظر قرارك، والموافقة هي ما يفتح المتجر." />
+    <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
+      <PageTitle title="Stores and subscriptions" subtitle="Every transfer receipt waits for your decision, and approval is what opens the store." />
 
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
-      {params.ok ? <Alert tone="ok">تم تسجيل القرار.</Alert> : null}
+      {params.ok ? <Alert tone="ok">The decision was recorded.</Alert> : null}
 
       <Card>
-        <CardHead title={`بانتظار المراجعة (${payments.length})`} />
+        <CardHead title={`Awaiting review (${payments.length})`} />
         {payments.length === 0 ? (
-          <EmptyState icon="check" title="لا شيء بانتظار المراجعة" body="كل الإيصالات تمت مراجعتها." />
+          <EmptyState icon="check" title="Nothing awaiting review" body="Every receipt has been reviewed." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-3)", padding: "var(--s-3)" }}>
             {payments.map((payment) => (
               <div key={payment.id} className="gx-card" style={{ padding: "var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-3)", flexWrap: "wrap" }}>
                   <div>
-                    <strong>{payment.store?.name ?? payment.user?.displayName ?? "طلب اشتراك جديد"}</strong>
+                    <strong>{payment.store?.name ?? payment.user?.displayName ?? "New subscription request"}</strong>
                     <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }} dir="ltr">
                       {payment.store?.slug ?? payment.user?.email ?? ""}
                     </div>
                     {!payment.store ? (
                       <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                        لسه مفيش متجر: الموافقة بتفتحله خطوة بيانات المتجر.
+                        There is no store yet: approval opens the store details step for them.
                       </div>
                     ) : null}
                   </div>
@@ -176,10 +176,10 @@ export default async function AdminStores({
                   <span style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
                     <a className="gx-link" href={`/api/admin/receipts/store/${payment.id}`} target="_blank" rel="noreferrer">Receipt</a>
                     {payment.store?.idFrontPath ? (
-                      <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/front`} target="_blank" rel="noreferrer">البطاقة: الوش</a>
+                      <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/front`} target="_blank" rel="noreferrer">ID card: front</a>
                     ) : null}
                     {payment.store?.idBackPath ? (
-                      <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/back`} target="_blank" rel="noreferrer">البطاقة: الضهر</a>
+                      <a className="gx-link" href={`/admin/stores/${payment.store.id}/identity/back`} target="_blank" rel="noreferrer">ID card: back</a>
                     ) : null}
                   </span>
                 </div>
@@ -187,17 +187,17 @@ export default async function AdminStores({
                   <form action={review}>
                     <input type="hidden" name="paymentId" value={payment.id} />
                     <input type="hidden" name="action" value="APPROVE" />
-                    <Button type="submit">{payment.store ? "موافقة وتفعيل" : "موافقة على التحويل"}</Button>
+                    <Button type="submit">{payment.store ? "Approve and activate" : "Approve the transfer"}</Button>
                   </form>
                   <form action={review} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center", flex: "1 1 320px" }}>
                     <input type="hidden" name="paymentId" value={payment.id} />
                     <input type="hidden" name="action" value="REJECT" />
                     <input
                       name="reason"
-                      placeholder="سبب الرفض (مطلوب)"
+                      placeholder="Reason for rejection (required)"
                       style={{ flex: "1 1 180px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
                     />
-                    <Button type="submit" variant="secondary">رفض</Button>
+                    <Button type="submit" variant="secondary">Reject</Button>
                   </form>
                 </div>
               </div>
@@ -207,9 +207,9 @@ export default async function AdminStores({
       </Card>
 
       <Card>
-        <CardHead title="المتاجر" />
+        <CardHead title="Stores" />
         {stores.length === 0 ? (
-          <EmptyState icon="store" title="لا توجد متاجر بعد" body="أول متجر يظهر هنا بعد إنشاء حسابه." />
+          <EmptyState icon="store" title="No stores yet" body="The first store appears here once its account exists." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             {stores.map((store) => (
@@ -224,19 +224,19 @@ export default async function AdminStores({
                     {store.subscriptionExpiresAt ? formatDateTime(store.subscriptionExpiresAt) : "—"}
                   </span>
                   <span style={{ fontSize: "var(--text-xs)" }}>
-                    {store.idFrontPath && store.idBackPath ? "البطاقة مرفوعة" : "البطاقة ناقصة"}
+                    {store.idFrontPath && store.idBackPath ? "ID uploaded" : "ID missing"}
                   </span>
-                  {store.isTest ? <Chip tone="info">متجر اختبار</Chip> : null}
+                  {store.isTest ? <Chip tone="info">Test store</Chip> : null}
                 </div>
 
                 <form action={toggleTestStore} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
                   <input type="hidden" name="storeId" value={store.id} />
                   <input type="hidden" name="isTest" value={store.isTest ? "false" : "true"} />
                   <Button type="submit" variant="secondary">
-                    {store.isTest ? "إلغاء تعليم الاختبار" : "تعليم كمتجر اختبار"}
+                    {store.isTest ? "Remove the test mark" : "Mark as a test store"}
                   </Button>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                    متجر الاختبار يبقى كما هو، لكن طلباته ومبيعاته لا تدخل في أرقام المنصة.
+                    A test store stays as it is, but its orders and sales stay out of the platform numbers.
                   </span>
                 </form>
 
@@ -248,23 +248,23 @@ export default async function AdminStores({
                       name="reason"
                       required
                       minLength={3}
-                      placeholder="سبب الإيقاف (مطلوب، يظهر للتاجر)"
-                      aria-label={`سبب إيقاف ${store.name}`}
+                      placeholder="Reason for suspension (required, shown to the merchant)"
+                      aria-label={`Reason for suspending ${store.name}`}
                       style={{ flex: "1 1 240px", padding: "8px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
                     />
-                    <Button type="submit" variant="secondary">إيقاف المتجر</Button>
+                    <Button type="submit" variant="secondary">Suspend the store</Button>
                   </form>
                 ) : null}
 
                 {store.status === "SUSPENDED" ? (
                   <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                      موقوف: {store.suspendedReason || "بدون سبب مسجّل"}
+                      Suspended: {store.suspendedReason || "No reason recorded"}
                     </span>
                     <form action={changeStoreState}>
                       <input type="hidden" name="storeId" value={store.id} />
                       <input type="hidden" name="action" value="REACTIVATE" />
-                      <Button type="submit">إعادة التفعيل</Button>
+                      <Button type="submit">Reactivate</Button>
                     </form>
                   </div>
                 ) : null}
