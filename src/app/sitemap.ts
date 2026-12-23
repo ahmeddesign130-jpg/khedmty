@@ -2,6 +2,12 @@ import type { MetadataRoute } from "next";
 import { productBaseUrl } from "@/config/product.mjs";
 import { prisma } from "@/lib/prisma";
 
+// A sitemap is a claim about what is live right now. Generated once at build time
+// it kept offering a store that had been suspended since, so it is built per
+// request instead.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
 const siteUrl = productBaseUrl();
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
