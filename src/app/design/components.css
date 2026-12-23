@@ -23,6 +23,10 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), var(--shadow-2);
   -webkit-backdrop-filter: blur(var(--glass-blur-1)) saturate(140%); backdrop-filter: blur(var(--glass-blur-1)) saturate(140%); }
 .gx-brand { display: flex; align-items: center; gap: var(--s-2); font-weight: 800; font-size: var(--text-md); color: var(--ink-strong); padding: var(--s-1) var(--s-2) var(--s-3); }
+/* The mark on its own, everywhere it appears. The word beside it is what made
+   the pill wide enough to run into a page's own header; the name stays in each
+   link's accessible label. */
+.gx-brand > span { display: none; }
 .gx-brand-mark { width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--surface-inverse); color: #FFFFFF; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
 /* The mark is an image now, and the image carries its own tile. */
 img.gx-brand-mark { background: transparent; object-fit: contain; }
