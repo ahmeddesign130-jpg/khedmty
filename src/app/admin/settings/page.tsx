@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { requireOwner } from "@/lib/admin";
+import { recordAudit } from "@/lib/audit";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, PageTitle } from "@/components/ui/primitives";
@@ -33,6 +34,46 @@ async function reset(formData: FormData) {
   redirect(result.ok ? "/admin/settings?reset=done" : `/admin/settings?reset=${encodeURIComponent(result.message)}`);
 }
 
+/**
+ * The delivery fee. It is a platform setting, and it starts unset: checkout refuses
+ * to complete an order until a real number is here, so nobody is promised free
+ * delivery by accident.
+ */
+async function saveDeliveryFee(formData: FormData) {
+  "use server";
+  const owner = await requireOwner();
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "DELIVERY_FEE"), { limit: 10, windowMs: 10 * 60 * 1000 }).allowed) {
+    redirect(`/admin/settings?fee=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+  }
+
+  const raw = String(formData.get("deliveryFeeFlat") || "").trim();
+  const value = raw === "" ? null : Math.trunc(Number(raw));
+  if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100000)) {
+    redirect(`/admin/settings?fee=${encodeURIComponent("اكتب مبلغاً صحيحاً بالجنيه، أو اتركه فارغاً ليبقى غير محدد.")}`);
+  }
+
+  await prisma.platformSettings.upsert({
+    where: { id: "main" },
+    create: { id: "main", deliveryFeeFlat: value },
+    update: { deliveryFeeFlat: value },
+  });
+  await recordAudit({
+    actorId: owner.id,
+    action: "PLATFORM_DELIVERY_FEE_SET",
+    targetType: "PLATFORM",
+    targetId: "main",
+    details: { deliveryFeeFlat: value },
+  });
+  revalidatePath("/admin/settings");
+  revalidatePath("/cart");
+  revalidatePath("/checkout");
+  redirect(`/admin/settings?fee=${encodeURIComponent(value === null ? "التوصيل الآن غير محدد، ولن يكتمل أي طلب حتى تحدده." : `تم ضبط التوصيل على ${value} ج.م.`)}`);
+}
+
 async function createExport() {
   "use server";
   const owner = await requireOwner();
@@ -50,14 +91,18 @@ async function createExport() {
   );
 }
 
-export default async function AdminSettings({ searchParams }: { searchParams: Promise<{ reset?: string; exported?: string }> }) {
+export default async function AdminSettings({
+  searchParams,
+}: {
+  searchParams: Promise<{ reset?: string; exported?: string; fee?: string }>;
+}) {
   const owner = await requireOwner();
   const params = await searchParams;
   const [preview, plans, destination, settings, latestExport] = await Promise.all([
     resetPreview(),
     ensurePlans(),
     transferDestination(),
-    prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true, paymentInstructions: true } }),
+    prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true, paymentInstructions: true, deliveryFeeFlat: true } }),
     prisma.dataExport.findFirst({ orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, totalRows: true, sizeBytes: true } }),
   ]);
 
@@ -70,6 +115,35 @@ export default async function AdminSettings({ searchParams }: { searchParams: Pr
         <p style={{ padding: "0 var(--s-3) var(--s-3)" }}>
           {settings?.ownerEmail || "لم يُحدَّد بعد"} — هذا الحساب لا يمكن حذفه أو تعطيله أو تغيير دوره من أي شاشة.
         </p>
+      </Card>
+
+      <Card>
+        <CardHead title="سعر التوصيل" />
+        <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
+          <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+            {settings?.deliveryFeeFlat === null || settings?.deliveryFeeFlat === undefined
+              ? "غير محدد الآن: لا يكتمل أي طلب في السوق حتى تضبط المبلغ، ولا تظهر كلمة «مجاناً» في أي شاشة."
+              : `المبلغ الحالي ${formatMoney(settings.deliveryFeeFlat)} على كل طلب.`}
+          </p>
+          {params.fee ? <Alert tone={settings?.deliveryFeeFlat === null || settings?.deliveryFeeFlat === undefined ? "warn" : "ok"}>{params.fee}</Alert> : null}
+          <form action={saveDeliveryFee} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
+            <input
+              name="deliveryFeeFlat"
+              type="number"
+              min={0}
+              step={1}
+              inputMode="numeric"
+              defaultValue={settings?.deliveryFeeFlat ?? ""}
+              placeholder="مثلاً 25"
+              aria-label="سعر التوصيل بالجنيه"
+              style={{ flex: "0 1 160px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)" }}
+            />
+            <Button type="submit">حفظ سعر التوصيل</Button>
+            <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+              اتركه فارغاً لإلغاء التحديد ووقف إتمام الطلبات.
+            </span>
+          </form>
+        </div>
       </Card>
 
       <Card>

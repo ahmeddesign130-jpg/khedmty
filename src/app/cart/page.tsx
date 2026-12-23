@@ -93,7 +93,10 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
               <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
                 <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>الملخص</h2>
                 <Row label="إجمالي المنتجات" value={`${cart.goodsTotal} ج.م`} />
-                <Row label="التوصيل" value={cart.deliveryFee ? `${cart.deliveryFee} ج.م` : "مجاناً"} />
+                <Row
+                  label="التوصيل"
+                  value={cart.deliveryFeeConfigured ? `${cart.deliveryFee} ج.م` : "لم تُحدَّد قيمته بعد"}
+                />
                 <div style={{ height: 1, background: "var(--line-soft)" }} />
                 <Row label="الإجمالي" value={`${cart.total} ج.م`} strong />
                 <Link className="gx-btn gx-btn-primary" href="/checkout" style={{ marginTop: "var(--s-2)" }}>

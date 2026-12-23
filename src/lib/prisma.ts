@@ -237,6 +237,17 @@ async function ensureCompatibilitySchema() {
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."PlatformSettings" ADD COLUMN IF NOT EXISTS "deliveryFeeFlat" INTEGER NOT NULL DEFAULT 0`
       );
+      // A test store is marked so its orders never count as the platform's numbers,
+      // and the delivery fee becomes nullable: unset is not the same as zero.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Store" ADD COLUMN IF NOT EXISTS "isTest" BOOLEAN NOT NULL DEFAULT false`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."PlatformSettings" ALTER COLUMN "deliveryFeeFlat" DROP DEFAULT`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."PlatformSettings" ALTER COLUMN "deliveryFeeFlat" DROP NOT NULL`
+      );
       // A leftover slug column in the category table is NOT NULL with no default,
       // which refused every insert. The platform addresses a category by name, so
       // the column is relaxed until a real slug field exists.

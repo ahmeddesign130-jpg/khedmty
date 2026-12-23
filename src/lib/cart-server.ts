@@ -14,7 +14,7 @@ export async function readCart() {
   const picked = parseCart(cookieStore.get(CART_COOKIE)?.value);
 
   if (picked.length === 0) {
-    return { lines: [], goodsTotal: 0, deliveryFee: 0, total: 0, dropped: [], changed: [], picked };
+    return { lines: [], goodsTotal: 0, deliveryFee: null, deliveryFeeConfigured: false, total: 0, dropped: [], changed: [], picked };
   }
 
   const products = await prisma.storefrontProduct.findMany({
@@ -34,5 +34,5 @@ export async function readCart() {
     .findUnique({ where: { id: "main" }, select: { deliveryFeeFlat: true } })
     .catch(() => null);
 
-  return { ...priceCart(picked, products, settings?.deliveryFeeFlat ?? 0), picked };
+  return { ...priceCart(picked, products, settings?.deliveryFeeFlat ?? null), picked };
 }

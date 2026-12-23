@@ -95,8 +95,9 @@ export function cartCount(lines) {
  *             suspended or taken down), so it cannot be in the order at all;
  *   changed - the price is not the price they were shown when they added it.
  * The caller decides what to do with them; this function never hides them.
+ * @param {number|null} deliveryFee the platform fee, or null when nobody set it
  */
-export function priceCart(lines, products, deliveryFee = 0) {
+export function priceCart(lines, products, deliveryFee = null) {
   const byId = new Map((products || []).map((product) => [product.id, product]));
   const priced = [];
   const dropped = [];
@@ -129,6 +130,17 @@ export function priceCart(lines, products, deliveryFee = 0) {
   }
 
   const goodsTotal = priced.reduce((sum, line) => sum + line.lineTotal, 0);
-  const fee = goodsTotal > 0 ? Math.max(0, Math.trunc(deliveryFee)) : 0;
-  return { lines: priced, goodsTotal, deliveryFee: fee, total: goodsTotal + fee, dropped, changed };
+  // An unset fee stays null: it is not free, it is undecided, and checkout must say
+  // so rather than complete an order on a price nobody set.
+  const configured = Number.isFinite(Number(deliveryFee)) && deliveryFee !== null;
+  const fee = configured && goodsTotal > 0 ? Math.max(0, Math.trunc(Number(deliveryFee))) : null;
+  return {
+    lines: priced,
+    goodsTotal,
+    deliveryFee: fee,
+    deliveryFeeConfigured: configured,
+    total: goodsTotal + (fee ?? 0),
+    dropped,
+    changed,
+  };
 }

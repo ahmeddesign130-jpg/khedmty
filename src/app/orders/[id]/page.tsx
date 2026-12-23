@@ -103,7 +103,7 @@ export default async function OrderPage({
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span style={{ color: "var(--ink-muted)" }}>التوصيل</span>
-              <span>{order.deliveryFee ? `${order.deliveryFee} ج.م` : "مجاناً"}</span>
+              <span>{order.deliveryFee ? `${order.deliveryFee} ج.م` : "لم تُحدَّد قيمته"}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
               <span>الإجمالي</span>

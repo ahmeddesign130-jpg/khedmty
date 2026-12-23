@@ -61,8 +61,9 @@ export default async function AdminReports() {
         select: { amount: true, reviewedAt: true, createdAt: true },
       }),
       prisma.storeOrder.findMany({
-        where: { placedAt: { gte: since }, status: { not: "CANCELLED" } },
-        select: { total: true, placedAt: true },
+        // A test store's orders are kept and shown, but never counted here.
+        where: { placedAt: { gte: since }, status: { not: "CANCELLED" }, store: { isTest: false } },
+        select: { total: true, placedAt: true, status: true },
       }),
       prisma.order.findMany({
         where: { createdAt: { gte: since }, status: { notIn: ["CANCELLED", "REJECTED"] } },
@@ -71,7 +72,7 @@ export default async function AdminReports() {
       prisma.user.findMany({ where: { createdAt: { gte: since } }, select: { createdAt: true } }),
       prisma.storeOrder.groupBy({
         by: ["storeId"],
-        where: { placedAt: { gte: since }, status: { not: "CANCELLED" } },
+        where: { placedAt: { gte: since }, status: { not: "CANCELLED" }, store: { isTest: false } },
         _sum: { total: true },
         _count: { _all: true },
         orderBy: { _sum: { total: "desc" } },
@@ -107,7 +108,14 @@ export default async function AdminReports() {
   }
 
   const subscriptionTotal = storePayments.reduce((sum, payment) => sum + payment.amount, 0);
-  const storeSalesTotal = storeOrders.reduce((sum, order) => sum + order.total, 0);
+
+  // An order is worth what it says the moment it is placed, but it is not revenue
+  // until it is paid or confirmed. Keeping the two apart stops a pile of pending
+  // baskets from reading as sales.
+  const RECOGNISED = ["PAID", "PREPARING", "SHIPPED", "DELIVERED"];
+  const placedValueTotal = storeOrders.reduce((sum, order) => sum + order.total, 0);
+  const recognisedOrders = storeOrders.filter((order) => RECOGNISED.includes(order.status));
+  const storeSalesTotal = recognisedOrders.reduce((sum, order) => sum + order.total, 0);
   const serviceTotal = serviceOrders.reduce((sum, order) => sum + order.total, 0);
   const commissionTotal = serviceOrders.reduce((sum, order) => sum + order.commission, 0);
 
@@ -121,12 +129,23 @@ export default async function AdminReports() {
     <Shell nav={adminNav} user={{ name: owner.displayName || "المالك", role: owner.isOwner ? "مالك المنصة" : "مشرف" }} searchPlaceholder="ابحث في الإدارة">
       <PageTitle
         title="التقارير"
-        subtitle="آخر ستة أشهر من الأرقام الحقيقية: الاشتراكات، ومبيعات المتاجر، والخدمات، والحسابات الجديدة."
+        subtitle="آخر ستة أشهر من الأرقام الحقيقية: الاشتراكات، والمبيعات المعترف بها، وقيمة الطلبات كما طُلبت، والخدمات. طلبات المتاجر المعلَّمة كاختبار لا تدخل في أي رقم."
       />
 
       <div className="gx-grid gx-grid-stats">
         <StatCard label="اشتراكات محصّلة" value={formatMoney(subscriptionTotal)} icon="wallet" note="إيصالات معتمدة في آخر ستة أشهر" />
-        <StatCard label="مبيعات المتاجر" value={formatMoney(storeSalesTotal)} icon="cart" note="بدون الطلبات الملغاة" />
+        <StatCard
+          label="مبيعات معترف بها"
+          value={formatMoney(storeSalesTotal)}
+          icon="cart"
+          note={`${formatNumber(recognisedOrders.length)} طلباً مدفوعاً أو مؤكداً`}
+        />
+        <StatCard
+          label="قيمة الطلبات كما طُلبت"
+          value={formatMoney(placedValueTotal)}
+          icon="receipt"
+          note={`${formatNumber(storeOrders.length)} طلباً، منها ${formatNumber(storeOrders.length - recognisedOrders.length)} لم يُدفع بعد`}
+        />
         <StatCard label="طلبات الخدمات" value={formatMoney(serviceTotal)} icon="receipt" note={`عمولة المنصة ${formatMoney(commissionTotal)}`} />
         <StatCard label="حسابات جديدة" value={formatNumber(newAccounts.length)} icon="users" note={`${accounts} حساباً على المنصة الآن`} />
       </div>

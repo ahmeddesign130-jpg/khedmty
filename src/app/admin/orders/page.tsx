@@ -60,7 +60,7 @@ export default async function AdminOrders({
     storeWhere.orderNo = { contains: query };
   }
 
-  const [serviceOrders, storeOrders, serviceCounts, storeCounts, serviceTotal, storeTotal] = await Promise.all([
+  const [serviceOrders, storeOrders, serviceCounts, storeCounts, serviceTotal, storeTotal, testStoreTotal] = await Promise.all([
     prisma.order.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -87,15 +87,16 @@ export default async function AdminOrders({
         deliveryFee: true,
         status: true,
         placedAt: true,
-        store: { select: { name: true } },
+        store: { select: { name: true, isTest: true } },
         customer: { select: { displayName: true, email: true } },
         _count: { select: { lines: true } },
       },
     }),
     prisma.order.groupBy({ by: ["status"], _count: { _all: true } }),
-    prisma.storeOrder.groupBy({ by: ["status"], _count: { _all: true } }),
+    prisma.storeOrder.groupBy({ by: ["status"], where: { store: { isTest: false } }, _count: { _all: true } }),
     prisma.order.count(),
-    prisma.storeOrder.count(),
+    prisma.storeOrder.count({ where: { store: { isTest: false } } }),
+    prisma.storeOrder.count({ where: { store: { isTest: true } } }),
   ]);
 
   return (
@@ -107,7 +108,12 @@ export default async function AdminOrders({
 
       <div className="gx-grid gx-grid-stats">
         <StatCard label="طلبات الخدمات" value={String(serviceTotal)} icon="receipt" />
-        <StatCard label="طلبات المتاجر" value={String(storeTotal)} icon="store" />
+        <StatCard
+          label="طلبات المتاجر"
+          value={String(storeTotal)}
+          icon="store"
+          note={testStoreTotal > 0 ? `و${testStoreTotal} طلب اختبار معروض ولا يُحسب` : undefined}
+        />
         <StatCard
           label="بانتظار مراجعة الدفع"
           value={String(
@@ -166,6 +172,7 @@ export default async function AdminOrders({
               <div key={order.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
                 <strong>{order.orderNo}</strong>
                 <Chip tone={tone(order.status)}>{STORE_STATUS[order.status] ?? order.status}</Chip>
+                {order.store.isTest ? <Chip tone="neutral">بيانات اختبار</Chip> : null}
                 <span>{formatMoney(order.total)}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
                   {order.store.name} · {order.customer.displayName} · {order._count.lines} سطر

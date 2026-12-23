@@ -49,6 +49,11 @@ async function placeOrder(formData: FormData) {
   const cart = await readCart();
   if (cart.lines.length === 0 && cart.dropped.length === 0) redirect("/cart");
 
+  // No order is written on a delivery price nobody set.
+  if (!cart.deliveryFeeConfigured) {
+    redirect(`/checkout?error=${encodeURIComponent("سعر التوصيل لم يُحدَّد بعد، فلم يتم إنشاء الطلب. الإدارة تضبطه قريباً.")}`);
+  }
+
   // Nothing is silently removed or re-priced. If an item stopped being buyable, or
   // its price moved since it was added, the order is refused and the customer is
   // told exactly what changed, so the order they confirm is the order they saw.
@@ -63,6 +68,12 @@ async function placeOrder(formData: FormData) {
     redirect(`/cart?notice=${encodeURIComponent(parts.join(" · "))}`);
   }
 
+  // The fee the customer was shown, carried into every order this submit creates.
+  const deliveryFeeAmount = cart.deliveryFee;
+  if (deliveryFeeAmount === null) {
+    redirect(`/checkout?error=${encodeURIComponent("سعر التوصيل لم يُحدَّد بعد، فلم يتم إنشاء الطلب.")}`);
+  }
+
   // One order per store: a merchant only ever sees his own.
   const byStore = new Map<string, typeof cart.lines>();
   for (const line of cart.lines) {
@@ -75,7 +86,7 @@ async function placeOrder(formData: FormData) {
 
   for (const [storeId, lines] of byStore) {
     const goodsTotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-    const deliveryFee = Math.max(0, cart.deliveryFee);
+    const deliveryFee = Math.max(0, deliveryFeeAmount);
 
     const order = await prisma.$transaction(async (tx) => {
       const sequence = await tx.numberSequence.upsert({
@@ -187,9 +198,19 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                     style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
                   />
                 </label>
-                <button type="submit" className="gx-btn gx-btn-primary" style={{ marginTop: "var(--s-2)" }}>
+                <button
+                  type="submit"
+                  className="gx-btn gx-btn-primary"
+                  style={{ marginTop: "var(--s-2)" }}
+                  disabled={!cart.deliveryFeeConfigured}
+                >
                   تأكيد الطلب
                 </button>
+                {!cart.deliveryFeeConfigured ? (
+                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                    لا يمكن إتمام الطلب قبل أن تحدد الإدارة سعر التوصيل. سلتك محفوظة.
+                  </span>
+                ) : null}
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                   الدفع عند الاستلام. سيتواصل معك صاحب المتجر لتأكيد التوصيل.
                 </span>
@@ -214,7 +235,9 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span style={{ color: "var(--ink-muted)" }}>التوصيل</span>
-                  <span style={{ fontWeight: 800 }}>{cart.deliveryFee ? `${cart.deliveryFee} ج.م` : "مجاناً"}</span>
+                  <span style={{ fontWeight: 800 }}>
+                    {cart.deliveryFeeConfigured ? `${cart.deliveryFee} ج.م` : "لم تُحدَّد قيمته بعد"}
+                  </span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span style={{ fontWeight: 800 }}>الإجمالي</span>

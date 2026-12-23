@@ -5,6 +5,7 @@ import { rateLimit } from "@/lib/rate-limit.mjs";
 import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireOwner } from "@/lib/admin";
+import { recordAudit } from "@/lib/audit";
 import { reviewStorePayment } from "@/lib/store-review";
 import { reactivateStore, suspendStore } from "@/lib/store-lifecycle";
 import { Shell } from "@/components/ui/shell";
@@ -75,6 +76,38 @@ async function changeStoreState(formData: FormData) {
   redirect(`/admin/stores?${result.ok ? "ok" : "error"}=${encodeURIComponent(result.ok ? "تم تسجيل تغيير حالة المتجر." : result.error)}`);
 }
 
+/**
+ * Mark a store as the platform's own test store, or unmark it. A test store keeps
+ * everything it has; its orders simply stop counting in the owner's numbers.
+ */
+async function toggleTestStore(formData: FormData) {
+  "use server";
+  const owner = await requireOwner();
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "STORE_TEST_FLAG"), { limit: 20, windowMs: 10 * 60 * 1000 }).allowed) {
+    redirect(`/admin/stores?error=${encodeURIComponent("محاولات كثيرة في وقت قصير.")}`);
+  }
+  const storeId = String(formData.get("storeId") || "");
+  const next = String(formData.get("isTest") || "") === "true";
+  const before = await prisma.store.findUnique({ where: { id: storeId }, select: { id: true, name: true, isTest: true } });
+  if (!before) redirect(`/admin/stores?error=${encodeURIComponent("المتجر غير موجود.")}`);
+  await prisma.store.update({ where: { id: before.id }, data: { isTest: next } });
+  await recordAudit({
+    actorId: owner.id,
+    action: "STORE_TEST_FLAG_CHANGED",
+    targetType: "STORE",
+    targetId: before.id,
+    details: { name: before.name, from: before.isTest, to: next },
+  });
+  revalidatePath("/admin/stores");
+  revalidatePath("/admin/reports");
+  revalidatePath("/admin");
+  redirect(`/admin/stores?ok=${encodeURIComponent(next ? "تم تعليم المتجر كمتجر اختبار، وأرقامه لن تُحسب." : "تم إلغاء تعليم المتجر كمتجر اختبار.")}`);
+}
+
 export default async function AdminStores({
   searchParams,
 }: {
@@ -98,6 +131,7 @@ export default async function AdminStores({
         slug: true,
         status: true,
         suspendedReason: true,
+        isTest: true,
         createdAt: true,
         subscriptionExpiresAt: true,
         idFrontPath: true,
@@ -182,7 +216,19 @@ export default async function AdminStores({
                   <span style={{ fontSize: "var(--text-xs)" }}>
                     {store.idFrontPath && store.idBackPath ? "البطاقة مرفوعة" : "البطاقة ناقصة"}
                   </span>
+                  {store.isTest ? <Chip tone="info">متجر اختبار</Chip> : null}
                 </div>
+
+                <form action={toggleTestStore} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
+                  <input type="hidden" name="storeId" value={store.id} />
+                  <input type="hidden" name="isTest" value={store.isTest ? "false" : "true"} />
+                  <Button type="submit" variant="secondary">
+                    {store.isTest ? "إلغاء تعليم الاختبار" : "تعليم كمتجر اختبار"}
+                  </Button>
+                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                    متجر الاختبار يبقى كما هو، لكن طلباته ومبيعاته لا تدخل في أرقام المنصة.
+                  </span>
+                </form>
 
                 {store.status === "ACTIVE" ? (
                   <form action={changeStoreState} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
