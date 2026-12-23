@@ -37,7 +37,7 @@ const paths: Record<IconName, ReactNode> = {
   bell: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></>,
   globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
   home: <><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></>,
-  dots: <><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></>,
+  dots: <><circle cx="5.5" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="2.4" fill="currentColor" stroke="none"/></>,
   menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
   x: <><path d="m18 6-12 12M6 6l12 12"/></>,
   "chevron-left": <><path d="m15 18-6-6 6-6"/></>,
