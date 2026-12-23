@@ -73,7 +73,10 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
   if (hidden) return null;
 
   const moreActive = MORE_LINKS.some((item) => isCurrent(pathname, item.href));
-  const initial = (name || "").trim().charAt(0);
+  // Only a Latin letter makes a sensible avatar initial in an English, left to
+  // right bar; any other name falls back to the person icon.
+  const first = (name || "").trim().charAt(0);
+  const initial = /[A-Za-z]/.test(first) ? first.toUpperCase() : "";
 
   return (
     <>
