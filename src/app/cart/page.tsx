@@ -10,7 +10,7 @@ import { ProductThumb } from "@/components/product-thumb";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "السلة | تجاري",
+  title: "Cart | Togarya",
   robots: { index: false, follow: false },
   alternates: { canonical: productUrl("/cart") },
 };
@@ -30,18 +30,18 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   // quietly: a dropped product, or a price that moved.
   const notices: string[] = [];
   if (notice) notices.push(notice);
-  if (cart.dropped.length) notices.push(`لم يعد متاحاً: ${cart.dropped.map((item) => item.name).join("، ")}`);
+  if (cart.dropped.length) notices.push(`No longer available: ${cart.dropped.map((item) => item.name).join(", ")}`);
   if (cart.changed.length) {
-    notices.push(`تغيّر السعر: ${cart.changed.map((item) => `${item.name} من ${item.was} إلى ${item.now} ج.م`).join("، ")}`);
+    notices.push(`Price changed: ${cart.changed.map((item) => `${item.name} from ${item.was} to ${item.now} EGP`).join(", ")}`);
   }
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
-      <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
+      <PublicHeader searchPlaceholder="Search products or stores" searchLabel="Search the marketplace" />
 
       <main className="gx-public-main">
-        <PageTitle title="السلة" subtitle={cart.lines.length ? `${cart.lines.length} منتج في سلتك` : "سلتك فارغة الآن"} />
+        <PageTitle title="Cart" subtitle={cart.lines.length ? `${cart.lines.length} items in your cart` : "Your cart is empty right now"} />
 
         {notices.map((line) => (
           <Alert key={line} tone="warn">
@@ -53,11 +53,11 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
           <Card>
             <EmptyState
               icon="cart"
-              title="لا شيء في السلة بعد"
-              body="أضف منتجاً من صفحة المنتج أو من متجر، وسيظهر هنا مع السعر والتوصيل."
+              title="Nothing in the cart yet"
+              body="Add a product from a product page or from a store, and it appears here with its price and delivery."
               action={
                 <Link className="gx-btn gx-btn-primary" href="/search">
-                  تصفح المتاجر
+                  Browse stores
                 </Link>
               }
             />
@@ -79,9 +79,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                         <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                           {line.storeName} · {line.unit}
                         </span>
-                        <span style={{ fontWeight: 800 }}>{line.unitPrice} ج.م</span>
+                        <span style={{ fontWeight: 800 }}>EGP {line.unitPrice}</span>
                       </span>
-                      <span style={{ marginInlineStart: "auto", fontWeight: 800 }}>{line.lineTotal} ج.م</span>
+                      <span style={{ marginInlineStart: "auto", fontWeight: 800 }}>EGP {line.lineTotal}</span>
                     </div>
                     <CartLineControls productId={line.productId} quantity={line.quantity} />
                   </div>
@@ -91,19 +91,19 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
 
             <Card as="section">
               <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
-                <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>الملخص</h2>
-                <Row label="إجمالي المنتجات" value={`${cart.goodsTotal} ج.م`} />
+                <h2 style={{ margin: 0, fontSize: "var(--text-base)" }}>Summary</h2>
+                <Row label="Items total" value={`EGP ${cart.goodsTotal}`} />
                 <Row
-                  label="التوصيل"
-                  value={cart.deliveryFeeConfigured ? `${cart.deliveryFee} ج.م` : "لم تُحدَّد قيمته بعد"}
+                  label="Delivery"
+                  value={cart.deliveryFeeConfigured ? `EGP ${cart.deliveryFee}` : "Not priced yet"}
                 />
                 <div style={{ height: 1, background: "var(--line-soft)" }} />
-                <Row label="الإجمالي" value={`${cart.total} ج.م`} strong />
+                <Row label="Total" value={`EGP ${cart.total}`} strong />
                 <Link className="gx-btn gx-btn-primary" href="/checkout" style={{ marginTop: "var(--s-2)" }}>
-                  إتمام الطلب
+                  Checkout
                 </Link>
                 <Link className="gx-link" href="/search" style={{ textAlign: "center" }}>
-                  أكمل التسوق
+                  Continue shopping
                 </Link>
               </div>
             </Card>

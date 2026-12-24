@@ -9,13 +9,13 @@ import { prisma } from "@/lib/prisma";
  * is live when an owner approves the receipt.
  */
 export const DEFAULT_PLANS = [
-  { name: "شهري", price: 300, months: 1, sortOrder: 1 },
-  { name: "سنوي", price: 1000, months: 12, sortOrder: 2 },
+  { name: "Monthly", price: 300, months: 1, sortOrder: 1 },
+  { name: "Yearly", price: 1000, months: 12, sortOrder: 2 },
 ] as const;
 
 export const DEFAULT_TRANSFER_NUMBER = "01144091951";
 /** The owner's own words: any transfer method, not one wallet brand. */
-export const DEFAULT_TRANSFER_LABEL = "اتصالات كاش أو أي طريقة تحويل";
+export const DEFAULT_TRANSFER_LABEL = "Etisalat Cash or any transfer method";
 
 /** The plans the payment screen offers. Seeded once, then editable as data. */
 export async function ensurePlans() {

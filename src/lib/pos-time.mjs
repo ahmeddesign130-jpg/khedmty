@@ -78,9 +78,9 @@ export function startOfMonth(date = new Date()) {
   return shopMidnight(wall.year, wall.month - 1, 1);
 }
 
-/** "1,234 EG" */
+/** "1,234 EGP" */
 export function formatMoney(amount) {
-  return `${MONEY.format(Math.round(Number(amount) || 0))} ج.م`;
+  return `${MONEY.format(Math.round(Number(amount) || 0))} EGP`;
 }
 
 /** "1,234", Western digits, no currency. */
