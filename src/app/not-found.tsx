@@ -2,8 +2,8 @@ import Link from "next/link";
 import { PRODUCT } from "@/config/product.mjs";
 
 export const metadata = {
-  title: `الصفحة غير موجودة | ${PRODUCT.nameAr}`,
-  description: "الرابط الذي فتحته غير موجود. ارجع إلى السوق أو تصفّح المتاجر.",
+  title: `Page not found | ${PRODUCT.name}`,
+  description: "The link you opened does not exist. Go back to the marketplace or browse the stores.",
   robots: { index: false, follow: false },
 };
 
@@ -17,7 +17,7 @@ export const metadata = {
  */
 export default function NotFound() {
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
         <div
@@ -37,10 +37,10 @@ export default function NotFound() {
             404
           </p>
           <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginTop: "var(--s-2)" }}>
-            الصفحة غير موجودة
+            Page not found
           </h1>
           <p style={{ color: "var(--ink-muted)", marginTop: "var(--s-2)" }}>
-            الرابط الذي فتحته غير موجود، أو أن المتجر غيّر عنوانه. جرّب من السوق مباشرة.
+            The link you opened does not exist, or the store changed its address. Try again from the marketplace.
           </p>
           <div
             style={{
@@ -51,8 +51,8 @@ export default function NotFound() {
               marginTop: "var(--s-4)",
             }}
           >
-            <Link href="/" className="gx-btn gx-btn-primary">الرجوع إلى السوق</Link>
-            <Link href="/search" className="gx-btn gx-btn-secondary">تصفّح المتاجر</Link>
+            <Link href="/" className="gx-btn gx-btn-primary">Back to the marketplace</Link>
+            <Link href="/search" className="gx-btn gx-btn-secondary">Browse the stores</Link>
           </div>
         </div>
       </div>

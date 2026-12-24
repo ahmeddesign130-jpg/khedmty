@@ -48,7 +48,7 @@ const structuredData = {
 
 export const metadata: Metadata = {
   title: `${PRODUCT.name} | ${PRODUCT.line}`,
-  description: "The Egyptian store marketplace: order from verified stores in your city, and pay on delivery or with your wallet.",
+  description: "The Egyptian store marketplace: order from verified stores in your city, pay cash on delivery, and the store quotes the delivery for your address.",
   applicationName: `${PRODUCT.name} ${PRODUCT.line}`,
   ...(productBaseUrl() ? { metadataBase: new URL(productBaseUrl()) } : {}),
   icons: {
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: `${PRODUCT.name} | ${PRODUCT.line}`,
-    description: "Order from verified stores in your city, and pay on delivery or with your wallet.",
+    description: "Order from verified stores in your city, pay cash on delivery, and the store quotes the delivery for your address.",
     siteName: `${PRODUCT.name} | ${PRODUCT.line}`,
     locale: "ar_EG",
     type: "website",
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${PRODUCT.name} | ${PRODUCT.line}`,
-    description: "Order from verified stores in your city, and pay on delivery or with your wallet.",
+    description: "Order from verified stores in your city, pay cash on delivery, and the store quotes the delivery for your address.",
     images: [logoUrl],
   },
   verification: {

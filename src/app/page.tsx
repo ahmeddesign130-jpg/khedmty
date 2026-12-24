@@ -76,7 +76,7 @@ export default async function MarketplaceHome() {
         <section className="gx-hero" data-reveal>
           <div className="gx-hero-copy">
             <h1>Every store in your city, in one place</h1>
-            <p>Order from verified stores. Pay on delivery or with your wallet.</p>
+            <p>Order from verified stores in your city and pay cash on delivery. The store quotes the delivery for your address.</p>
             <div className="gx-hero-actions">
               <Button href="/search">Start shopping</Button>
               <Button href="/open-store" variant="secondary">Open your store</Button>
@@ -85,7 +85,7 @@ export default async function MarketplaceHome() {
           <div className="gx-hero-badges">
             <span className="gx-chip gx-chip-ok">Verified stores</span>
             <span className="gx-chip gx-chip-info">Cash on delivery</span>
-            <span className="gx-chip gx-chip-neutral">Same-day delivery</span>
+            <span className="gx-chip gx-chip-neutral">Delivery quoted per order</span>
           </div>
         </section>
 
