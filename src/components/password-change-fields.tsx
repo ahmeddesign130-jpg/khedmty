@@ -69,19 +69,19 @@ export function PasswordChangeFields({ action }: PasswordChangeFieldsProps) {
   return (
     <form action={action} className="mt-5 grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <EyeField label="كلمة المرور الحالية" name="currentPassword" visible={showCurrent} setVisible={setShowCurrent} autoComplete="current-password" inputRef={currentRef}/>
+        <EyeField label="Current password" name="currentPassword" visible={showCurrent} setVisible={setShowCurrent} autoComplete="current-password" inputRef={currentRef}/>
       </div>
       <div>
-        <EyeField label="كلمة المرور الجديدة" name="newPassword" value={newPassword} onChange={setNewPassword} visible={showNew} setVisible={setShowNew} autoComplete="new-password" inputRef={newRef}/>
+        <EyeField label="New password" name="newPassword" value={newPassword} onChange={setNewPassword} visible={showNew} setVisible={setShowNew} autoComplete="new-password" inputRef={newRef}/>
         <div aria-live="polite" className="mt-2 grid gap-1 text-xs leading-5">
-          {rule(rules.length, "من 10 إلى 72 حرفًا أو رقمًا")}
+          {rule(rules.length, "10 to 72 characters")}
         </div>
       </div>
       <div>
-        <EyeField label="تأكيد كلمة المرور الجديدة" name="confirmPassword" value={confirmPassword} onChange={setConfirmPassword} visible={showConfirm} setVisible={setShowConfirm} autoComplete="new-password" inputRef={confirmRef}/>
-        {confirmPassword.length > 0 && <p className={matches ? "mt-2 text-xs text-emerald-600" : "mt-2 text-xs text-red-600"}>{matches ? "✓ كلمتا المرور متطابقتان" : "كلمتا المرور غير متطابقتين"}</p>}
+        <EyeField label="Confirm the new password" name="confirmPassword" value={confirmPassword} onChange={setConfirmPassword} visible={showConfirm} setVisible={setShowConfirm} autoComplete="new-password" inputRef={confirmRef}/>
+        {confirmPassword.length > 0 && <p className={matches ? "mt-2 text-xs text-emerald-600" : "mt-2 text-xs text-red-600"}>{matches ? "The passwords match" : "The passwords do not match"}</p>}
       </div>
-      <button type="submit" disabled={!valid || !matches} className="rounded-xl bg-[#14213d] px-5 py-3.5 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2">تحديث كلمة المرور</button>
+      <button type="submit" disabled={!valid || !matches} className="rounded-xl bg-[#14213d] px-5 py-3.5 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-45 sm:col-span-2">Update the password</button>
     </form>
   );
 }
