@@ -98,7 +98,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {params.error === "password_invalid" && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 font-bold text-red-700">Check that both passwords match and the new one is at least 10 characters.</p>}
       {params.error === "password_current" && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 font-bold text-red-700">The current password is incorrect.</p>}
       {params.error === "invalid_profile" && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 font-bold text-red-700">Check what you entered and try again.</p>}
-      {params.error === "delete_confirmation" && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 font-bold text-red-700">Type "Delete my account" exactly to confirm the request.</p>}
+      {params.error === "delete_confirmation" && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 font-bold text-red-700">Type &quot;Delete my account&quot; exactly to confirm the request.</p>}
       {params.error === "delete_active_orders" && <p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 font-bold text-red-700">The account cannot be deleted before active orders finish and any obligations are settled.</p>}
       {params.success === "delete_pending" && <p role="status" className="mb-5 rounded-xl bg-amber-50 p-4 font-bold text-amber-900">Your deletion request is recorded for review. The account stays until the team reviews it and confirms the obligations are settled.</p>}
       <div className="rounded-3xl bg-[#14213d] p-7 text-white shadow-lg">
@@ -157,7 +157,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <h2 className="mt-4 text-xl font-black text-red-700">Delete the account</h2>
         <p className="mt-2 text-sm leading-7 text-slate-600">This sends a deletion request to the team. Order and payment records are not deleted automatically, and active orders and disputes have to be settled first.</p>
         <form action={requestAccountDeletion} className="mt-4 space-y-3">
-          <label className="block text-sm font-bold text-slate-700">Type "Delete my account" to confirm the request
+          <label className="block text-sm font-bold text-slate-700">Type &quot;Delete my account&quot; to confirm the request
             <input name="confirmation" required autoComplete="off" placeholder="Delete my account" className="mt-2 w-full rounded-xl border border-slate-200 p-3"/>
           </label>
           <button type="submit" className="min-h-12 rounded-xl bg-red-600 px-5 py-3 font-black text-white">Send the deletion request</button>
