@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { setSiteLocale } from "@/components/preference-initializer";
 import { usePathname } from "next/navigation";
 import { UiIcon } from "@/components/ui-icon";
 
@@ -190,6 +191,16 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
           ))}
         </nav>
 
+
+        <section className="mt-4 rounded-2xl border border-slate-100 bg-slate-50 p-3">
+          <div className="mb-2 flex items-center gap-2 text-sm font-black text-[#14213d]">
+            <UiIcon name="languages" size={18} /> Language
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => setSiteLocale("ar")} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">العربية</button>
+            <button type="button" onClick={() => setSiteLocale("en")} className="min-h-11 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold">English</button>
+          </div>
+        </section>
 
         {role && <form action="/api/auth/logout" method="POST" className="mt-auto border-t border-slate-100 pt-4">
           <button type="submit" className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-xl px-3 py-3 text-start font-bold text-red-600 transition hover:bg-red-50">

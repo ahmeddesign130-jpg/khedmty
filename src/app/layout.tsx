@@ -103,8 +103,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   } catch {
     cartCount = 0;
   }
+  // The chosen language, read before anything renders so the first paint is in the
+  // right direction instead of flipping after hydration.
+  const locale = ((await cookies()).get("tg-locale")?.value === "ar" ? "ar" : "en") as "ar" | "en";
+
   return (
-    <html lang="en" dir="ltr" className={`${interfaceFont.variable} ${arabicSans.variable}`}>
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${interfaceFont.variable} ${arabicSans.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { setSiteLocale } from "@/components/preference-initializer";
 import { UiIcon } from "@/components/ui-icon";
 
 type Locale = "ar" | "en";
@@ -51,8 +52,8 @@ export function AppearanceLanguageControls({ userId }: { userId: string }) {
     <section className="settings-surface rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
       <div className="flex items-center gap-3"><span className="ui-icon-tile"><UiIcon name="languages" size={25}/></span><div><h2 className="text-xl font-black text-[#14213d]">Site language</h2><p className="mt-1 text-sm text-slate-500">Change the language and it applies to the site and remembers your choice.</p></div></div>
       <div className="mt-6 grid gap-2 sm:grid-cols-2">
-        <button type="button" onClick={() => save("locale","ar")} aria-pressed={preferences.locale==="ar"} className={`settings-choice rounded-xl border px-3 py-4 font-bold transition ${preferences.locale==="ar"?"is-selected":""}`}>Arabic</button>
-        <button type="button" onClick={() => save("locale","en")} aria-pressed={preferences.locale==="en"} className={`settings-choice rounded-xl border px-3 py-4 font-bold transition ${preferences.locale==="en"?"is-selected":""}`}>English</button>
+        <button type="button" onClick={() => { save("locale","ar"); setSiteLocale("ar"); }} aria-pressed={preferences.locale==="ar"} className={`settings-choice rounded-xl border px-3 py-4 font-bold transition ${preferences.locale==="ar"?"is-selected":""}`}>Arabic</button>
+        <button type="button" onClick={() => { save("locale","en"); setSiteLocale("en"); }} aria-pressed={preferences.locale==="en"} className={`settings-choice rounded-xl border px-3 py-4 font-bold transition ${preferences.locale==="en"?"is-selected":""}`}>English</button>
       </div>
       <div className="mt-7 border-t border-slate-100 pt-6"><h3 className="font-black text-[#14213d]">Site colours</h3><p className="mt-1 text-sm text-slate-500">Coordinated palettes that keep the text readable and the contrast strong.</p>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">{palettes.map(p=><button key={p.id} type="button" onClick={()=>save("palette",p.id)} aria-pressed={preferences.palette===p.id} className={`flex min-h-12 items-center gap-2 rounded-xl border p-3 text-sm font-bold ${preferences.palette===p.id?"is-selected border-slate-400":"border-slate-200"}`}><span className="h-5 w-5 rounded-full" style={{background:p.color}}/>{p.label}</button>)}</div>

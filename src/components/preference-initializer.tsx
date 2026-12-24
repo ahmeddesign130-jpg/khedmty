@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { AR_COPY, AR_KEYS } from "@/lib/ar-copy";
 
 const translations: Record<string, string> = {
   "Togarya": "Togarya",
@@ -468,10 +469,9 @@ function translateText(value: string) {
   const trimmed = value.trim();
   if (translations[trimmed]) return value.replace(trimmed, translations[trimmed]);
   let translated = value;
-  const keys = Object.keys(translations).sort((a, b) => b.length - a.length);
-  for (const key of keys) {
+  for (const key of AR_KEYS) {
     if (key.length > 1 && translated.includes(key)) {
-      translated = translated.split(key).join(translations[key]);
+      translated = translated.split(key).join(AR_COPY[key]);
     }
   }
   return translated;
@@ -497,7 +497,7 @@ function translateDocument(locale: "ar" | "en") {
       // React changed this text node; treat the new value as the source language.
       state.original = current;
     }
-    const nextValue = locale === "en" ? translateText(state.original) : state.original;
+    const nextValue = locale === "ar" ? translateText(state.original) : state.original;
     if (current !== nextValue) node.nodeValue = nextValue;
     state.rendered = nextValue;
   }
@@ -518,7 +518,7 @@ function translateDocument(locale: "ar" | "en") {
       } else if (current !== state.rendered) {
         state.original = current;
       }
-      const nextValue = locale === "en" ? translateText(state.original) : state.original;
+      const nextValue = locale === "ar" ? translateText(state.original) : state.original;
       if (current !== nextValue) element.setAttribute(attr, nextValue);
       state.rendered = nextValue;
     }
@@ -527,11 +527,11 @@ function translateDocument(locale: "ar" | "en") {
 
 export function PreferenceInitializer({ userId }: { userId: string }) {
   useEffect(() => {
-    let locale: "ar" | "en" = "en";
+    let locale: "ar" | "en" = readLocaleCookie();
     const root = document.documentElement;
     try {
       const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}") as { locale?: string; theme?: string; palette?: string; font?: string };
-      locale = "en";
+      locale = saved.locale === "ar" ? "ar" : readLocaleCookie();
       root.dataset.theme = "light";
       root.dataset.palette = saved.palette || "brand";
       root.dataset.font = saved.font || "alexandria";
@@ -545,7 +545,7 @@ export function PreferenceInitializer({ userId }: { userId: string }) {
     const refresh = () => {
       try {
         const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}") as { locale?: string; theme?: string; palette?: string; font?: string };
-        locale = "en";
+        locale = saved.locale === "ar" ? "ar" : readLocaleCookie();
         root.dataset.theme = "light";
         root.dataset.palette = saved.palette || "brand";
         root.dataset.font = saved.font || "alexandria";
@@ -570,4 +570,34 @@ export function PreferenceInitializer({ userId }: { userId: string }) {
     };
   }, [userId]);
   return null;
+}
+
+
+/** The language cookie, so the server can render the right direction on the first byte. */
+export const LOCALE_COOKIE = "tg-locale";
+
+function readLocaleCookie(): "ar" | "en" {
+  if (typeof document === "undefined") return "en";
+  const match = document.cookie.match(/(?:^|; )tg-locale=(ar|en)/);
+  return match && match[1] === "ar" ? "ar" : "en";
+}
+
+/**
+ * Choose the site language.
+ *
+ * The choice is written to a cookie so the next page is served in that direction
+ * before anything renders, and to local storage so the signed-in preference
+ * survives; the change event is what makes the open page translate itself.
+ */
+export function setSiteLocale(locale: "ar" | "en") {
+  document.cookie = `tg-locale=${locale}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+  try {
+    const key = "khedmty-public-preferences";
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    localStorage.setItem(key, JSON.stringify({ ...saved, locale }));
+  } catch {}
+  document.documentElement.lang = locale;
+  document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
+  document.documentElement.dataset.locale = locale;
+  window.dispatchEvent(new Event("khedmty-preferences-change"));
 }
