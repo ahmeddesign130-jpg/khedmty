@@ -4,6 +4,7 @@ import { Icon } from "@/components/ui/icon";
 import { Button, Card, Chip, EmptyState } from "@/components/ui/primitives";
 import { PUBLIC_STORE } from "@/lib/public-store";
 import { ProductThumb } from "@/components/product-thumb";
+import { rankByQuery } from "@/lib/search/match";
 
 export const dynamic = "force-dynamic";
 
@@ -45,23 +46,15 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
 
   let stores: StoreRow[] = [];
   try {
-    stores = await prisma.store.findMany({
-      where: {
-        ...PUBLIC_STORE,
-        ...(q
-          ? {
-              OR: [
-                { name: { contains: q, mode: "insensitive" } },
-                { description: { contains: q, mode: "insensitive" } },
-                { city: { contains: q, mode: "insensitive" } },
-              ],
-            }
-          : {}),
-      },
+    const published = await prisma.store.findMany({
+      where: PUBLIC_STORE,
       orderBy: newestFirst ? { createdAt: "desc" } : { name: "asc" },
       take: 48,
       select: { id: true, slug: true, name: true, description: true, city: true, logoUrl: true, themePrimary: true },
     });
+    // Store names are matched the same way product names are: the shopper's
+    // spelling normalised, and the other language's word for the same thing.
+    stores = q ? rankByQuery(published.map((store) => ({ ...store, extra: store.city })), q) : published;
   } catch {
     stores = [];
   }
@@ -69,22 +62,35 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
   // A shopper types what they want to buy, not the name of a shop. Products are
   // matched by their own name and description, and only from a store the public
   // may see, so a test or unpublished shop cannot surface here.
+  // Matching happens here rather than in the database because the database cannot
+  // fold the alef variants, the teh marbuta or a typo onto one spelling, and it
+  // does not know that عجل and bicycle are the same product. The catalogue is
+  // read once per search and ranked; when it outgrows this, the folded text moves
+  // into a column of its own and this ranking runs over the candidates.
   let products: ProductRow[] = [];
   if (q) {
     try {
-      products = await prisma.storefrontProduct.findMany({
-        where: {
-          isPublished: true,
-          store: PUBLIC_STORE,
-          OR: [
-            { name: { contains: q, mode: "insensitive" } },
-            { description: { contains: q, mode: "insensitive" } },
-          ],
-        },
+      const published = await prisma.storefrontProduct.findMany({
+        where: { isPublished: true, store: PUBLIC_STORE },
         orderBy: { createdAt: "desc" },
-        take: 24,
-        select: { id: true, name: true, price: true, unit: true, imageUrl: true, store: { select: { name: true, slug: true } } },
+        take: 500,
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          price: true,
+          unit: true,
+          imageUrl: true,
+          category: { select: { name: true } },
+          store: { select: { name: true, slug: true } },
+        },
       });
+      products = rankByQuery(
+        published.map((product) => ({ ...product, extra: product.category?.name ?? "" })),
+        q,
+      )
+        .slice(0, 24)
+        .map(({ id, name, price, unit, imageUrl, store }) => ({ id, name, price, unit, imageUrl, store }));
     } catch {
       products = [];
     }
