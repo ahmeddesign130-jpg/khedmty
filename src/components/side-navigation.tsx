@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { setSiteLocale } from "@/components/preference-initializer";
+import { readLocaleCookie, setSiteLocale } from "@/components/preference-initializer";
 import { usePathname } from "next/navigation";
 import { UiIcon } from "@/components/ui-icon";
 
@@ -87,7 +87,9 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}");
-      const nextLocale = "en" as Locale;
+      // The language is the site's choice, not this menu's: read the same cookie
+      // the server rendered from instead of forcing one.
+      const nextLocale: Locale = readLocaleCookie();
       setLocale(nextLocale);
       document.documentElement.lang = nextLocale;
       document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
@@ -98,23 +100,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
     } catch {}
   }, [userId]);
 
-  function savePreferences(nextLocale: Locale) {
-    setLocale(nextLocale);
-    const previous = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}");
-    const value = JSON.stringify({ ...previous, locale: nextLocale });
-    try {
-      localStorage.setItem("khedmty-preferences-" + userId, value);
-      localStorage.setItem("khedmty-public-preferences", value);
-    } catch {}
-    document.documentElement.lang = nextLocale;
-    document.documentElement.dir = nextLocale === "ar" ? "rtl" : "ltr";
-    document.documentElement.dataset.locale = nextLocale;
-    const saved = JSON.parse(localStorage.getItem("khedmty-preferences-" + userId) || localStorage.getItem("khedmty-public-preferences") || "{}");
-    document.documentElement.dataset.theme = saved.theme === "dark" ? "dark" : "light";
-    document.documentElement.dataset.palette = saved.palette || "brand";
-    document.documentElement.dataset.font = saved.font || "alexandria";
-    window.dispatchEvent(new Event("khedmty-preferences-change"));
-  }
+
 
   const links = role ? items[role] : [
     { href: "/", label: "Home", icon: "grid" as const },
@@ -169,7 +155,7 @@ export function SideNavigation({ role, userId }: { role: Role | null; userId: st
           <UiIcon name="menu" size={24} />
         </button>
       {open && <button type="button" aria-label={"Close menu"} onClick={() => setOpen(false)} className="khedmty-menu-backdrop fixed inset-0 z-[80] cursor-default bg-[#14213d]/40 backdrop-blur-[3px]" />}
-      <aside ref={drawerRef} role="dialog" aria-modal="true" inert={!open} id="khedmty-side-menu" dir={"ltr"} aria-label={"Main menu"} aria-hidden={!open}
+      <aside ref={drawerRef} role="dialog" aria-modal="true" inert={!open} id="khedmty-side-menu" dir={locale === "ar" ? "rtl" : "ltr"} aria-label={"Main menu"} aria-hidden={!open}
         data-open={open ? "true" : "false"}
         className="khedmty-side-drawer fixed top-0 z-[90] flex h-[100dvh] w-[min(88vw,360px)] flex-col overflow-y-auto border-slate-100/80 bg-white p-5 shadow-2xl">
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-100 pb-5">

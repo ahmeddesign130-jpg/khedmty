@@ -576,7 +576,7 @@ export function PreferenceInitializer({ userId }: { userId: string }) {
 /** The language cookie, so the server can render the right direction on the first byte. */
 export const LOCALE_COOKIE = "tg-locale";
 
-function readLocaleCookie(): "ar" | "en" {
+export function readLocaleCookie(): "ar" | "en" {
   if (typeof document === "undefined") return "en";
   const match = document.cookie.match(/(?:^|; )tg-locale=(ar|en)/);
   return match && match[1] === "ar" ? "ar" : "en";

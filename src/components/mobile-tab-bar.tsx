@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UiIcon } from "@/components/ui-icon";
+import { readLocaleCookie, setSiteLocale } from "@/components/preference-initializer";
 
 /** Screens that keep their own full-width controls: the dock would sit on them. */
 const HIDDEN_PREFIXES = [
@@ -50,6 +51,7 @@ function isCurrent(pathname: string, href: string) {
 export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number; signedIn: boolean; name?: string }) {
   const pathname = usePathname() || "/";
   const [sheet, setSheet] = useState(false);
+  const [locale, setLocale] = useState<"ar" | "en">("en");
   const hidden = HIDDEN_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix + "/"));
 
   useEffect(() => {
@@ -60,6 +62,18 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
   useEffect(() => {
     setSheet(false);
   }, [pathname]);
+
+  useEffect(() => {
+    setLocale(readLocaleCookie());
+  }, []);
+
+  function chooseLanguage(next: "ar" | "en") {
+    setLocale(next);
+    setSiteLocale(next);
+    // A full load is what makes every page — including the ones rendered on the
+    // server — come back in the chosen language and direction.
+    window.location.reload();
+  }
 
   useEffect(() => {
     if (!sheet) return;
@@ -97,6 +111,13 @@ export function MobileTabBar({ cartCount, signedIn, name }: { cartCount: number;
                   <span>{item.label}</span>
                 </Link>
               ))}
+            </div>
+            <div className="tg-sheet-language">
+              <p className="tg-sheet-language-title"><UiIcon name="languages" size={18} /> Language</p>
+              <div className="tg-sheet-language-row">
+                <button type="button" onClick={() => chooseLanguage("ar")} aria-pressed={locale === "ar"} className={locale === "ar" ? "is-on" : undefined}>العربية</button>
+                <button type="button" onClick={() => chooseLanguage("en")} aria-pressed={locale === "en"} className={locale === "en" ? "is-on" : undefined}>English</button>
+              </div>
             </div>
             {signedIn ? (
               <form action="/api/auth/logout" method="POST" className="tg-sheet-signout">
