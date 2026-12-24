@@ -4,27 +4,27 @@ export type NetworkCode = "INSTAPAY" | "VODAFONE_CASH" | "ORANGE_CASH" | "ETISAL
 const BRAND_IMAGES: Partial<Record<NetworkCode, { src: string; alt: string }>> = {
   INSTAPAY: {
     src: "https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/dd/c3/b9ddc3bb-2ac7-e6ea-757d-011f16583a3a/AppIcon-0-0-1x_U007emarketing-0-11-0-sRGB-0-85-220.png/1024x1024bb.png",
-    alt: "شعار تطبيق InstaPay Egypt",
+    alt: "InstaPay Egypt app logo",
   },
   WE_PAY: {
     src: "https://upload.wikimedia.org/wikipedia/commons/0/0f/We_logo.svg",
-    alt: "شعار شركة WE - Telecom Egypt",
+    alt: "WE - Telecom Egypt logo",
   },
   ETISALAT_CASH: {
     src: "https://fastly.mwm-storage.mwmcdn.com/raw_files/ece7909b-4bd0-4bc8-a70a-3a1a1322ce29",
-    alt: "شعار e& money Egypt",
+    alt: "e& money Egypt logo",
   },
   E_AND_MONEY: {
     src: "https://fastly.mwm-storage.mwmcdn.com/raw_files/ece7909b-4bd0-4bc8-a70a-3a1a1322ce29",
-    alt: "شعار e& money Egypt",
+    alt: "e& money Egypt logo",
   },
   ORANGE_CASH: {
     src: "https://media.egyin.com/ArticleUpload/2025/8/27/d348ecefc59798c34d2b_1816_120113.jpg",
-    alt: "شعار أورنج كاش",
+    alt: "Orange Cash logo",
   },
   VODAFONE_CASH: {
     src: "https://images.alborsaanews.com/2023/03/v77I69VK-1678308983_456_47104_2022vodafonecash.-jpeg.webp",
-    alt: "شعار فودافون كاش",
+    alt: "Vodafone Cash logo",
   },
 };
 

@@ -35,7 +35,7 @@ export function ProductThumb({
     );
   }
 
-  const initial = (store || name || "ت").trim().slice(0, 1);
+  const initial = (store || name || "t").trim().slice(0, 1);
 
   return (
     <div className="gx-thumb" style={{ height, borderRadius: radius }}>
@@ -44,7 +44,7 @@ export function ProductThumb({
       </span>
       {store ? <span className="gx-thumb-store">{store}</span> : null}
       <span className="gx-thumb-note">
-        <Icon name="box" size={14} /> لا توجد صورة بعد
+        <Icon name="box" size={14} /> No image yet
       </span>
     </div>
   );

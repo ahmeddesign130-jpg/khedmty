@@ -40,11 +40,11 @@ export function AddToCart({
         body: JSON.stringify({ action: "add", productId, quantity: 1, seenPrice: price, seenName: name }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "تعذر الإضافة إلى السلة.");
+      if (!response.ok) throw new Error(data.message || "Could not add to the cart.");
       setDone(true);
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "تعذر الإضافة إلى السلة.");
+      setError(cause instanceof Error ? cause.message : "Could not add to the cart.");
     } finally {
       setBusy(false);
     }
@@ -53,7 +53,7 @@ export function AddToCart({
   return (
     <span style={{ display: "grid", gap: 4 }}>
       <button type="button" className={className} onClick={add} disabled={busy || disabled}>
-        {busy ? "جارٍ الإضافة…" : done ? "في السلة ✓" : label}
+        {busy ? "Adding..." : done ? "In the cart ✓" : label}
       </button>
       {error ? (
         <span role="alert" style={{ color: "var(--danger, #b91c1c)", fontSize: "var(--text-xs)" }}>

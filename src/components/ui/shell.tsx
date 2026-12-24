@@ -16,7 +16,7 @@ export function Shell({
   nav,
   user,
   children,
-  searchPlaceholder = "ابحث في لوحة التحكم",
+  searchPlaceholder = "Search the admin console",
 }: {
   nav: NavItem[];
   user: { name: string; role: string };
@@ -52,9 +52,9 @@ export function Shell({
           <div className="gx-side-inner">
             <div className="gx-brand">
               <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
-              <span>{isAdminConsole ? "تجاري · الإدارة" : "Togarya"}</span>
+              <span>{isAdminConsole ? "Togarya · Admin" : "Togarya"}</span>
             </div>
-            <nav className="gx-nav" aria-label="التنقل الرئيسي">
+            <nav className="gx-nav" aria-label="Main navigation">
               {groups.map((group, index) => (
                 <div key={group.name ?? index}>
                   {group.name ? <div className="gx-nav-group">{group.name}</div> : null}
@@ -78,7 +78,7 @@ export function Shell({
             <button
               type="button"
               className="gx-icon-btn gx-menu-btn"
-              aria-label="القائمة"
+              aria-label="Menu"
               aria-expanded={open}
               onClick={() => setOpen((value) => !value)}
             >

@@ -19,23 +19,23 @@ export function QuickSettings() {
   return (
     <div dir="rtl" className="fixed bottom-5 left-5 z-[60]">
       {open && (
-        <div ref={panelRef} id="khedmty-quick-settings" role="region" aria-label="الإعدادات السريعة" className="mb-3 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-2xl">
+        <div ref={panelRef} id="khedmty-quick-settings" role="region" aria-label="Quick settings" className="mb-3 w-64 overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-2xl">
           <div className="rounded-xl bg-[#14213d] px-4 py-3 text-white">
             <p className="text-xs text-orange-300">Togarya</p>
-            <p className="mt-1 font-black">الإعدادات السريعة</p>
+            <p className="mt-1 font-black">Quick settings</p>
           </div>
           <Link onClick={() => setOpen(false)} href="/settings" className="mt-2 flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-[#14213d] hover:bg-orange-50">
-            <UiIcon name="user-cog" size={20} /> إعدادات الحساب
+            <UiIcon name="user-cog" size={20} /> Account settings
           </Link>
           <div className="flex items-center justify-between rounded-xl px-3 py-3 text-sm text-[#14213d]">
-            <span className="flex items-center gap-3 font-bold"><UiIcon name="languages" size={20} /> اللغة</span>
-            <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-black text-orange-700">العربية</span>
+            <span className="flex items-center gap-3 font-bold"><UiIcon name="languages" size={20} /> Language</span>
+            <span className="rounded-full bg-orange-50 px-3 py-1 text-xs font-black text-orange-700">Arabic</span>
           </div>
           <Link onClick={() => setOpen(false)} href="/orders" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-[#14213d] hover:bg-orange-50">
-            <UiIcon name="clipboard-list" size={20} /> الطلبات
+            <UiIcon name="clipboard-list" size={20} /> Orders
           </Link>
           <Link onClick={() => setOpen(false)} href="/settings" className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-[#14213d] hover:bg-orange-50">
-            <UiIcon name="shield" size={20} /> الخصوصية والأمان
+            <UiIcon name="shield" size={20} /> Privacy and security
           </Link>
           <form action="/api/auth/logout" method="POST">
             <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-bold text-red-600 hover:bg-red-50">
@@ -47,7 +47,7 @@ export function QuickSettings() {
       <button
         ref={triggerRef}
         type="button"
-        aria-label={open ? "إغلاق الإعدادات السريعة" : "فتح الإعدادات السريعة"}
+        aria-label={open ? "Close quick settings" : "Open quick settings"}
         aria-controls={open ? "khedmty-quick-settings" : undefined}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}

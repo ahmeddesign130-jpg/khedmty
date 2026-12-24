@@ -27,7 +27,7 @@ export function CartLineControls({ productId, quantity }: { productId: string; q
       <button
         type="button"
         className="gx-btn gx-btn-secondary"
-        aria-label="أنقص الكمية"
+        aria-label="Decrease the quantity"
         disabled={busy || quantity <= 1}
         onClick={() => call("set", quantity - 1)}
         style={{ minWidth: 40, padding: "0 10px" }}
@@ -38,7 +38,7 @@ export function CartLineControls({ productId, quantity }: { productId: string; q
       <button
         type="button"
         className="gx-btn gx-btn-secondary"
-        aria-label="زد الكمية"
+        aria-label="Increase the quantity"
         disabled={busy || quantity >= 99}
         onClick={() => call("set", quantity + 1)}
         style={{ minWidth: 40, padding: "0 10px" }}
@@ -52,7 +52,7 @@ export function CartLineControls({ productId, quantity }: { productId: string; q
         onClick={() => call("remove")}
         style={{ marginInlineStart: "auto" }}
       >
-        إزالة
+        Remove
       </button>
     </div>
   );

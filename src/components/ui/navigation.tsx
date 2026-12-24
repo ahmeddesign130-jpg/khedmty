@@ -24,9 +24,9 @@ export function Pagination({
   };
   const pages = [page - 1, page, page + 1].filter((value) => value >= 1 && value <= pageCount);
   return (
-    <nav className="gx-pager" aria-label="التنقل بين الصفحات">
+    <nav className="gx-pager" aria-label="Page navigation">
       {page > 1 ? (
-        <Link className="gx-pager-btn" href={href(page - 1)} aria-label="السابق">
+        <Link className="gx-pager-btn" href={href(page - 1)} aria-label="Previous">
           <Icon name="arrowLeft" size={16} style={{ transform: "scaleX(-1)" }} />
         </Link>
       ) : null}
@@ -41,12 +41,12 @@ export function Pagination({
         </Link>
       ))}
       {page < pageCount ? (
-        <Link className="gx-pager-btn" href={href(page + 1)} aria-label="التالي">
+        <Link className="gx-pager-btn" href={href(page + 1)} aria-label="Next">
           <Icon name="arrowLeft" size={16} />
         </Link>
       ) : null}
       <span className="gx-pager-count">
-        صفحة {page} من {pageCount}
+        Page {page} of {pageCount}
       </span>
     </nav>
   );
@@ -88,7 +88,7 @@ export function FilterBar({
         </label>
       ))}
       <button type="submit" className="gx-btn gx-btn-secondary">
-        تطبيق
+        Apply
       </button>
     </form>
   );
@@ -103,7 +103,7 @@ export function Tabs({
   active: string;
 }) {
   return (
-    <nav className="gx-tabs" aria-label="أقسام الصفحة">
+    <nav className="gx-tabs" aria-label="Page sections">
       {items.map((item) => (
         <Link key={item.href} href={item.href} className="gx-tab" aria-current={item.href === active ? "page" : undefined}>
           {item.label}

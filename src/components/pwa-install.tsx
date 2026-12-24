@@ -8,7 +8,7 @@ type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ 
 const DISMISSED_KEY = "togarya-install-dismissed";
 
 /**
- * "Install تجاري on this device".
+ * "Install Togarya on this device".
  *
  * Chrome and Android offer a real install prompt, so the button asks the browser
  * to show it. Safari on an iPhone never offers one: there the card says what to
@@ -68,19 +68,19 @@ export function PwaInstall() {
   if (hidden) return null;
 
   return (
-    <div className="pwa-install" role="region" aria-label="تثبيت التطبيق">
+    <div className="pwa-install" role="region" aria-label="Install the app">
       <span className="pwa-install-icon"><UiIcon name="plus-circle" size={20} /></span>
       <div className="pwa-install-text">
-        <strong>ثبّت تجاري على جهازك</strong>
+        <strong>Install Togarya on your device</strong>
         <span>
           {ios
-            ? "من سفاري: زرار المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»."
-            : "يفتح من الشاشة الرئيسية زي أي تطبيق، من غير شريط المتصفح."}
+            ? "From Safari: the share button ⬆️, then Add to Home Screen."
+            : "It opens from the home screen like any app, without the browser bar."}
         </span>
       </div>
       {ios ? null : (
         <button type="button" className="pwa-install-go" onClick={install}>
-          تثبيت
+          Install
         </button>
       )}
       <button type="button" className="pwa-install-close" aria-label="Close" onClick={dismiss}>

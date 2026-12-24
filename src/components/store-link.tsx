@@ -34,13 +34,13 @@ export default function StoreLink({
   const body = (
     <>
       <span className="store-link-label">
-        <Icon name="store" size={16} /> رابط متجرك
+        <Icon name="store" size={16} /> Your store link
       </span>
       <a className="store-link-url" href={path} dir="ltr">
         {full}
       </a>
       <button type="button" className="gx-btn gx-btn-secondary" onClick={copy} data-copied={copied}>
-        {copied ? <><Icon name="check" size={16} /> تم النسخ</> : "نسخ الرابط"}
+        {copied ? <><Icon name="check" size={16} /> Copied</> : "Copy the link"}
       </button>
     </>
   );
