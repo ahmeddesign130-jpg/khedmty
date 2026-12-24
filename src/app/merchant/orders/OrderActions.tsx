@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 
 const NEXT: Record<string, { status: string; label: string }[]> = {
   PENDING_PAYMENT: [
-    { status: "PAID", label: "تأكيد الدفع" },
+    { status: "PAID", label: "Confirm the payment" },
     { status: "CANCELLED", label: "Cancel" },
   ],
   PAID: [
-    { status: "PREPARING", label: "بدء التجهيز" },
+    { status: "PREPARING", label: "Start preparing" },
     { status: "CANCELLED", label: "Cancel" },
   ],
   PREPARING: [
@@ -30,7 +30,7 @@ export default function OrderActions({ orderId, status }: { orderId: string; sta
   const options = NEXT[status] || [];
 
   async function move(next: string, label: string) {
-    if (next === "CANCELLED" && !window.confirm(`إلغاء الطلب؟ لا يمكن التراجع.`)) return;
+    if (next === "CANCELLED" && !window.confirm(`Cancel the order? This cannot be undone.`)) return;
     setBusy(true);
     setError("");
     try {
@@ -40,10 +40,10 @@ export default function OrderActions({ orderId, status }: { orderId: string; sta
         body: JSON.stringify({ status: next }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || `تعذر تنفيذ "${label}".`);
+      if (!response.ok) throw new Error(data.message || `Could not run "${label}".`);
       router.refresh();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "تعذر تنفيذ الطلب.");
+      setError(cause instanceof Error ? cause.message : "The request could not be completed.");
     } finally {
       setBusy(false);
     }

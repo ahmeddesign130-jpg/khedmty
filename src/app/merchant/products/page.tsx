@@ -9,7 +9,7 @@ import ProductManager from "./ProductManager";
 import { MerchantNoStore } from "@/components/merchant-no-store";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "منتجات متجري | تجاري", robots: { index: false, follow: false } };
+export const metadata = { title: "My store products | Togarya", robots: { index: false, follow: false } };
 
 /**
  * The merchant's own catalogue.
@@ -55,7 +55,7 @@ export default async function MerchantProducts() {
   ]);
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
@@ -64,19 +64,19 @@ export default async function MerchantProducts() {
             <span>Togarya for merchants</span>
           </Link>
           <Link className="gx-link" href="/open-store/status" style={{ marginInlineStart: "auto" }}>
-            <Icon name="store" size={16} /> حالة المتجر
+            <Icon name="store" size={16} /> Store status
           </Link>
         </div>
 
         <PageTitle
-          title="منتجات متجري"
-          subtitle={`${store.name} · المنتج لا يظهر للعملاء حتى تنشره.`}
+          title="My store products"
+          subtitle={`${store.name} · a product stays hidden from customers until you publish it.`}
         />
 
         {store.status === "ACTIVE" ? <StoreLink slug={store.slug} /> : null}
 
         <Card>
-          <CardHead title={`المنتجات (${products.length})`} />
+          <CardHead title={`Products (${products.length})`} />
           <ProductManager products={products} categories={categories} storeStatus={store.status} suspendedReason={store.suspendedReason} storeSlug={store.slug} />
         </Card>
       </div>

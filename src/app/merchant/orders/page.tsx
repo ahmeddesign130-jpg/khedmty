@@ -10,7 +10,7 @@ import OrderActions from "./OrderActions";
 import { MerchantNoStore } from "@/components/merchant-no-store";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "طلبات متجري | تجاري", robots: { index: false, follow: false } };
+export const metadata = { title: "My store orders | Togarya", robots: { index: false, follow: false } };
 
 const LABEL: Record<string, string> = {
   PENDING_PAYMENT: "Awaiting payment",
@@ -50,7 +50,7 @@ export default async function MerchantOrders() {
   });
 
   return (
-    <main dir="rtl" className="gx-shell gx-market">
+    <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
@@ -59,19 +59,19 @@ export default async function MerchantOrders() {
             <span>Togarya for merchants</span>
           </Link>
           <Link className="gx-link" href="/merchant/products" style={{ marginInlineStart: "auto" }}>
-            <Icon name="box" size={16} /> المنتجات
+            <Icon name="box" size={16} /> Products
           </Link>
         </div>
 
-        <PageTitle title="طلبات متجري" subtitle={`${store.name} · كل طلب هنا يخص متجرك وحده.`} />
+        <PageTitle title="My store orders" subtitle={`${store.name} · every order here belongs to your store`} />
 
         <Card>
-          <CardHead title={`الطلبات (${orders.length})`} />
+          <CardHead title={`Orders (${orders.length})`} />
           {orders.length === 0 ? (
             <EmptyState
               icon="cart"
-              title="لا طلبات بعد"
-              body="أول طلب يضعه عميل في متجرك يظهر هنا بالتفاصيل والعنوان، وتحرّكه من مدفوع إلى تجهيز ثم شحن ثم تسليم."
+              title="No orders yet"
+              body="The first order a customer places in your store appears here with its details and address; move it from paid to preparing, then shipped, then delivered."
             />
           ) : (
             <div style={{ display: "grid", gap: "var(--s-3)", padding: "var(--s-3)" }}>
@@ -95,7 +95,7 @@ export default async function MerchantOrders() {
                       </li>
                     ))}
                   </ul>
-                  {order.addressText ? <div style={{ fontSize: "var(--text-sm)" }}>العنوان: {order.addressText}</div> : null}
+                  {order.addressText ? <div style={{ fontSize: "var(--text-sm)" }}>Address: {order.addressText}</div> : null}
                   {order.customerPhone ? (
                     <div style={{ fontSize: "var(--text-sm)", direction: "ltr", textAlign: "right" }}>
                       <a className="gx-link" href={`tel:${order.customerPhone}`}>
@@ -103,7 +103,7 @@ export default async function MerchantOrders() {
                       </a>
                     </div>
                   ) : null}
-                  {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>ملاحظة العميل: {order.customerNote}</div> : null}
+                  {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>Customer note: {order.customerNote}</div> : null}
                   <OrderActions orderId={order.id} status={order.status} />
                 </div>
               ))}

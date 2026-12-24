@@ -18,21 +18,21 @@ export function MerchantNoStore({ name }: { name?: string | null }) {
         <Card>
           <div style={{ padding: "var(--s-5)", display: "grid", gap: "var(--s-3)" }}>
             <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800 }}>
-              {name ? `أهلًا ${name}` : "أهلًا بيك"}
+              {name ? `Welcome, ${name}` : "Welcome"}
             </h1>
             <p style={{ color: "var(--ink-muted)", lineHeight: 1.9 }}>
-              حسابك جاهز، لكن المتجر لسه مش متفعّل. المتجر بيبدأ بعد دفع الاشتراك وموافقة الإدارة على التحويل.
+              Your account is ready, but the store is not active yet. It starts once the subscription is paid and the team approves the transfer.
             </p>
             <ol style={{ paddingInlineStart: 20, color: "var(--ink-muted)", lineHeight: 2 }}>
-              <li>ادفع اشتراك المتجر وارفع صورة الإيصال.</li>
-              <li>الإدارة تراجع التحويل.</li>
-              <li>بعد الموافقة تكمّل بيانات متجرك ويظهر للعملاء.</li>
+              <li>Pay the store subscription and upload the receipt photo.</li>
+              <li>The team reviews the transfer.</li>
+              <li>After approval you complete your store details and it appears to customers.</li>
             </ol>
             <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-              <Button href="/open-store/payment">ادفع الاشتراك</Button>
-              <Button href="/open-store/status" variant="secondary">حالة الطلب</Button>
+              <Button href="/open-store/payment">Pay the subscription</Button>
+              <Button href="/open-store/status" variant="secondary">Request status</Button>
             </div>
-            <Link href="/account" className="gx-link">العودة لحسابي</Link>
+            <Link href="/account" className="gx-link">Back to my account</Link>
           </div>
         </Card>
       </div>

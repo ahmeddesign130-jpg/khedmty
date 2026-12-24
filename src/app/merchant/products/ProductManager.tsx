@@ -55,11 +55,11 @@ export default function ProductManager({
         body: body ? JSON.stringify(body) : undefined,
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "تعذر تنفيذ الطلب.");
+      if (!response.ok) throw new Error(data.message || "The request could not be completed.");
       router.refresh();
       return true;
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "تعذر تنفيذ الطلب.");
+      setError(cause instanceof Error ? cause.message : "The request could not be completed.");
       return false;
     } finally {
       setBusy(false);
@@ -80,7 +80,7 @@ export default function ProductManager({
     });
     if (ok) {
       form.reset();
-      setNotice("تمت إضافة المنتج. انشره ليظهر للعملاء.");
+      setNotice("Product added. Publish it to show it to customers.");
     }
   }
 
@@ -90,24 +90,23 @@ export default function ProductManager({
       {notice ? <div className="gx-alert gx-alert-ok">{notice}</div> : null}
       {suspended ? (
         <div className="gx-alert gx-alert-error">
-          متجرك موقوف الآن ولا يراه العملاء. السبب: {suspendedReason || "غير مسجّل"}. لا يمكنك النشر أو البيع حتى يُعاد
-          تفعيل المتجر، ومنتجاتك وأسعارك محفوظة كما هي.
+          Your store is suspended and customers cannot see it. Reason: {suspendedReason || "Not listed"}. You cannot publish or sell until the store is active again, and your products and prices stay as they are.
         </div>
       ) : storeStatus !== "ACTIVE" ? (
         <div className="gx-alert gx-alert-warn">
-          المتجر لم يُفعّل بعد، فالمنتجات المنشورة لا يراها العملاء حتى يتم اعتماد الاشتراك. يمكنك تجهيز القائمة الآن.
+          The store is not active yet, so customers do not see published products until the subscription is approved. You can prepare the list now.
         </div>
       ) : null}
 
       <form onSubmit={add} style={{ display: "grid", gap: "var(--s-2)" }}>
-        <input name="name" required minLength={2} placeholder="اسم المنتج" aria-label="اسم المنتج" className="gx-input" />
+        <input name="name" required minLength={2} placeholder="Product name" aria-label="Product name" className="gx-input" />
         <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-          <input name="price" required type="number" min={1} step={1} placeholder="السعر بالجنيه" aria-label="السعر" className="gx-input" style={{ flex: "1 1 160px" }} />
-          <input name="unit" placeholder="الوحدة (قطعة، كيلو…)" aria-label="الوحدة" className="gx-input" style={{ flex: "1 1 160px" }} />
+          <input name="price" required type="number" min={1} step={1} placeholder="Price in pounds" aria-label="Price" className="gx-input" style={{ flex: "1 1 160px" }} />
+          <input name="unit" placeholder="Unit (piece, kilo...)" aria-label="Unit" className="gx-input" style={{ flex: "1 1 160px" }} />
         </div>
         {categories.length ? (
-          <select name="categoryId" defaultValue="" aria-label="القسم" className="gx-input">
-            <option value="">بدون قسم</option>
+          <select name="categoryId" defaultValue="" aria-label="Category" className="gx-input">
+            <option value="">No category</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -115,35 +114,35 @@ export default function ProductManager({
             ))}
           </select>
         ) : null}
-        <input name="description" placeholder="Short description (optional)" aria-label="الوصف" className="gx-input" />
-        <input name="imageUrl" placeholder="رابط صورة عام يبدأ بـ https (اختياري)" aria-label="رابط الصورة" className="gx-input" />
+        <input name="description" placeholder="Short description (optional)" aria-label="Description" className="gx-input" />
+        <input name="imageUrl" placeholder="Public image link starting with https (optional)" aria-label="Image link" className="gx-input" />
         <button type="submit" className="gx-btn gx-btn-primary" disabled={busy || suspended}>
-          {busy ? "Saving..." : "إضافة منتج"}
+          {busy ? "Saving..." : "Add a product"}
         </button>
       </form>
 
       {products.length === 0 ? (
-        <p style={{ color: "var(--ink-muted)" }}>لا منتجات بعد. أضف أول منتج من النموذج أعلاه.</p>
+        <p style={{ color: "var(--ink-muted)" }}>No products yet. Add the first one with the form above.</p>
       ) : (
         <div style={{ display: "grid", gap: "var(--s-2)" }}>
           {products.map((product) => (
             <div key={product.id} className="gx-card" style={{ padding: "var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
               <div style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap" }}>
                 <strong>{product.name}</strong>
-                <span>{product.price} ج.م</span>
+                <span>EGP {product.price}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{product.unit}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                  {product.category?.name || "بدون قسم"}
+                  {product.category?.name || "No category"}
                 </span>
                 <span className={`gx-chip ${product.isPublished ? "gx-chip-ok" : "gx-chip-warn"}`}>
-                  {product.isPublished ? "منشور" : "Not published"}
+                  {product.isPublished ? "Published" : "Not published"}
                 </span>
               </div>
               <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
                 {categories.length ? (
                   <select
                     className="gx-input"
-                    aria-label={`قسم ${product.name}`}
+                    aria-label={`Category for ${product.name}`}
                     defaultValue={product.categoryId || ""}
                     disabled={busy}
                     onChange={(event) =>
@@ -151,7 +150,7 @@ export default function ProductManager({
                     }
                     style={{ flex: "0 1 180px" }}
                   >
-                    <option value="">بدون قسم</option>
+                    <option value="">No category</option>
                     {categories.map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.name}
@@ -165,22 +164,22 @@ export default function ProductManager({
                   disabled={busy || suspended}
                   onClick={() => call(`/api/merchant/products/${product.id}`, "PATCH", { isPublished: !product.isPublished })}
                 >
-                  {product.isPublished ? "إخفاء من المتجر" : "نشر في المتجر"}
+                  {product.isPublished ? "Hide from the store" : "Publish in the store"}
                 </button>
                 <button
                   type="button"
                   className="gx-btn gx-btn-secondary"
                   disabled={busy}
                   onClick={() => {
-                    if (!window.confirm(`حذف "${product.name}" من قائمة المنتجات؟`)) return;
+                    if (!window.confirm(`Delete "${product.name}" from the product list?`)) return;
                     call(`/api/merchant/products/${product.id}`, "DELETE");
                   }}
                 >
-                  حذف
+                  Delete
                 </button>
                 {product.isPublished && storeStatus === "ACTIVE" ? (
                   <a className="gx-link" href={`/store/${encodeURIComponent(storeSlug)}`} target="_blank" rel="noreferrer">
-                    عرض في المتجر
+                    View in the store
                   </a>
                 ) : null}
               </div>
