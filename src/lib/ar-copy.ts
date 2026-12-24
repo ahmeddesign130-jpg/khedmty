@@ -8,6 +8,23 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "Togarya for merchants": "تجاري لأصحاب المتاجر",
+  "Your account is ready, but the store is not active yet. It starts once the subscription is paid and the team approves the transfer.": "حسابك جاهز، لكن المتجر لسه مش مفعّل. التفعيل يبدأ بعد دفع الاشتراك وموافقة الفريق على التحويل.",
+  "Pay the store subscription and upload the receipt photo.": "ادفع اشتراك المتجر وارفع صورة الإيصال.",
+  "The team reviews the transfer.": "الفريق يراجع التحويل.",
+  "After approval you complete your store details and it appears to customers.": "بعد الموافقة تكمّل بيانات متجرك ويظهر للعملاء.",
+  "Pay the subscription": "ادفع الاشتراك",
+  "Request status": "اطلب حالة المتجر",
+  "The store is not active yet, so customers do not see published products until the subscription is approved. You can prepare the list now.": "المتجر لسه مش مفعّل، فالعملاء مش هيشوفوا المنتجات المنشورة لحد ما الاشتراك يتعتمد. تقدر تجهّز القائمة من دلوقتي.",
+  "No products yet. Add the first one with the form above.": "مفيش منتجات لسه. ضيف أول منتج من الفورم فوق.",
+  "No category": "بدون قسم",
+  "Product name": "اسم المنتج",
+  "Price in pounds": "السعر بالجنيه",
+  "Unit (piece, kilo...)": "الوحدة (قطعة، كيلو...)",
+  "Short description (optional)": "وصف قصير (اختياري)",
+  "Public image link starting with https (optional)": "رابط صورة يبدأ بـ https (اختياري)",
+  "Add a product": "إضافة منتج",
+
   "Show password": "إظهار كلمة المرور",
   "Hide password": "إخفاء كلمة المرور",
   "Sign in with a passkey": "الدخول بمفتاح المرور",
