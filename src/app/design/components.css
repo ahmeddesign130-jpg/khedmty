@@ -234,7 +234,21 @@ main .gx-search input:not([type="checkbox"]):not([type="radio"]),
 .gx-toast-error { background: var(--danger); }
 
 /* ---- Public marketplace chrome ------------------------------------------ */
-.gx-public-head { position: relative; z-index: 2; background: var(--surface-inverse); color: #fff; }
+/* The header stays within reach: it sticks to the top, steps out of the way while
+   the page is moving, and returns as soon as the scrolling stops. */
+.gx-public-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-inverse);
+  color: #fff;
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+html[data-header-hidden="true"] .gx-public-head { transform: translateY(-102%); }
+html[data-header-hidden="false"] .gx-public-head { box-shadow: 0 10px 24px rgb(8 15 25 / 14%); }
+@media (prefers-reduced-motion: reduce) {
+  .gx-public-head { transition: none; }
+}
 .gx-public-bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); max-width: 1280px; margin: 0 auto; }
 .gx-public-bar .gx-brand { color: #fff; padding: 0; }
 .gx-public-bar .gx-brand-mark { background: #fff; color: var(--surface-inverse); }
