@@ -469,11 +469,16 @@ function translateText(value: string) {
   // The Arabic copy is the only direction this runs in now. The older map above
   // reads Arabic to English, so consulting it here turned English "Sign in" into
   // English "Log in" and left the heading untranslated.
+  const trimmed = value.trim();
+  const exact = AR_COPY[trimmed];
+  if (exact) return value.replace(trimmed, exact);
+  // Only long phrases are replaced inside a sentence. A short one ("Sign in")
+  // used to land in the middle of an English sentence and leave it half Arabic,
+  // which reads worse than leaving that sentence in English.
   let translated = value;
   for (const key of AR_KEYS) {
-    if (key.length > 1 && translated.includes(key)) {
-      translated = translated.split(key).join(AR_COPY[key]);
-    }
+    if (key.length < 14) continue;
+    if (translated.includes(key)) translated = translated.split(key).join(AR_COPY[key]);
   }
   return translated;
 }
