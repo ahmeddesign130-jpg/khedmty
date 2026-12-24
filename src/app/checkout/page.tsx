@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
+import { paymentMethods, selectableMethods } from "@/lib/payment-methods";
+import PaymentMethodPicker from "@/components/payment-method-picker";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -38,6 +40,9 @@ async function placeOrder(formData: FormData) {
   const address = String(formData.get("address") || "").trim();
   const phone = String(formData.get("phone") || "").replace(/[\s-]/g, "");
   const note = String(formData.get("note") || "").trim().slice(0, 400);
+  const requestedMethod = String(formData.get("paymentMethod") || "CASH");
+  const allowed = selectableMethods();
+  const paymentMethod = allowed.includes(requestedMethod as never) ? requestedMethod : "CASH";
 
   if (address.length < 10) {
     redirect(`/checkout?error=${encodeURIComponent("Enter the delivery address in full: street, area and building number.")}`);
@@ -95,6 +100,7 @@ async function placeOrder(formData: FormData) {
           deliveryFee: null,
           total: goodsTotal,
           status: "AWAITING_DELIVERY",
+          paymentMethod,
           addressText: address,
           customerPhone: phone,
           customerNote: note || null,
@@ -189,6 +195,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                     style={{ padding: "10px 12px", borderRadius: 10, border: "1px solid var(--field-border)", font: "inherit" }}
                   />
                 </label>
+                <PaymentMethodPicker methods={paymentMethods()} />
                 <button
                   type="submit"
                   className="gx-btn gx-btn-primary"

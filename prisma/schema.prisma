@@ -805,6 +805,10 @@ model StoreOrder {
   /// read from the account later, so the merchant always sees what was agreed.
   customerPhone String?
   customerNote  String?          @db.Text
+  /// How the customer chose to pay. CASH is the only method that completes today;
+  /// the online methods only appear once the provider credentials exist, and the
+  /// charge itself stays off until the payment step is approved.
+  paymentMethod String           @default("CASH")
   placedAt      DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   lines         StoreOrderLine[]

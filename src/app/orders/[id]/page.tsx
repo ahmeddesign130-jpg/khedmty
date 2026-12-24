@@ -52,6 +52,7 @@ export default async function OrderPage({
       status: true,
       goodsTotal: true,
       deliveryFee: true,
+      paymentMethod: true,
       total: true,
       addressText: true,
       customerPhone: true,
@@ -103,6 +104,8 @@ export default async function OrderPage({
               <span>{order.goodsTotal} EGP</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span style={{ color: "var(--ink-muted)" }}>Payment</span>
+              <span>{order.paymentMethod === "CASH" ? "Cash on delivery" : order.paymentMethod.replace(/_/g, " ")}</span>
               <span style={{ color: "var(--ink-muted)" }}>Delivery</span>
               <span>{order.deliveryFee === null ? "Waiting for the store to quote it" : `${order.deliveryFee} EGP`}</span>
             </div>
