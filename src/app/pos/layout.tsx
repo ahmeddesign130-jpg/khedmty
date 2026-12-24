@@ -6,8 +6,8 @@ import { PRODUCT } from "@/config/product.mjs";
  * and it is never indexed or shared as a public page.
  */
 export const metadata: Metadata = {
-  title: `${PRODUCT.nameAr} | نظام نقاط البيع`,
-  description: "نظام نقاط بيع لإدارة الكاشير والفواتير والمنتجات والمخزون والمشتريات وتقارير المتجر.",
+  title: `${PRODUCT.name} | Point of sale`,
+  description: "A point of sale for the cashier, the invoices, the products, the stock, the purchases and the store reports.",
   robots: { index: false, follow: false, nocache: true },
 };
 

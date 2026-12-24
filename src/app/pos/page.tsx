@@ -8,17 +8,17 @@ import { Alert, Button, Card, CardHead, CardLink, Chip, EmptyState, PageTitle, S
 export const dynamic = "force-dynamic";
 
 const nav: NavItem[] = [
-  { href: "/pos", label: "لوحة التحكم", icon: "home", group: "Store" },
-  { href: "/pos/sales", label: "الكاشير", icon: "cart", group: "Store" },
-  { href: "/pos/sales/history", label: "الفواتير", icon: "receipt", group: "Store" },
-  { href: "/pos/products", label: "المنتجات", icon: "box", group: "المخزون" },
-  { href: "/pos/inventory", label: "حركة المخزون", icon: "chart", group: "المخزون" },
-  { href: "/pos/purchases", label: "المشتريات", icon: "truck", group: "المخزون" },
-  { href: "/pos/suppliers", label: "الموردون", icon: "store", group: "المخزون" },
-  { href: "/pos/expenses", label: "المصروفات", icon: "wallet", group: "المال" },
-  { href: "/pos/reports", label: "التقارير", icon: "chart", group: "المال" },
-  { href: "/pos/staff", label: "الموظفون", icon: "users", group: "الإدارة" },
-  { href: "/pos/settings", label: "Settings", icon: "settings", group: "الإدارة" },
+  { href: "/pos", label: "Dashboard", icon: "home", group: "Store" },
+  { href: "/pos/sales", label: "Cashier", icon: "cart", group: "Store" },
+  { href: "/pos/sales/history", label: "Invoices", icon: "receipt", group: "Store" },
+  { href: "/pos/products", label: "Products", icon: "box", group: "Stock" },
+  { href: "/pos/inventory", label: "Stock movements", icon: "chart", group: "Stock" },
+  { href: "/pos/purchases", label: "Purchases", icon: "truck", group: "Stock" },
+  { href: "/pos/suppliers", label: "Suppliers", icon: "store", group: "Stock" },
+  { href: "/pos/expenses", label: "Expenses", icon: "wallet", group: "Money" },
+  { href: "/pos/reports", label: "Reports", icon: "chart", group: "Money" },
+  { href: "/pos/staff", label: "Staff", icon: "users", group: "Administration" },
+  { href: "/pos/settings", label: "Settings", icon: "settings", group: "Administration" },
 ];
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -69,47 +69,47 @@ export default async function PosDashboard() {
   const series = [...buckets.values()];
 
   return (
-    <Shell nav={nav} user={{ name: user.displayName || "مدير المتجر", role: user.role === "SUPER_ADMIN" ? "إدارة عليا" : "Store manager" }}>
+    <Shell nav={nav} user={{ name: user.displayName || "Store manager", role: user.role === "SUPER_ADMIN" ? "Owner" : "Store manager" }}>
       <PageTitle
-        title={settings?.storeName || "متجري"}
-        subtitle="مبيعات ومخزون وحسابات في مكان واحد"
-        action={<Button href="/pos/sales">＋ فتح شاشة الكاشير</Button>}
+        title={settings?.storeName || "My store"}
+        subtitle="Sales, stock and accounts in one place"
+        action={<Button href="/pos/sales">＋ Open the cashier</Button>}
       />
 
       {!openSession ? (
         <Alert tone="warn">
-          لا توجد وردية مفتوحة الآن. افتح الوردية من شاشة الكاشير لتسجيل المبيعات النقدية في الخزنة.
+          No shift is open right now. Open the shift from the cashier screen to record cash sales in the till.
         </Alert>
       ) : null}
 
       <div className="gx-stats">
         <StatCard
-          label="مبيعات اليوم"
+          label="Sales today"
           value={money(todayTotal)}
           delta={{
             value: `${Math.abs(change).toFixed(1)}%`,
             direction: change > 0 ? "up" : change < 0 ? "down" : "flat",
-            label: "عن أمس",
+            label: "vs yesterday",
           }}
           points={series}
           icon="wallet"
         />
-        <StatCard label="فواتير اليوم" value={formatNumber(salesCount)} unit="فاتورة" note={`متوسط ${money(salesCount ? todayTotal / salesCount : 0)}`} icon="receipt" />
-        <StatCard label="نواقص المخزون" value={formatNumber(lowStock)} unit="منتج" note="عند حد التنبيه أو أقل" icon="alert" />
-        <StatCard label="المنتجات النشطة" value={formatNumber(productsCount)} unit="منتج" note={`${formatNumber(activeSuppliers)} مورد مسجل`} icon="box" />
+        <StatCard label="Invoices today" value={formatNumber(salesCount)} unit="Invoice" note={`Average ${money(salesCount ? todayTotal / salesCount : 0)}`} icon="receipt" />
+        <StatCard label="Stock running low" value={formatNumber(lowStock)} unit="Product" note="At or below the alert level" icon="alert" />
+        <StatCard label="Active products" value={formatNumber(productsCount)} unit="Product" note={`${formatNumber(activeSuppliers)} suppliers registered`} icon="box" />
       </div>
 
       <Card>
-        <CardHead title="آخر الفواتير" action={<CardLink href="/pos/sales/history">الكل ←</CardLink>} />
+        <CardHead title="Latest invoices" action={<CardLink href="/pos/sales/history">All ←</CardLink>} />
         {recentSales.length ? (
           <div className="gx-table-wrap">
             <table className="gx-table">
               <thead>
                 <tr>
-                  <th>الفاتورة</th>
-                  <th>العميل</th>
-                  <th>التاريخ</th>
-                  <th>الحالة</th>
+                  <th>Invoice</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Status</th>
                   <th>Total</th>
                 </tr>
               </thead>
@@ -117,10 +117,10 @@ export default async function PosDashboard() {
                 {recentSales.map((sale) => (
                   <tr key={sale.id}>
                     <td>{sale.invoiceNo}</td>
-                    <td>{sale.customerName || "عميل نقدي"}</td>
+                    <td>{sale.customerName || "Cash customer"}</td>
                     <td style={{ color: "var(--ink-muted)" }}>{formatDateTime(sale.createdAt)}</td>
                     <td>
-                      <Chip tone={sale.status === "COMPLETED" ? "ok" : "warn"}>{sale.status === "COMPLETED" ? "مدفوعة" : "آجل"}</Chip>
+                      <Chip tone={sale.status === "COMPLETED" ? "ok" : "warn"}>{sale.status === "COMPLETED" ? "Paid" : "On credit"}</Chip>
                     </td>
                     <td className="gx-num">{money(sale.total)}</td>
                   </tr>
@@ -131,24 +131,24 @@ export default async function PosDashboard() {
         ) : (
           <EmptyState
             icon="receipt"
-            title="لا توجد فواتير بعد"
-            body="أول عملية بيع من شاشة الكاشير ستظهر هنا مع حالتها وإجماليها."
-            action={<Button href="/pos/sales" variant="secondary">افتح الكاشير</Button>}
+            title="No invoices yet"
+            body="The first sale from the cashier screen appears here with its status and total."
+            action={<Button href="/pos/sales" variant="secondary">Open the cashier</Button>}
           />
         )}
       </Card>
 
       <Card>
-        <CardHead title="يحتاج انتباهك" action={<CardLink href="/pos/products?filter=low">المخزون ←</CardLink>} />
+        <CardHead title="Needs your attention" action={<CardLink href="/pos/products?filter=low">Stock ←</CardLink>} />
         {lowStock ? (
           <div className="gx-table-wrap">
             <table className="gx-table">
               <thead>
                 <tr>
-                  <th>المنتج</th>
-                  <th>الكمية</th>
-                  <th>حد التنبيه</th>
-                  <th>الحالة</th>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Alert level</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
@@ -161,7 +161,7 @@ export default async function PosDashboard() {
                       <td className="gx-num">{formatNumber(item.stockQuantity)}</td>
                       <td className="gx-num">{formatNumber(item.minStock)}</td>
                       <td>
-                        <Chip tone={item.stockQuantity === 0 ? "danger" : "warn"}>{item.stockQuantity === 0 ? "نفد" : "قريب من النفاد"}</Chip>
+                        <Chip tone={item.stockQuantity === 0 ? "danger" : "warn"}>{item.stockQuantity === 0 ? "Out" : "Nearly out"}</Chip>
                       </td>
                     </tr>
                   ))}
@@ -169,7 +169,7 @@ export default async function PosDashboard() {
             </table>
           </div>
         ) : (
-          <EmptyState icon="check" title="المخزون في أمان" body="لا يوجد صنف عند حد التنبيه الآن. ستظهر هنا أي أصناف تحتاج طلب." />
+          <EmptyState icon="check" title="Stock is fine" body="No item is at its alert level right now. Anything that needs ordering appears here." />
         )}
       </Card>
     </Shell>

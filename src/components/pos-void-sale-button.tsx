@@ -9,15 +9,15 @@ export function PosVoidSaleButton({ saleId }: { saleId: string }) {
 
   async function reverse(action: "VOID" | "REFUND") {
     const promptText = action === "REFUND"
-      ? "اكتب سبب المرتجع الكامل:"
-      : "اكتب سبب إلغاء الفاتورة:";
+      ? "Write the reason for the full refund:"
+      : "Write the reason for voiding the invoice:";
     const note = window.prompt(promptText);
     if (!note || note.trim().length < 3) return;
 
     const confirmed = window.confirm(
       action === "REFUND"
-        ? "تأكيد مرتجع كامل؟ سيتم إعادة كل الكميات للمخزون وتغيير حالة الفاتورة."
-        : "تأكيد إلغاء الفاتورة؟ سيتم إعادة كل الكميات للمخزون.",
+        ? "Confirm a full refund? Every quantity goes back into stock and the invoice status changes."
+        : "Confirm voiding the invoice? Every quantity goes back into stock.",
     );
     if (!confirmed) return;
 
@@ -30,7 +30,7 @@ export function PosVoidSaleButton({ saleId }: { saleId: string }) {
         body: JSON.stringify({ action, note }),
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "تعذر تنفيذ العملية.");
+      if (!response.ok) throw new Error(data.message || "The operation could not be completed.");
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
@@ -42,10 +42,10 @@ export function PosVoidSaleButton({ saleId }: { saleId: string }) {
   return (
     <span className="inline-flex flex-wrap items-end justify-end gap-2">
       <button onClick={() => reverse("REFUND")} disabled={busy} className="rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-bold text-orange-800 disabled:opacity-50">
-        {busy ? "جارٍ التنفيذ..." : "مرتجع كامل"}
+        {busy ? "Working..." : "Full refund"}
       </button>
       <button onClick={() => reverse("VOID")} disabled={busy} className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 disabled:opacity-50">
-        إلغاء الفاتورة
+        Void the invoice
       </button>
       {error && <small className="w-full text-red-600">{error}</small>}
     </span>
