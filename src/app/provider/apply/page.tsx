@@ -18,13 +18,13 @@ export default async function ProviderApplyPage() {
   });
   const pending = latest?.action === "PROVIDER_APPLICATION_SUBMITTED";
   const rejected = latest?.action === "PROVIDER_APPLICATION_REJECTED" ? latest.details : null;
-  return <main dir="rtl" className="min-h-screen bg-slate-50 px-4 py-10">
+  return <main dir="ltr" className="min-h-screen bg-slate-50 px-4 py-10">
     <section className="mx-auto max-w-2xl rounded-3xl bg-white p-6 shadow-lg sm:p-9">
-      <Link href="/account" className="font-bold text-orange-600">← العودة لحساب العميل</Link>
-      <h1 className="mt-6 text-2xl font-black text-[#14213d]">طلب الانضمام كمقدم خدمة</h1>
-      <p className="mt-3 leading-8 text-slate-600">بيانات التحقق وصور البطاقة خاصة ولا تظهر للعملاء. لن يتحول حسابك إلى مقدم خدمة إلا بعد مراجعة الإدارة.</p>
-      {pending ? <div role="status" className="mt-6 rounded-xl bg-amber-50 p-5 font-bold leading-8 text-amber-900">تم استلام طلبك وهو قيد المراجعة. لا تحتاج إلى إرسال طلب آخر.</div> : <>
-        {rejected && <div role="alert" className="mt-5 rounded-xl bg-red-50 p-4 leading-7 text-red-800"><b>تم رفض الطلب السابق.</b><p>سبب الرفض: {rejected}</p><p className="mt-2 text-sm">يمكنك تحديث بياناتك وإرسال الطلب مرة أخرى.</p></div>}
+      <Link href="/account" className="font-bold text-orange-600">← Back to the customer account</Link>
+      <h1 className="mt-6 text-2xl font-black text-[#14213d]">Application to join as a service provider</h1>
+      <p className="mt-3 leading-8 text-slate-600">The verification details and ID photos are private and never shown to customers. The account only becomes a provider account after the team reviews it.</p>
+      {pending ? <div role="status" className="mt-6 rounded-xl bg-amber-50 p-5 font-bold leading-8 text-amber-900">Your application is received and under review. You do not need to send another one.</div> : <>
+        {rejected && <div role="alert" className="mt-5 rounded-xl bg-red-50 p-4 leading-7 text-red-800"><b>The previous application was rejected.</b><p>You can update your details and send the application again.</p><p className="mt-2 text-sm">You can update your details and send the application again.</p></div>}
         <ProviderVerificationForm/>
       </>}
     </section>
