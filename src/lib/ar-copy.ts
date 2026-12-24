@@ -8,6 +8,11 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "Show password": "إظهار كلمة المرور",
+  "Hide password": "إخفاء كلمة المرور",
+  "Sign in with a passkey": "الدخول بمفتاح المرور",
+  "Run a store and want to sell?": "عندك متجر وعايز تبيع؟",
+
   "7 coordinated color palettes. Change the accent color at any time.": "7 لوحات ألوان متناسقة، ويمكنك تغيير اللون الأساسي في أي وقت.",
   "A place connecting skilled professionals with customers, helping you manage your account, orders, and services with ease.": "مساحة تجمع أصحاب المهارات بالعملاء، وتساعدك تدير حسابك وطلباتك وخدماتك بسهولة وأمان.",
   "About you": "نبذة عنك",

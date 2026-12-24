@@ -466,8 +466,9 @@ const translations: Record<string, string> = {
 };
 
 function translateText(value: string) {
-  const trimmed = value.trim();
-  if (translations[trimmed]) return value.replace(trimmed, translations[trimmed]);
+  // The Arabic copy is the only direction this runs in now. The older map above
+  // reads Arabic to English, so consulting it here turned English "Sign in" into
+  // English "Log in" and left the heading untranslated.
   let translated = value;
   for (const key of AR_KEYS) {
     if (key.length > 1 && translated.includes(key)) {
