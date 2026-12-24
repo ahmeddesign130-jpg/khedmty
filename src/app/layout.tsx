@@ -104,7 +104,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     cartCount = 0;
   }
   return (
-    <html lang="ar" dir="rtl" className={`${interfaceFont.variable} ${arabicSans.variable}`}>
+    <html lang="en" dir="ltr" className={`${interfaceFont.variable} ${arabicSans.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
