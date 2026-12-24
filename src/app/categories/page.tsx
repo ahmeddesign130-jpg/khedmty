@@ -19,8 +19,8 @@ export const dynamic = "force-dynamic";
 const categoryPath = (name: string) => `/category/${encodeURIComponent(name)}`;
 
 export const metadata: Metadata = {
-  title: "الأقسام | تجاري",
-  description: "تصفح أقسام سوق تجاري: كل قسم يجمع منتجات المتاجر المنشورة في مكان واحد.",
+  title: "Categories | Togarya",
+  description: "Browse the Togarya marketplace categories: each one gathers the products of published stores in one place.",
   alternates: { canonical: productUrl("/categories") },
 };
 
@@ -48,22 +48,22 @@ export default async function CategoriesPage() {
     : [];
 
   return (
-    <div className="gx-shell gx-market" dir="rtl">
+    <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
-      <PublicHeader searchPlaceholder="ابحث عن منتج أو متجر" searchLabel="ابحث في السوق" />
+      <PublicHeader searchPlaceholder="Search products or stores" searchLabel="Search the marketplace" />
 
       <main className="gx-public-main">
-        <PageTitle title="الأقسام" subtitle="كل قسم يجمع منتجات المتاجر المنشورة على تجاري." />
+        <PageTitle title="Categories" subtitle="Each category gathers the products of the stores published on Togarya." />
 
         {categories.length === 0 ? (
           <Card>
             <EmptyState
               icon="store"
-              title="لا توجد أقسام فيها منتجات بعد"
-              body="القسم يظهر هنا عندما ينشر متجر معتمد منتجاً فيه."
+              title="No categories with products yet"
+              body="A category appears here once an approved store publishes a product in it."
               action={
                 <Link className="gx-btn gx-btn-secondary" href="/search">
-                  تصفح المتاجر
+                  Browse stores
                 </Link>
               }
             />
@@ -82,7 +82,7 @@ export default async function CategoriesPage() {
                   />
                   <strong style={{ fontSize: "var(--text-sm)" }}>{category.name}</strong>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                    {totals.get(category.id)} منتج
+                    {totals.get(category.id)} products
                   </span>
                 </Link>
               </Card>
