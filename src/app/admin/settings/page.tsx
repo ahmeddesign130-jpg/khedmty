@@ -71,7 +71,7 @@ async function saveDeliveryFee(formData: FormData) {
   revalidatePath("/admin/settings");
   revalidatePath("/cart");
   revalidatePath("/checkout");
-  redirect(`/admin/settings?fee=${encodeURIComponent(value === null ? "Delivery is unset right now, and no order can complete until you set it." : `Delivery set to ${value} EGP.`)}`);
+  redirect(`/admin/settings?fee=${encodeURIComponent(value === null ? "No default delivery price is set. Orders are unaffected: each store quotes its own." : `Delivery set to ${value} EGP.`)}`);
 }
 
 /**
@@ -175,12 +175,13 @@ export default async function AdminSettings({
       </Card>
 
       <Card>
-        <CardHead title="Delivery price" />
+        <CardHead title="Default delivery price (no longer a gate)" />
         <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+            Each store now quotes the delivery for its own order from the address, so nothing here blocks an order.
             {settings?.deliveryFeeFlat === null || settings?.deliveryFeeFlat === undefined
-              ? "Unset right now: no marketplace order completes until you set the amount, and the word free appears on no screen."
-              : `The current amount is ${formatMoney(settings.deliveryFeeFlat)} on every order.`}
+              ? " No default is set, which is fine: the store answers every order itself."
+              : ` The default is ${formatMoney(settings.deliveryFeeFlat)}, kept as a reference for stores that ask.`}
           </p>
           {params.fee ? <Alert tone={settings?.deliveryFeeFlat === null || settings?.deliveryFeeFlat === undefined ? "warn" : "ok"}>{params.fee}</Alert> : null}
           <form action={saveDeliveryFee} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
@@ -197,7 +198,7 @@ export default async function AdminSettings({
             />
             <Button type="submit">Save the delivery price</Button>
             <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-              Leave it empty to unset it and stop orders completing.
+              Leave it empty for no default. Orders are not affected either way.
             </span>
           </form>
         </div>

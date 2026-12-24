@@ -774,6 +774,8 @@ model StorefrontProduct {
 }
 
 enum StoreOrderStatus {
+  /// The order is placed and waits for the store to quote the delivery price.
+  AWAITING_DELIVERY
   PENDING_PAYMENT
   PAID
   PREPARING
@@ -794,7 +796,9 @@ model StoreOrder {
   customer      User             @relation("StoreOrders", fields: [customerId], references: [id], onDelete: Restrict)
   status        StoreOrderStatus @default(PENDING_PAYMENT)
   goodsTotal    Int
-  deliveryFee   Int              @default(0)
+  /// Null until the store quotes it for this order. A delivery price is the
+  /// store's answer about this address, not a platform-wide number.
+  deliveryFee   Int?
   total         Int
   addressText   String?          @db.Text
   /// The phone the customer gave for this delivery. Kept on the order rather than

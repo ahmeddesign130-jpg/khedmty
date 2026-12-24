@@ -21,6 +21,7 @@ export const metadata: Metadata = {
  */
 
 const STATUS_LABEL: Record<string, string> = {
+  AWAITING_DELIVERY: "Waiting for the delivery quote",
   PENDING_PAYMENT: "Awaiting confirmation",
   PAID: "Paid",
   PREPARING: "Being prepared",
@@ -103,7 +104,7 @@ export default async function OrderPage({
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span style={{ color: "var(--ink-muted)" }}>Delivery</span>
-              <span>{order.deliveryFee ? `${order.deliveryFee} EGP` : "Not priced yet"}</span>
+              <span>{order.deliveryFee === null ? "Waiting for the store to quote it" : `${order.deliveryFee} EGP`}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800 }}>
               <span>Total</span>

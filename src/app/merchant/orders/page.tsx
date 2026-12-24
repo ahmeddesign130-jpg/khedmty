@@ -1,3 +1,4 @@
+import DeliveryQuoteForm from "./DeliveryQuoteForm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -104,6 +105,7 @@ export default async function MerchantOrders() {
                     </div>
                   ) : null}
                   {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>Customer note: {order.customerNote}</div> : null}
+                  {order.status === "AWAITING_DELIVERY" ? <DeliveryQuoteForm orderId={order.id} quoted={order.deliveryFee} /> : null}
                   <OrderActions orderId={order.id} status={order.status} />
                 </div>
               ))}

@@ -95,10 +95,10 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                 <Row label="Items total" value={`EGP ${cart.goodsTotal}`} />
                 <Row
                   label="Delivery"
-                  value={cart.deliveryFeeConfigured ? `EGP ${cart.deliveryFee}` : "Not priced yet"}
+                  value={cart.deliveryFeeConfigured ? `EGP ${cart.deliveryFee}` : "Quoted by the store"}
                 />
                 <div style={{ height: 1, background: "var(--line-soft)" }} />
-                <Row label="Total" value={`EGP ${cart.total}`} strong />
+                <Row label="Items total" value={`EGP ${cart.goodsTotal}`} strong />
                 <Link className="gx-btn gx-btn-primary" href="/checkout" style={{ marginTop: "var(--s-2)" }}>
                   Checkout
                 </Link>

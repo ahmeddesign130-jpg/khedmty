@@ -49,11 +49,6 @@ async function placeOrder(formData: FormData) {
   const cart = await readCart();
   if (cart.lines.length === 0 && cart.dropped.length === 0) redirect("/cart");
 
-  // No order is written on a delivery price nobody set.
-  if (!cart.deliveryFeeConfigured) {
-    redirect(`/checkout?error=${encodeURIComponent("The delivery price is not set yet, so the order was not created. The team is setting it shortly.")}`);
-  }
-
   // Nothing is silently removed or re-priced. If an item stopped being buyable, or
   // its price moved since it was added, the order is refused and the customer is
   // told exactly what changed, so the order they confirm is the order they saw.
@@ -68,12 +63,6 @@ async function placeOrder(formData: FormData) {
     redirect(`/cart?notice=${encodeURIComponent(parts.join(" · "))}`);
   }
 
-  // The fee the customer was shown, carried into every order this submit creates.
-  const deliveryFeeAmount = cart.deliveryFee;
-  if (deliveryFeeAmount === null) {
-    redirect(`/checkout?error=${encodeURIComponent("The delivery price is not set yet, so the order was not created.")}`);
-  }
-
   // One order per store: a merchant only ever sees his own.
   const byStore = new Map<string, typeof cart.lines>();
   for (const line of cart.lines) {
@@ -85,8 +74,9 @@ async function placeOrder(formData: FormData) {
   const createdIds: string[] = [];
 
   for (const [storeId, lines] of byStore) {
+    // The delivery price belongs to the store and to this address, so the order is
+    // placed without one and waits for the store to quote it.
     const goodsTotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-    const deliveryFee = Math.max(0, deliveryFeeAmount);
 
     const order = await prisma.$transaction(async (tx) => {
       const sequence = await tx.numberSequence.upsert({
@@ -102,8 +92,9 @@ async function placeOrder(formData: FormData) {
           storeId,
           customerId: user.id,
           goodsTotal,
-          deliveryFee,
-          total: goodsTotal + deliveryFee,
+          deliveryFee: null,
+          total: goodsTotal,
+          status: "AWAITING_DELIVERY",
           addressText: address,
           customerPhone: phone,
           customerNote: note || null,
@@ -202,15 +193,13 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                   type="submit"
                   className="gx-btn gx-btn-primary"
                   style={{ marginTop: "var(--s-2)" }}
-                  disabled={!cart.deliveryFeeConfigured}
                 >
-                  Confirm the order
+                  Place the order
                 </button>
-                {!cart.deliveryFeeConfigured ? (
-                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                    The order cannot complete before the team sets the delivery price. Your cart is saved.
-                  </span>
-                ) : null}
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                  The store quotes the delivery for your address after you place the order. You see the delivery
+                  price and the full total before you pay anything.
+                </span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                   Cash on delivery. The store will contact you to confirm the delivery.
                 </span>
@@ -235,9 +224,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span style={{ color: "var(--ink-muted)" }}>Delivery</span>
-                  <span style={{ fontWeight: 800 }}>
-                    {cart.deliveryFeeConfigured ? `${cart.deliveryFee} EGP` : "Not priced yet"}
-                  </span>
+                  <span style={{ fontWeight: 800 }}>Quoted by the store</span>
                 </div>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>
                   <span style={{ fontWeight: 800 }}>Total</span>
