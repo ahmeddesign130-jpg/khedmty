@@ -19,23 +19,23 @@ export default async function PendingPage() {
   const isPending = latest?.action === "PROVIDER_APPLICATION_SUBMITTED";
   const rejection = latest?.action === "PROVIDER_APPLICATION_REJECTED" ? latest.details : null;
 
-  return <main dir="rtl" className="flex min-h-screen items-center justify-center bg-[#f7f8fa] px-4 py-10">
+  return <main dir="ltr" className="flex min-h-screen items-center justify-center bg-[#f7f8fa] px-4 py-10">
     <section className="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-lg sm:p-9">
       <div className="mb-6 rounded-2xl bg-slate-50 p-4">
-        <p className="mb-3 text-center text-sm font-black text-[#14213d]">خطوات إنشاء حساب مقدم الخدمة</p>
+        <p className="mb-3 text-center text-sm font-black text-[#14213d]">The steps to create a provider account</p>
         <div className="grid grid-cols-4 gap-2 text-center text-[11px] font-bold sm:text-xs">
-          <div className="rounded-xl bg-emerald-100 p-2 text-emerald-800">1<br/>إنشاء الحساب</div>
-          <div className="rounded-xl bg-emerald-100 p-2 text-emerald-800">2<br/>كود البريد</div>
-          <div className={`rounded-xl p-2 ${isPending ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-800"}`}>3<br/>بياناتك</div>
-          <div className={`rounded-xl p-2 ${isPending ? "bg-orange-100 text-orange-800" : "bg-slate-200 text-slate-500"}`}>4<br/>قرار الإدارة</div>
+          <div className="rounded-xl bg-emerald-100 p-2 text-emerald-800">1<br/>Create the account</div>
+          <div className="rounded-xl bg-emerald-100 p-2 text-emerald-800">2<br/>Email code</div>
+          <div className={`rounded-xl p-2 ${isPending ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-800"}`}>3<br/>Your details</div>
+          <div className={`rounded-xl p-2 ${isPending ? "bg-orange-100 text-orange-800" : "bg-slate-200 text-slate-500"}`}>4<br/>The team decides</div>
         </div>
       </div>
       <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-100 text-3xl font-black text-orange-500">{isPending ? "✓" : "3"}</div>
-      <h1 className="mt-6 text-center text-2xl font-black text-[#14213d]">{isPending ? "تم تأكيد بياناتك وإرسال الطلب" : "الخطوة 3: بيانات مقدم الخدمة"}</h1>
-      <p className="mt-3 text-center leading-8 text-slate-600">{isPending ? "وصل طلبك بنجاح. لا تحتاج إلى تسجيل الدخول مرة أخرى أو إنشاء حساب جديد. الأدمن سيراجع بياناتك ويقرر قبولك أو رفضك، وسيظل حساب مقدم الخدمة غير مفعّل حتى صدور القرار." : "أكمل بياناتك هنا مباشرة بعد تأكيد كود البريد، دون تسجيل دخول مرة ثانية. بعد تأكيد البيانات تُرسل للأدمن للمراجعة، ولن يتم تفعيل حساب مقدم الخدمة إلا بعد موافقته."}</p>
-      {rejection && <div role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-800"><b>تم رفض الطلب السابق.</b><p>سبب الرفض: {rejection}</p></div>}
-      {isPending ? <div className="mt-6 rounded-xl bg-amber-50 p-4 text-center font-bold text-amber-900">تم استلام طلبك. انتظر قرار الأدمن؛ نماذج أعمالك لا تظهر للعملاء أثناء المراجعة.</div> : <ProviderVerificationForm/>}
-      <div className="mt-7 text-center"><Link href="/" className="font-bold text-orange-600">العودة إلى الرئيسية</Link></div>
+      <h1 className="mt-6 text-center text-2xl font-black text-[#14213d]">{isPending ? "Your details are confirmed and the request is sent" : "Step 3: the provider details"}</h1>
+      <p className="mt-3 text-center leading-8 text-slate-600">{isPending ? "Your request arrived. You do not need to sign in again or create another account. The admin reviews your details and decides." : "Complete your details here right after confirming the email code, without signing in again. Once confirmed they go to the team."}</p>
+      {rejection && <div role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm leading-7 text-red-800"><b>The previous request was rejected.</b><p>Reason for rejection: {rejection}</p></div>}
+      {isPending ? <div className="mt-6 rounded-xl bg-amber-50 p-4 text-center font-bold text-amber-900">Your request is received. Wait for the admin decision; your work samples are not shown to customers while it is under review.</div> : <ProviderVerificationForm/>}
+      <div className="mt-7 text-center"><Link href="/" className="font-bold text-orange-600">Back to home</Link></div>
     </section>
   </main>;
 }
