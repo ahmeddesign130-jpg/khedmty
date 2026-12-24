@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { productUrl } from "@/config/product.mjs";
+import { securityFixFor } from "@/lib/security-fixes";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -191,8 +192,8 @@ export async function POST(request: NextRequest) {
       {
         target: TARGET,
         checkedAt: new Date().toISOString(),
+        findings: findings.map((finding) => ({ ...finding, change: securityFixFor(finding.id) })),
         status: `The site answered with HTTP ${homeStatus}. ${findings.length} checks ran: ${counts.high || 0} high, ${counts.medium || 0} medium, ${counts.low || 0} low, ${counts.info || 0} clear. This is a passive check of headers and reachable paths, not a penetration test.`,
-        findings,
       },
       { headers: { "Cache-Control": "no-store" } },
     );
