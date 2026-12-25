@@ -4,31 +4,27 @@ import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 /**
- * The nav bar steps out of the way while the page moves and comes back when it stops.
+ * The phone's navigation dock steps out of the way while the page moves.
  *
- * It hides as soon as the page starts scrolling, in either direction, and returns
- * a moment after the scrolling stops, so a shopper reading a list gets the whole
- * screen and still gets the search box back without scrolling up. Tapping a link
- * hides it at once; the new page brings it back when it is up.
+ * Ahmed's correction: the bar that hides is the navigation bar at the bottom
+ * (Home, Browse, Cart, Account), not the header. The header and its search field
+ * stay exactly where they are. The dock hides as soon as the page starts
+ * scrolling, in either direction, comes back a moment after the scrolling stops,
+ * and hides at once when a link is tapped, returning with the new page.
  */
-export function HeaderAutoHide() {
+export function DockAutoHide() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const root = document.documentElement;
     let lastY = window.scrollY;
     let settle = 0;
 
-    const show = () => {
-      root.dataset.headerHidden = "false";
-    };
-    const hide = () => {
-      root.dataset.headerHidden = "true";
-    };
+    const dock = () => document.querySelector<HTMLElement>(".tg-tabbar");
+    const show = () => dock()?.classList.remove("is-away");
+    const hide = () => dock()?.classList.add("is-away");
 
     const onScroll = () => {
       const y = window.scrollY;
-      // At the very top the bar belongs on screen, whatever the gesture was.
       if (y < 24) {
         lastY = y;
         window.clearTimeout(settle);

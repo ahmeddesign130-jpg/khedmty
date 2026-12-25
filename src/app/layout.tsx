@@ -7,7 +7,7 @@ import "./ui-system.css";
 import "./design/tokens.css";
 import "./design/components.css";
 import { SideNavigation } from "@/components/side-navigation";
-import { HeaderAutoHide } from "@/components/header-autohide";
+import { DockAutoHide } from "@/components/dock-autohide";
 import { PreferenceInitializer } from "@/components/preference-initializer";
 import { SiteSoundEffects } from "@/components/site-sound-effects";
 import { cookies } from "next/headers";
@@ -118,7 +118,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body className={activeRole ? "has-side-navigation" : undefined}>
         <PreferenceInitializer userId={user?.id ?? "guest"} />
         <FontPreferenceLoader />
-        <HeaderAutoHide />
+        <DockAutoHide />
         <SiteSoundEffects />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
         {/* The mark alone, pinned to one side. A word beside it made a pill wide
