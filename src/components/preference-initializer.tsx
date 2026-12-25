@@ -475,6 +475,8 @@ const translations: Record<string, string> = {
  */
 const PATTERNS: [RegExp, string][] = [
   [/^Welcome,\s*(.+)$/, "أهلاً، $1"],
+  [/^Products matching «(.+)»$/, "منتجات تطابق «$1»"],
+  [/^Stores matching «(.+)»$/, "متاجر تطابق «$1»"],
   [/^Products matching «$/, "منتجات تطابق «"],
   [/^Stores matching «$/, "متاجر تطابق «"],
   [/^Store orders \((\d+)\)$/, "طلبات المتاجر ($1)"],
