@@ -8,6 +8,8 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "The link you opened does not exist, or the store changed its address. Try again from the marketplace.": "الرابط اللي فتحته مش موجود، أو المتجر غيّر عنوانه. جرّب تاني من السوق.",
+
   "Name": "الاسم",
   "Nothing in the cart yet": "مفيش حاجة في السلة لسه",
   "Add a product from a product page or from a store, and it appears here with its price and delivery.": "ضيف منتج من صفحة المنتج أو من المتجر، ويظهر هنا بسعره والتوصيل.",
