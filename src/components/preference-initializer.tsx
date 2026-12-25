@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AR_COPY, AR_KEYS } from "@/lib/ar-copy";
+import { AR_COPY } from "@/lib/ar-copy";
 
 const translations: Record<string, string> = {
   "Togarya": "Togarya",
@@ -465,22 +465,42 @@ const translations: Record<string, string> = {
   "Baloo Bhaijaan 2": "Baloo Bhaijaan 2",
 };
 
+/**
+ * Sentences that are put together from parts at render time.
+ *
+ * "Welcome, Ahmed" or "Store orders (3)" never exist as one string in the source,
+ * so no dictionary of whole strings can hold them. They are translated by shape
+ * instead: the pattern is matched and the Arabic sentence is rebuilt around the
+ * same name or number.
+ */
+const PATTERNS: [RegExp, string][] = [
+  [/^Welcome,\s*(.+)$/, "أهلاً، $1"],
+  [/^Products matching «$/, "منتجات تطابق «"],
+  [/^Stores matching «$/, "متاجر تطابق «"],
+  [/^Store orders \((\d+)\)$/, "طلبات المتاجر ($1)"],
+  [/^Service orders \((\d+)\)$/, "طلبات الخدمات ($1)"],
+  [/^Step (\d+) of (\d+) · Paying the store subscription$/, "الخطوة $1 من $2 · دفع اشتراك المتجر"],
+  [/^([\d,]+) EGP$/, "$1 جنيه"],
+  [/^(\d+) months?$/, "$1 شهر"],
+  [/^(\d+) products?$/, "$1 منتج"],
+  [/^(\d+) stores?$/, "$1 متجر"],
+  [/^(\d+) in cart$/, "$1 في السلة"],
+];
+
 function translateText(value: string) {
-  // The Arabic copy is the only direction this runs in now. The older map above
-  // reads Arabic to English, so consulting it here turned English "Sign in" into
-  // English "Log in" and left the heading untranslated.
+  // Whole strings only. Splicing short phrases into a longer English sentence is
+  // what produced "إعدادات الحساب and the site language in one place.": a half
+  // translated sentence reads worse than an English one. A sentence built from
+  // parts is handled by shape, above, or gets its own entry.
   const trimmed = value.trim();
+  if (!trimmed) return value;
   const exact = AR_COPY[trimmed];
   if (exact) return value.replace(trimmed, exact);
-  // Only long phrases are replaced inside a sentence. A short one ("Sign in")
-  // used to land in the middle of an English sentence and leave it half Arabic,
-  // which reads worse than leaving that sentence in English.
-  let translated = value;
-  for (const key of AR_KEYS) {
-    if (key.length < 14) continue;
-    if (translated.includes(key)) translated = translated.split(key).join(AR_COPY[key]);
+  for (const [pattern, replacement] of PATTERNS) {
+    const match = trimmed.match(pattern);
+    if (match) return value.replace(trimmed, replacement.replace(/\$(\d)/g, (_, index) => match[Number(index)] ?? ""));
   }
-  return translated;
+  return value;
 }
 
 type TextTranslationState = { original: string; rendered: string };
