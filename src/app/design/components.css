@@ -234,7 +234,16 @@ main .gx-search input:not([type="checkbox"]):not([type="radio"]),
 .gx-toast-error { background: var(--danger); }
 
 /* ---- Public marketplace chrome ------------------------------------------ */
-.gx-public-head { position: relative; z-index: 2; background: var(--surface-inverse); color: #fff; }
+/* The header holds its place at the top of the screen: it carries the search
+   field, and Ahmed's correction was that the bar which hides is the navigation
+   dock at the bottom, never this one. */
+.gx-public-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--surface-inverse);
+  color: #fff;
+}
 .gx-public-bar { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4); max-width: 1280px; margin: 0 auto; }
 .gx-public-bar .gx-brand { color: #fff; padding: 0; }
 .gx-public-bar .gx-brand-mark { background: #fff; color: var(--surface-inverse); }
