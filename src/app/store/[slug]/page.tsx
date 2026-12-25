@@ -107,16 +107,53 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   // A store that is not live is visible only to the account that owns it.
   if (!published && !isOwner) notFound();
 
-  const products = published || isOwner
-    ? await prisma.storefrontProduct
-        .findMany({
-          where: { storeId: store.id, isPublished: true },
-          orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-          take: 24,
-          select: { id: true, name: true, description: true, imageUrl: true, unit: true, price: true },
-        })
-        .catch(() => [])
-    : [];
+  // Every published product of this store, not the first page of them: the store's
+  // own page is its catalogue. They are grouped by the marketplace category the
+  // owner filed them under, so a shop with fifty things reads as a shop with
+  // sections instead of one long wall of cards. The cap is a guard against a
+  // pathological catalogue, and the page says so rather than dropping items quietly.
+  const CATALOGUE_LIMIT = 1000;
+  type CatalogueProduct = {
+    id: string;
+    name: string;
+    description: string | null;
+    imageUrl: string | null;
+    unit: string;
+    price: number;
+    category: { id: string; name: string } | null;
+  };
+  const [catalogueCount, catalogue] = published || isOwner
+    ? await Promise.all([
+        prisma.storefrontProduct.count({ where: { storeId: store.id, isPublished: true } }).catch(() => 0),
+        prisma.storefrontProduct
+          .findMany({
+            where: { storeId: store.id, isPublished: true },
+            orderBy: [{ categoryId: "asc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+            take: CATALOGUE_LIMIT,
+            select: {
+              id: true,
+              name: true,
+              description: true,
+              imageUrl: true,
+              unit: true,
+              price: true,
+              category: { select: { id: true, name: true } },
+            },
+          })
+          .catch(() => []),
+      ])
+    : ([0, [] as CatalogueProduct[]] as [number, CatalogueProduct[]]);
+  const products = catalogue;
+
+  // The sections of the catalogue, in the order the products arrived.
+  const sections: { key: string; title: string; items: CatalogueProduct[] }[] = [];
+  for (const product of products) {
+    const key = product.category?.id ?? "more";
+    const title = product.category?.name ?? "More from this store";
+    const existing = sections.find((section) => section.key === key);
+    if (existing) existing.items.push(product);
+    else sections.push({ key, title, items: [product] });
+  }
 
   const structuredData = published
     ? {
@@ -219,8 +256,21 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         <section>
           <div className="gx-row-head" data-reveal>
             <h2>Store products</h2>
-            {products.length ? <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{products.length} products</span> : null}
+            {products.length ? (
+              <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                {catalogueCount} {catalogueCount === 1 ? "product" : "products"}
+              </span>
+            ) : null}
           </div>
+          {sections.length > 1 ? (
+            <nav aria-label="Product sections" className="gx-cat-strip" style={{ marginBottom: "var(--s-3)" }}>
+              {sections.map((section) => (
+                <a key={section.key} href={`#section-${section.key}`} className="gx-cat">
+                  {section.title}
+                </a>
+              ))}
+            </nav>
+          ) : null}
           {products.length === 0 ? (
             <Card>
               <EmptyState
@@ -231,8 +281,12 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
               />
             </Card>
           ) : (
-            <div className="gx-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "var(--s-3)" }}>
-              {products.map((product) => (
+            <div style={{ display: "grid", gap: "var(--s-5)" }}>
+              {sections.map((section) => (
+                <div key={section.key} id={`section-${section.key}`}>
+                  <h3 style={{ fontSize: "var(--text-lg)", fontWeight: 800, marginBottom: "var(--s-3)" }}>{section.title}</h3>
+                  <div className="gx-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "var(--s-3)" }}>
+                    {section.items.map((product) => (
                 <Card key={product.id} as="article">
                   {/* A product has its own page, so the card is a link to it: the
                       whole tile is tappable instead of a price with no way in. */}
@@ -256,9 +310,17 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                     </div>
                   ) : null}
                 </Card>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           )}
+          {catalogueCount > products.length ? (
+            <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)", marginTop: "var(--s-3)" }}>
+              Showing the first {products.length} of {catalogueCount} products. Use search to find a specific one.
+            </p>
+          ) : null}
         </section>
       </main>
 
