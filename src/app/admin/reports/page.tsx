@@ -112,7 +112,7 @@ export default async function AdminReports() {
   // An order is worth what it says the moment it is placed, but it is not revenue
   // until it is paid or confirmed. Keeping the two apart stops a pile of pending
   // baskets from reading as sales.
-  const RECOGNISED = ["PAID", "PREPARING", "SHIPPED", "DELIVERED"];
+  const RECOGNISED = ["PAID", "PREPARING", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"];
   const placedValueTotal = storeOrders.reduce((sum, order) => sum + order.total, 0);
   const recognisedOrders = storeOrders.filter((order) => RECOGNISED.includes(order.status));
   const storeSalesTotal = recognisedOrders.reduce((sum, order) => sum + order.total, 0);

@@ -19,13 +19,14 @@ const ALLOWED: Record<string, string[]> = {
   PENDING_PAYMENT: ["PAID", "CANCELLED"],
   PAID: ["PREPARING", "CANCELLED", "REFUNDED"],
   PREPARING: ["SHIPPED", "CANCELLED"],
-  SHIPPED: ["DELIVERED"],
+  SHIPPED: ["OUT_FOR_DELIVERY", "DELIVERED"],
+  OUT_FOR_DELIVERY: ["DELIVERED"],
   DELIVERED: ["REFUNDED"],
   CANCELLED: [],
   REFUNDED: [],
 };
 
-const bodySchema = z.object({ status: z.enum(["PAID", "PREPARING", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"]) });
+const bodySchema = z.object({ status: z.enum(["PAID", "PREPARING", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "REFUNDED"]) });
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();

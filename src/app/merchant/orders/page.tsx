@@ -18,6 +18,7 @@ const LABEL: Record<string, string> = {
   PAID: "Paid",
   PREPARING: "Being prepared",
   SHIPPED: "Shipped",
+  OUT_FOR_DELIVERY: "Out for delivery",
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
   REFUNDED: "Refunded",

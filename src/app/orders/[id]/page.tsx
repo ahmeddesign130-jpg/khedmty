@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/pos-time.mjs";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
 import { Card, Chip, PageTitle } from "@/components/ui/primitives";
+import { ShareTracking } from "@/components/share-tracking";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ const STATUS_LABEL: Record<string, string> = {
   PAID: "Paid",
   PREPARING: "Being prepared",
   SHIPPED: "On the way",
+  OUT_FOR_DELIVERY: "Out for delivery",
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
   REFUNDED: "Returned",
@@ -64,6 +66,19 @@ export default async function OrderPage({
   });
   if (!order) notFound();
 
+  // How far along the four visible steps this order is. Nothing here guesses:
+  // every step is a status somebody set.
+  const doneSteps =
+    order.status === "DELIVERED"
+      ? 4
+      : order.status === "OUT_FOR_DELIVERY"
+        ? 3
+        : order.status === "SHIPPED"
+          ? 2
+          : order.status === "PAID" || order.status === "PREPARING"
+            ? 1
+            : 0;
+
   return (
     <div className="gx-shell gx-market" dir="ltr">
       <div className="gx-mesh" aria-hidden="true" />
@@ -79,6 +94,94 @@ export default async function OrderPage({
             </Link>
           }
         />
+
+        {/* The four steps the customer sees. Each one is reached by the party who
+            does the work pressing it, never by a timer: the store marks it shipped
+            when it leaves, the courier marks it out for delivery when he has it,
+            and it is delivered when the customer has it. */}
+        {order.status === "CANCELLED" || order.status === "REFUNDED" ? (
+          <Card as="section">
+            <div style={{ padding: "var(--s-3)" }}>
+              <Chip tone="danger">{order.status === "CANCELLED" ? "Cancelled" : "Returned"}</Chip>
+              <p style={{ marginTop: "var(--s-2)", color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                {order.status === "CANCELLED"
+                  ? "This order was cancelled. Nothing is on its way."
+                  : "This order was returned. The store has it back."}
+              </p>
+            </div>
+          </Card>
+        ) : (
+          <Card as="section">
+            <div style={{ padding: "var(--s-3)", display: "grid", gap: "var(--s-3)" }}>
+              <ol
+                aria-label="Order progress"
+                style={{ display: "flex", alignItems: "flex-start", gap: 0, listStyle: "none", margin: 0, padding: 0 }}
+              >
+                {[
+                  { key: "ordered", label: "Ordered" },
+                  { key: "shipped", label: "Shipped" },
+                  { key: "out", label: "Out for delivery" },
+                  { key: "delivered", label: "Delivered" },
+                ].map((step, index) => {
+                  const reached = index < doneSteps;
+                  const current = index === doneSteps;
+                  return (
+                    <li key={step.key} style={{ flex: 1, textAlign: "center", position: "relative" }}>
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: 28,
+                          height: 28,
+                          borderRadius: 999,
+                          fontWeight: 800,
+                          fontSize: 13,
+                          background: reached ? "var(--accent-ink, #14213d)" : "#fff",
+                          color: reached ? "#fff" : "var(--ink-muted)",
+                          border: reached ? "2px solid var(--accent-ink, #14213d)" : "2px solid var(--line-soft, #cbd5e1)",
+                          position: "relative",
+                          zIndex: 1,
+                        }}
+                      >
+                        {reached ? "✓" : index + 1}
+                      </span>
+                      {index < 3 ? (
+                        <span
+                          aria-hidden="true"
+                          style={{
+                            position: "absolute",
+                            top: 13,
+                            insetInlineStart: "50%",
+                            width: "100%",
+                            height: 2,
+                            background: index < doneSteps - 1 ? "var(--accent-ink, #14213d)" : "var(--line-soft, #cbd5e1)",
+                            zIndex: 0,
+                          }}
+                        />
+                      ) : null}
+                      <span
+                        style={{
+                          display: "block",
+                          marginTop: 6,
+                          fontSize: "var(--text-xs)",
+                          fontWeight: current ? 800 : 600,
+                          color: reached || current ? "var(--ink)" : "var(--ink-muted)",
+                        }}
+                      >
+                        {step.label}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+              <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
+                <ShareTracking title={`Order ${order.orderNo}`} url={`/orders/${order.id}`} />
+              </div>
+            </div>
+          </Card>
+        )}
 
         <Card as="section">
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>

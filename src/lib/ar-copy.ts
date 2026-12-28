@@ -8,6 +8,19 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "Ordered": "تم طلبه",
+  "Shipped": "تم الشحن",
+  "Out for delivery": "خرج للتوصيل",
+  "Delivered": "تم التوصيل",
+  "Share tracking": "مشاركة التتبع",
+  "Link copied": "اتنسخ الرابط",
+  "Order progress": "مراحل الطلب",
+  "Out for delivery": "خرج للتوصيل",
+  "Cancelled": "ملغي",
+  "Returned": "مرتجع",
+  "This order was cancelled. Nothing is on its way.": "الطلب ده اتلغى. مفيش حاجة في الطريق.",
+  "This order was returned. The store has it back.": "الطلب ده اترجع. المتجر استلمه تاني.",
+
   "Page navigation": "تنقل الصفحة",
   "Quick navigation": "تنقل سريع",
   "Your account": "حسابك",

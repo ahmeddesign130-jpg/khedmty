@@ -786,6 +786,10 @@ enum StoreOrderStatus {
   PAID
   PREPARING
   SHIPPED
+  /// The parcel is with the courier who hands it to the customer. This is the
+  /// third step of the customer's four-step bar, and it is set by whoever holds
+  /// the parcel at that moment, not by a timer.
+  OUT_FOR_DELIVERY
   DELIVERED
   CANCELLED
   REFUNDED

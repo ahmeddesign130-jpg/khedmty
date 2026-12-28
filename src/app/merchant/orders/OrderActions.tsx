@@ -16,7 +16,11 @@ const NEXT: Record<string, { status: string; label: string }[]> = {
     { status: "SHIPPED", label: "Shipped" },
     { status: "CANCELLED", label: "Cancel" },
   ],
-  SHIPPED: [{ status: "DELIVERED", label: "Delivered" }],
+  SHIPPED: [
+    { status: "OUT_FOR_DELIVERY", label: "Out for delivery" },
+    { status: "DELIVERED", label: "Delivered" },
+  ],
+  OUT_FOR_DELIVERY: [{ status: "DELIVERED", label: "Delivered" }],
   DELIVERED: [],
   CANCELLED: [],
   REFUNDED: [],

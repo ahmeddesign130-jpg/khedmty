@@ -41,7 +41,7 @@ function tone(status: string): "ok" | "warn" | "danger" | "info" | "neutral" {
   if (["COMPLETED", "DELIVERED", "PAID"].includes(status)) return "ok";
   if (["CANCELLED", "REJECTED", "REFUNDED"].includes(status)) return "danger";
   if (["PENDING_PAYMENT", "PAYMENT_REVIEW", "WAITING_PROVIDER_ACCEPTANCE", "DELIVERY_REVIEW", "REVISION_REQUESTED"].includes(status)) return "warn";
-  if (["IN_PROGRESS", "PREPARING", "SHIPPED"].includes(status)) return "info";
+  if (["IN_PROGRESS", "PREPARING", "SHIPPED", "OUT_FOR_DELIVERY"].includes(status)) return "info";
   return "neutral";
 }
 

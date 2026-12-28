@@ -32,6 +32,7 @@ const MIGRATIONS = [
   "20261224090000_per_order_delivery",
   "20261224113000_order_payment_method",
   "20261228200000_store_id_verification",
+  "20261228210000_out_for_delivery",
 ];
 
 /**
