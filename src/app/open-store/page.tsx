@@ -128,7 +128,7 @@ export default function OpenStorePage() {
                 </button>
               </span>
             </label>
-            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: "var(--text-sm)" }}>
+            <label className="gx-check">
               <input type="checkbox" name="termsAccepted" required style={{ marginTop: 4 }} />
               <span>
                 I accept <Link href="/terms" className="gx-link">Terms and conditions</Link> and that the store details are reviewed before it goes live.
