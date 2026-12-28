@@ -166,7 +166,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     const user = await withStoreRetry(() => ensurePrimaryAdmin(account), { label: "primary_admin" });
     if (user.status === "SUSPENDED") return null;
     // A ban ends the session as well as the sign-in: an open tab does not outlive it.
-    if (user.bannedAt) return null;
+    if (account.bannedAt) return null;
     // Every signed-in person holds a session. Staff roles open the POS; customers
     // and merchants are the marketplace's own accounts and must be able to sign
     // in and stay signed in. The POS gates are on the POS routes, not here.
