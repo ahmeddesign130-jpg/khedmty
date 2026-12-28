@@ -323,6 +323,7 @@ model Store {
   paymentMethods        StorePaymentMethod[]
   storefrontProducts    StorefrontProduct[]
   storeOrders           StoreOrder[]
+  governorates          StoreGovernorate[]
   complaints            Complaint[]          @relation("StoreComplaints")
   staff                 User[]               @relation("StoreStaff")
   createdAt             DateTime             @default(now())
@@ -506,6 +507,36 @@ model PasskeyChallenge {
   createdAt DateTime @default(now())
 
   @@index([expiresAt])
+}
+
+/// Egypt's governorates. Data, not an enum: the list changes and the owner must
+/// be able to correct a name without a deploy.
+model Governorate {
+  id        String             @id
+  nameAr    String
+  nameEn    String
+  code      String             @unique
+  isActive  Boolean            @default(true)
+  sortOrder Int                @default(0)
+  createdAt DateTime           @default(now())
+  stores    StoreGovernorate[]
+
+  @@index([sortOrder])
+}
+
+/// A store publishing into a governorate. The price is deliberately absent until
+/// Ahmed says who sets it: the store, or the courier who runs that governorate.
+model StoreGovernorate {
+  id            String      @id @default(cuid())
+  storeId       String
+  store         Store       @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  governorateId String
+  governorate   Governorate @relation(fields: [governorateId], references: [id], onDelete: Restrict)
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+
+  @@unique([storeId, governorateId])
+  @@index([governorateId])
 }
 
 model StoreSettings {

@@ -16,6 +16,7 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/open-store/status", label: "My store", icon: "briefcase" },
     { href: "/merchant/products", label: "Products", icon: "grid" },
     { href: "/merchant/orders", label: "Orders", icon: "clipboard-list" },
+    { href: "/merchant/delivery", label: "Delivery areas", icon: "grid" },
     { href: "/open-store/payment", label: "Subscription", icon: "wallet" },
   ],
   PROVIDER: [{ href: "/pos", label: "Store dashboard", icon: "grid" }],

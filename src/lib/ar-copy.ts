@@ -8,6 +8,12 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "Delivery areas": "مناطق التوصيل",
+  "Save the delivery areas": "حفظ مناطق التوصيل",
+  "Which governorates ": "المحافظات اللي ",
+  "Saved.": "اتحفظ.",
+  "Choose every governorate you can actually deliver to. Nothing is selected until you choose it.": "اختار كل محافظة تقدر توصّل لها فعلاً. مفيش حاجة متحددة لحد ما تختارها.",
+
   "Ordered": "تم طلبه",
   "Shipped": "تم الشحن",
   "Out for delivery": "خرج للتوصيل",

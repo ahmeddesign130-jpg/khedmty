@@ -202,6 +202,29 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // The governorates a store publishes into, and the governorate list itself.
+      await basePrisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS public."Governorate" (
+          "id" TEXT NOT NULL,
+          "nameAr" TEXT NOT NULL,
+          "nameEn" TEXT NOT NULL,
+          "code" TEXT NOT NULL,
+          "isActive" BOOLEAN NOT NULL DEFAULT true,
+          "sortOrder" INTEGER NOT NULL DEFAULT 0,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "Governorate_pkey" PRIMARY KEY ("id")
+        )`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS public."StoreGovernorate" (
+          "id" TEXT NOT NULL,
+          "storeId" TEXT NOT NULL,
+          "governorateId" TEXT NOT NULL,
+          "isActive" BOOLEAN NOT NULL DEFAULT true,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "StoreGovernorate_pkey" PRIMARY KEY ("id")
+        )`
+      );
       // The admin's decision on the ID photos: when it was made and by whom.
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."Store"
