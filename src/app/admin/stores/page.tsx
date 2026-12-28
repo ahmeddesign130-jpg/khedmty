@@ -108,6 +108,49 @@ async function toggleTestStore(formData: FormData) {
   redirect(`/admin/stores?ok=${encodeURIComponent(next ? "The store is marked as a test store; its numbers are left out." : "The store is no longer marked as a test store.")}`);
 }
 
+/**
+ * An admin has looked at the national ID photos and vouches for them.
+ *
+ * This is the only thing that puts the verified badge in front of customers, and
+ * it refuses when the photos were never uploaded: a badge with nothing behind it
+ * is a promise the platform cannot keep.
+ */
+async function verifyStoreIdentity(formData: FormData) {
+  "use server";
+  const owner = await requireOwner();
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "STORE_ID_VERIFY"), { limit: 40, windowMs: 10 * 60 * 1000 }).allowed) {
+    redirect(`/admin/stores?error=${encodeURIComponent("Too many attempts in a short time.")}`);
+  }
+  const storeId = String(formData.get("storeId") || "");
+  const next = String(formData.get("verified") || "") === "true";
+  const store = await prisma.store.findUnique({
+    where: { id: storeId },
+    select: { id: true, name: true, idFrontPath: true, idBackPath: true, idVerifiedAt: true },
+  });
+  if (!store) redirect(`/admin/stores?error=${encodeURIComponent("That store does not exist.")}`);
+  if (next && !(store.idFrontPath && store.idBackPath)) {
+    redirect(`/admin/stores?error=${encodeURIComponent("This store has not uploaded both sides of the national ID, so there is nothing to verify.")}`);
+  }
+  await prisma.store.update({
+    where: { id: store.id },
+    data: next ? { idVerifiedAt: new Date(), idVerifiedById: owner.id } : { idVerifiedAt: null, idVerifiedById: null },
+  });
+  await recordAudit({
+    actorId: owner.id,
+    action: next ? "STORE_ID_VERIFIED" : "STORE_ID_UNVERIFIED",
+    targetType: "STORE",
+    targetId: store.id,
+    details: { name: store.name, from: store.idVerifiedAt, to: next },
+  });
+  revalidatePath("/admin/stores");
+  revalidatePath("/search");
+  redirect(`/admin/stores?ok=${encodeURIComponent(next ? "The store is verified and the badge shows to customers." : "The verified badge was removed from the store.")}`);
+}
+
 export default async function AdminStores({
   searchParams,
 }: {
@@ -139,6 +182,7 @@ export default async function AdminStores({
         subscriptionExpiresAt: true,
         idFrontPath: true,
         idBackPath: true,
+        idVerifiedAt: true,
         owner: { select: { email: true, displayName: true } },
       },
     }),
@@ -226,8 +270,22 @@ export default async function AdminStores({
                   <span style={{ fontSize: "var(--text-xs)" }}>
                     {store.idFrontPath && store.idBackPath ? "ID uploaded" : "ID missing"}
                   </span>
+                  {store.idVerifiedAt ? <Chip tone="ok">ID verified</Chip> : null}
                   {store.isTest ? <Chip tone="info">Test store</Chip> : null}
                 </div>
+
+                <form action={verifyStoreIdentity} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap" }}>
+                  <input type="hidden" name="storeId" value={store.id} />
+                  <input type="hidden" name="verified" value={store.idVerifiedAt ? "false" : "true"} />
+                  <Button type="submit" variant="secondary">
+                    {store.idVerifiedAt ? "Remove the verified badge" : "I checked the ID: verify this store"}
+                  </Button>
+                  <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                    {store.idVerifiedAt
+                      ? `Checked ${formatDateTime(store.idVerifiedAt)}. The badge shows on the store page and in search.`
+                      : "Open both sides of the ID above first. Verifying shows a badge to customers; nothing else changes."}
+                  </span>
+                </form>
 
                 <form action={toggleTestStore} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
                   <input type="hidden" name="storeId" value={store.id} />

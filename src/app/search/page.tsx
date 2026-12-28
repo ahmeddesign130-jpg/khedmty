@@ -32,6 +32,7 @@ type StoreRow = {
   city: string | null;
   logoUrl: string | null;
   themePrimary: string | null;
+  idVerifiedAt: Date | null;
 };
 
 /**
@@ -50,7 +51,7 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
       where: PUBLIC_STORE,
       orderBy: newestFirst ? { createdAt: "desc" } : { name: "asc" },
       take: 48,
-      select: { id: true, slug: true, name: true, description: true, city: true, logoUrl: true, themePrimary: true },
+      select: { id: true, slug: true, name: true, description: true, city: true, logoUrl: true, themePrimary: true, idVerifiedAt: true },
     });
     // Store names are matched the same way product names are: the shopper's
     // spelling normalised, and the other language's word for the same thing.
@@ -189,7 +190,10 @@ export default async function MarketplaceSearch({ searchParams }: { searchParams
                       <span className="gx-store-meta">{store.city || "Egypt"}</span>
                       {store.description ? <span className="gx-store-desc">{store.description}</span> : null}
                     </span>
-                    <Chip tone="ok">Open</Chip>
+                    <span style={{ display: "flex", gap: "var(--s-1)", flexWrap: "wrap" }}>
+                      {store.idVerifiedAt ? <Chip tone="ok">Verified</Chip> : null}
+                      <Chip tone="ok">Open</Chip>
+                    </span>
                   </Link>
                 </Card>
               ))}

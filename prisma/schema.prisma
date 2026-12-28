@@ -311,6 +311,12 @@ model Store {
   idFrontPath           String?
   idBackPath            String?
   idSubmittedAt         DateTime?
+  /// When an admin checked the ID photos and approved them, and who did it. Null
+  /// means nobody has checked it yet: the customer-facing badge reads this, not
+  /// the store status, because paying the subscription is not the same as the ID
+  /// having been looked at.
+  idVerifiedAt          DateTime?
+  idVerifiedById        String?
   themePalette          String               @default("brand")
   themePrimary          String?
   payments              StorePayment[]

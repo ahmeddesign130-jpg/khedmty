@@ -202,6 +202,12 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // The admin's decision on the ID photos: when it was made and by whom.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."Store"
+         ADD COLUMN IF NOT EXISTS "idVerifiedAt" TIMESTAMP(3),
+         ADD COLUMN IF NOT EXISTS "idVerifiedById" TEXT`
+      );
       // The file the owner keeps before a reset: a data export, not a backup.
       await basePrisma.$executeRawUnsafe(
         `CREATE TABLE IF NOT EXISTS public."DataExport" (

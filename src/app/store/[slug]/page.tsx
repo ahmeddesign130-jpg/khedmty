@@ -50,6 +50,7 @@ const storeBySlug = async (slug: string) =>
         themePrimary: true,
         status: true,
         isTest: true,
+        idVerifiedAt: true,
         ownerId: true,
         updatedAt: true,
       },
@@ -236,6 +237,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
                 <span className="gx-store-meta">{[store.city, store.address].filter(Boolean).join(" · ") || "Egypt"}</span>
                 {store.description ? <span className="gx-store-desc">{store.description}</span> : null}
               </span>
+              {store.idVerifiedAt ? <Chip tone="ok">Verified store</Chip> : null}
               <Chip tone={published ? "ok" : "warn"}>{published ? "Open" : "Not published"}</Chip>
             </div>
             {store.whatsapp ? (
