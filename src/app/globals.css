@@ -896,7 +896,9 @@ main :where(.flex, .inline-flex) > * {
 main :where(p, h1, h2, h3, h4, label, a, button, span) {
   overflow-wrap: anywhere;
 }
-main :where(input, select, textarea) {
+/* A checkbox is not a text field: giving it the 46px touch height turned it into
+   a tall empty box, which is the box Ahmed kept seeing next to the terms. */
+main :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 46px;
@@ -3172,8 +3174,8 @@ html body .gx-public-search .gx-search input:focus {
 
 /* ---- The terms acceptance control ---------------------------------------
    One look everywhere it appears (register, open a store, the seller form): a
-   small square with rounded corners, and a thin navy focus ring instead of the
-   heavy outline that drew a box around it when tapped. */
+   small rounded square that draws its own tick, and a thin navy focus ring
+   instead of the heavy outline that wrapped it in a box when tapped. */
 .gx-check,
 .terms-acceptance {
   display: flex;
@@ -3184,28 +3186,50 @@ html body .gx-public-search .gx-search input:focus {
   color: var(--ink-muted);
   cursor: pointer;
 }
-.gx-check input[type="checkbox"],
-.terms-acceptance input[type="checkbox"],
+
 input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  min-width: 18px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
   flex: 0 0 auto;
-  margin-top: 3px;
+  margin: 3px 0 0;
+  border: 1.5px solid #cbd5e1;
   border-radius: 6px;
-  accent-color: var(--accent, #14213d);
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
 }
-.gx-check input[type="checkbox"]:focus,
-.gx-check input[type="checkbox"]:focus-visible,
-.terms-acceptance input[type="checkbox"]:focus,
-.terms-acceptance input[type="checkbox"]:focus-visible,
+
+input[type="checkbox"]::after {
+  content: "";
+  width: 10px;
+  height: 6px;
+  border-left: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) scale(0);
+  transition: transform .12s ease;
+}
+
+input[type="checkbox"]:checked {
+  background: var(--accent, #14213d);
+  border-color: var(--accent, #14213d);
+}
+
+input[type="checkbox"]:checked::after { transform: rotate(-45deg) scale(1); }
+
 input[type="checkbox"]:focus,
 input[type="checkbox"]:focus-visible {
   outline: 2px solid rgb(20 33 61 / 45%) !important;
   outline-offset: 2px !important;
   box-shadow: none !important;
-  border-radius: 6px;
 }
+
 .gx-check:has(input:focus-visible),
 .terms-acceptance:has(input:focus-visible) {
   outline: none !important;
