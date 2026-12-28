@@ -10,6 +10,7 @@ const errors: Record<string, string> = {
   google_pos_access: "This Google account is not linked to a store on Togarya.",
   invalid: "The email or password is incorrect.",
   suspended: "This account is suspended. Contact the Togarya team.",
+  banned: "This account is banned from Togarya. Contact the team if you think that is wrong.",
   server: "Something went wrong while signing in. Try again in a moment.",
   google_not_configured: "Google sign-in needs its setup finished first.",
   google_disabled: "This account cannot sign in with Google. Contact the team if it should work.",

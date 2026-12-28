@@ -8,6 +8,14 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "This account is banned from Togarya. Contact the team if you think that is wrong.": "الحساب ده محظور من تجاري. كلّم الفريق لو شايف إن ده غلط.",
+  "Ban the store owner": "حظر صاحب المتجر",
+  "Ban the owner and remove the store": "احظر صاحب المتجر وشيل المتجر",
+  "Lift the ban": "ارفع الحظر",
+  "This account is banned": "الحساب ده محظور",
+  "The reason, kept on the record": "السبب، محفوظ في السجل",
+  "Why the ban is being lifted": "سبب رفع الحظر",
+
   "Delivery areas": "مناطق التوصيل",
   "Save the delivery areas": "حفظ مناطق التوصيل",
   "Which governorates ": "المحافظات اللي ",

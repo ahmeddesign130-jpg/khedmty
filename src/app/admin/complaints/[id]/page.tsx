@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/admin";
+import { requireAdmin, requireOwner } from "@/lib/admin";
+import { rateLimit } from "@/lib/rate-limit.mjs";
+import { mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { recordAudit } from "@/lib/audit";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
@@ -69,16 +71,94 @@ async function decide(formData: FormData) {
   revalidatePath("/admin/complaints");
 }
 
-export default async function ComplaintDetail({ params }: { params: Promise<{ id: string }> }) {
+/**
+ * Ban the store owner because of this complaint.
+ *
+ * Only from an upheld complaint, only by the platform owner, and never a
+ * deletion: the account keeps its ID photos and this complaint stays attached to
+ * the ban, because that evidence is the reason the ban exists. The store leaves
+ * the public site immediately. Reversible with a recorded reason.
+ */
+async function banStoreOwner(formData: FormData) {
+  "use server";
+  const owner = await requireOwner();
+  const headerList = await headers();
+  const origin = headerList.get("origin");
+  const host = headerList.get("host");
+  if (origin && !sameOrigin(origin, host)) return;
+  if (!rateLimit(mutationBudgetKey(owner.id, "ACCOUNT_BAN"), { limit: 20, windowMs: 10 * 60 * 1000 }).allowed) {
+    redirect(`/admin/complaints?error=${encodeURIComponent("Too many attempts in a short time.")}`);
+  }
+
+  const complaintId = String(formData.get("complaintId") || "");
+  const reason = String(formData.get("reason") || "").trim();
+  const lift = String(formData.get("lift") || "") === "true";
+
+  const complaint = await prisma.complaint.findUnique({
+    where: { id: complaintId },
+    select: { id: true, status: true, store: { select: { id: true, ownerId: true, name: true } } },
+  });
+  if (!complaint) redirect(`/admin/complaints?error=${encodeURIComponent("That complaint does not exist.")}`);
+
+  if (lift) {
+    await prisma.user.update({
+      where: { id: complaint.store.ownerId },
+      data: { bannedAt: null, banReason: null, bannedById: null, banComplaintId: null },
+    });
+    await recordAudit({
+      actorId: owner.id,
+      action: "ACCOUNT_BAN_LIFTED",
+      targetType: "USER",
+      targetId: complaint.store.ownerId,
+      details: { store: complaint.store.name, complaintId, reason },
+    });
+    revalidatePath(`/admin/complaints/${complaintId}`);
+    redirect(`/admin/complaints/${complaintId}?ok=${encodeURIComponent("The ban was lifted and the reason recorded.")}`);
+  }
+
+  if (complaint.status !== "UPHELD") {
+    redirect(`/admin/complaints/${complaintId}?error=${encodeURIComponent("Uphold the complaint before banning the account.")}`);
+  }
+  if (reason.length < 5) {
+    redirect(`/admin/complaints/${complaintId}?error=${encodeURIComponent("Write the reason for the ban first.")}`);
+  }
+
+  await prisma.user.update({
+    where: { id: complaint.store.ownerId },
+    data: { bannedAt: new Date(), banReason: reason, bannedById: owner.id, banComplaintId: complaintId },
+  });
+  // The store leaves the public site at once. The row stays: the goods, the
+  // orders and the evidence are all still there for the team.
+  await prisma.store.update({ where: { id: complaint.store.id }, data: { status: "SUSPENDED", suspendedReason: reason } });
+  await recordAudit({
+    actorId: owner.id,
+    action: "ACCOUNT_BANNED",
+    targetType: "USER",
+    targetId: complaint.store.ownerId,
+    details: { store: complaint.store.name, complaintId, reason },
+  });
+  revalidatePath(`/admin/complaints/${complaintId}`);
+  revalidatePath("/search");
+  redirect(`/admin/complaints/${complaintId}?ok=${encodeURIComponent("The account is banned and the store is off the site.")}`);
+}
+
+export default async function ComplaintDetail({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) {
   const owner = await requireAdmin("COMPLAINTS");
   const { id } = await params;
+  const { ok, error } = await searchParams;
 
   const complaint = await prisma.complaint.findUnique({
     where: { id },
     select: {
       id: true, subject: true, body: true, status: true, createdAt: true, decisionNote: true, decidedAt: true,
       releasedFront: true, releasedBack: true, releasedAt: true,
-      store: { select: { id: true, name: true, slug: true, idFrontPath: true, idBackPath: true } },
+      store: { select: { id: true, name: true, slug: true, idFrontPath: true, idBackPath: true, ownerId: true, owner: { select: { bannedAt: true, banReason: true } } } },
       complainantId: true,
     },
   });
@@ -87,6 +167,8 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search complaints">
       <PageTitle title={complaint.subject} subtitle={`${complaint.store.name} · ${formatDateTime(complaint.createdAt)}`} />
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {ok ? <Alert tone="ok">{ok}</Alert> : null}
 
       <Card>
         <CardHead title="Complaint" />
@@ -106,6 +188,34 @@ export default async function ComplaintDetail({ params }: { params: Promise<{ id
             {complaint.store.idFrontPath ? <a className="gx-link" href={`/admin/stores/${complaint.store.id}/identity/front`} target="_blank" rel="noreferrer">Review the front</a> : <span>No front uploaded</span>}
             {complaint.store.idBackPath ? <a className="gx-link" href={`/admin/stores/${complaint.store.id}/identity/back`} target="_blank" rel="noreferrer">Review the back</a> : <span>No back uploaded</span>}
           </div>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHead title={complaint.store.owner.bannedAt ? "This account is banned" : "Ban the store owner"} />
+        <div style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
+          {complaint.store.owner.bannedAt ? (
+            <>
+              <Alert tone="warn">
+                Banned {formatDateTime(complaint.store.owner.bannedAt)}. Reason on record: {complaint.store.owner.banReason || "—"}. The account and its papers are kept, the store is off the site.
+              </Alert>
+              <form action={banStoreOwner} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
+                <input type="hidden" name="complaintId" value={complaint.id} />
+                <input type="hidden" name="lift" value="true" />
+                <input name="reason" required minLength={5} placeholder="Why the ban is being lifted" className="gx-input" style={{ flex: "1 1 260px" }} />
+                <Button type="submit" variant="secondary">Lift the ban</Button>
+              </form>
+            </>
+          ) : (
+            <form action={banStoreOwner} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
+              <input type="hidden" name="complaintId" value={complaint.id} />
+              <input name="reason" required minLength={5} placeholder="The reason, kept on the record" className="gx-input" style={{ flex: "1 1 260px" }} />
+              <Button type="submit" variant="secondary">Ban the owner and remove the store</Button>
+            </form>
+          )}
+          <p style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+            Two separate decisions on the same complaint: showing the ID photos to the complainant is above, and banning is here. Banning needs an upheld complaint and a written reason, and it never deletes the account — the papers stay, because they are the evidence.
+          </p>
         </div>
       </Card>
 

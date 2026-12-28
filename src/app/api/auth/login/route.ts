@@ -32,6 +32,7 @@ export async function POST(req: NextRequest) {
     const passwordMatches = await bcrypt.compare(password, account.passwordHash);
     if (!passwordMatches) return redirect303(req, "/login?error=invalid");
     if (account.status === "SUSPENDED") return redirect303(req, "/login?error=suspended");
+    if (account.bannedAt) return redirect303(req, "/login?error=banned");
     if (!account.emailVerifiedAt) {
       return redirect303(req, `/verify-email?email=${encodeURIComponent(email)}&error=required`);
     }

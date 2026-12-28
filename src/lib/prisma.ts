@@ -202,6 +202,14 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // A ban on an account: the state, who decided, and on which complaint.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."User"
+         ADD COLUMN IF NOT EXISTS "bannedAt" TIMESTAMP(3),
+         ADD COLUMN IF NOT EXISTS "banReason" TEXT,
+         ADD COLUMN IF NOT EXISTS "bannedById" TEXT,
+         ADD COLUMN IF NOT EXISTS "banComplaintId" TEXT`
+      );
       // The governorates a store publishes into, and the governorate list itself.
       await basePrisma.$executeRawUnsafe(
         `CREATE TABLE IF NOT EXISTS public."Governorate" (

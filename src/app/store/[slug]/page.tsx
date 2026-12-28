@@ -52,6 +52,7 @@ const storeBySlug = async (slug: string) =>
         isTest: true,
         idVerifiedAt: true,
         ownerId: true,
+        owner: { select: { bannedAt: true } },
         updatedAt: true,
       },
     })
@@ -62,7 +63,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const store = await storeBySlug(readableSlug(slug));
   if (!store) return { title: "Store not found | Togarya" };
 
-  const published = store.status === "ACTIVE" && !store.isTest;
+  // A banned owner's store is not public, whatever its status says.
+  const published = store.status === "ACTIVE" && !store.isTest && !store.owner?.bannedAt;
   if (!published) {
     // A store that is not live is a preview for its owner only. Anyone else gets
     // a real 404: notFound() here, in the metadata, is what makes the status code
@@ -104,7 +106,8 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
 
   const user = await getCurrentUser().catch(() => null);
   const isOwner = Boolean(user && user.id === store.ownerId);
-  const published = store.status === "ACTIVE" && !store.isTest;
+  // A banned owner's store is not public, whatever its status says.
+  const published = store.status === "ACTIVE" && !store.isTest && !store.owner?.bannedAt;
   // A store that is not live is visible only to the account that owns it.
   if (!published && !isOwner) notFound();
 
