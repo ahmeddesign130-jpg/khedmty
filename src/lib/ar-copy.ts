@@ -15,7 +15,6 @@ export const AR_COPY: Record<string, string> = {
   "Share tracking": "مشاركة التتبع",
   "Link copied": "اتنسخ الرابط",
   "Order progress": "مراحل الطلب",
-  "Out for delivery": "خرج للتوصيل",
   "Cancelled": "ملغي",
   "Returned": "مرتجع",
   "This order was cancelled. Nothing is on its way.": "الطلب ده اتلغى. مفيش حاجة في الطريق.",
