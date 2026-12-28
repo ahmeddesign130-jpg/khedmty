@@ -821,7 +821,12 @@ enum StoreOrderStatus {
   /// third step of the customer's four-step bar, and it is set by whoever holds
   /// the parcel at that moment, not by a timer.
   OUT_FOR_DELIVERY
+  /// The customer refused to take it. The parcel is travelling back to the store,
+  /// and no delivery tick is ever drawn for this order.
+  DELIVERY_REFUSED
   DELIVERED
+  /// Back at the store after a refusal. The goods are the merchant's again.
+  RETURNED
   CANCELLED
   REFUNDED
 }

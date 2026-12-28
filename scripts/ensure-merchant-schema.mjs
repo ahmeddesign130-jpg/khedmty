@@ -34,6 +34,7 @@ const MIGRATIONS = [
   "20261228200000_store_id_verification",
   "20261228210000_out_for_delivery",
   "20261228220000_governorates",
+  "20261228230000_delivery_refused",
 ];
 
 /**

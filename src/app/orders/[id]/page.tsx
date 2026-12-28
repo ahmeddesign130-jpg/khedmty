@@ -28,6 +28,8 @@ const STATUS_LABEL: Record<string, string> = {
   PREPARING: "Being prepared",
   SHIPPED: "On the way",
   OUT_FOR_DELIVERY: "Out for delivery",
+  DELIVERY_REFUSED: "Delivery refused",
+  RETURNED: "Returned to the store",
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
   REFUNDED: "Returned",
