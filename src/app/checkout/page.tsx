@@ -119,6 +119,31 @@ async function placeOrder(formData: FormData) {
       });
     });
 
+    // The ledger starts with the order: every party in the chain gets a row, and
+    // the amount stays empty until the share is settled. A cash sale moves the
+    // money between the people, not through the platform, so what is recorded here
+    // is who is owed what — not a balance we hold.
+    await prisma.$transaction([
+      prisma.orderSettlement.createMany({
+        data: ["MERCHANT", "MANDOUB", "DELIVERY", "PLATFORM"].map((party) => ({
+          orderId: order.id,
+          party,
+          state: "PENDING" as const,
+        })),
+        skipDuplicates: true,
+      }),
+      prisma.orderMoneyEvent.create({
+        data: {
+          orderId: order.id,
+          kind: "ORDER_PLACED",
+          amount: goodsTotal,
+          actorId: user.id,
+          method: paymentMethod,
+          note: "The order was placed; the delivery price is quoted by the store.",
+        },
+      }),
+    ]);
+
     createdIds.push(order.id);
   }
 

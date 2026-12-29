@@ -202,6 +202,40 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // The money chain per order: who is owed what, and each handover.
+      await basePrisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS public."OrderSettlement" (
+          "id" TEXT NOT NULL,
+          "orderId" TEXT NOT NULL,
+          "party" TEXT NOT NULL,
+          "userId" TEXT,
+          "amount" INTEGER,
+          "state" TEXT NOT NULL DEFAULT 'PENDING',
+          "collectedAt" TIMESTAMP(3),
+          "settledAt" TIMESTAMP(3),
+          "settledById" TEXT,
+          "note" TEXT,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "OrderSettlement_pkey" PRIMARY KEY ("id")
+        )`
+      );
+      await basePrisma.$executeRawUnsafe(
+        `CREATE TABLE IF NOT EXISTS public."OrderMoneyEvent" (
+          "id" TEXT NOT NULL,
+          "orderId" TEXT NOT NULL,
+          "kind" TEXT NOT NULL,
+          "amount" INTEGER,
+          "fromParty" TEXT,
+          "toParty" TEXT,
+          "method" TEXT,
+          "reference" TEXT,
+          "actorId" TEXT,
+          "note" TEXT,
+          "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          CONSTRAINT "OrderMoneyEvent_pkey" PRIMARY KEY ("id")
+        )`
+      );
       // A ban on an account: the state, who decided, and on which complaint.
       await basePrisma.$executeRawUnsafe(
         `ALTER TABLE IF EXISTS public."User"

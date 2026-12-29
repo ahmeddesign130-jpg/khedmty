@@ -865,6 +865,8 @@ model StoreOrder {
   placedAt      DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
   lines         StoreOrderLine[]
+  settlements   OrderSettlement[]
+  moneyEvents   OrderMoneyEvent[]
 
   @@index([storeId, status])
   @@index([customerId, placedAt])
@@ -891,6 +893,49 @@ model StoreOrderLine {
 /// One row per numbering scope. `next_document_number(scope)` increments it under
 /// a row lock, so two orders placed at the same moment can never take the same
 /// number.
+/// One party's side of one order's money. The amount is null until the share is
+/// known: a number here would be a guess until Ahmed says who sets it.
+model OrderSettlement {
+  id          String    @id @default(cuid())
+  orderId     String
+  order       StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// MERCHANT, MANDOUB, DELIVERY or PLATFORM.
+  party       String
+  /// Who is owed, once we know which person held that party on this order.
+  userId      String?
+  amount      Int?
+  /// PENDING, COLLECTED, OWED, SETTLED or WAIVED.
+  state       String    @default("PENDING")
+  collectedAt DateTime?
+  settledAt   DateTime?
+  settledById String?
+  note        String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([orderId, party])
+  @@index([party, state])
+}
+
+/// One movement of money on an order: collected from the customer, handed to the
+/// مندوب, handed to the merchant, settled, waived, or refunded by hand.
+model OrderMoneyEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind      String
+  amount    Int?
+  fromParty String?
+  toParty   String?
+  method    String?
+  reference String?
+  actorId   String?
+  note      String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
 model NumberSequence {
   scope String @id
   next  Int    @default(1)
