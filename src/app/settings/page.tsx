@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { UiIcon } from "@/components/ui-icon";
 import { AppearanceLanguageControls } from "@/components/appearance-language-controls";
+import { PersonIdentityForm } from "@/components/person-identity-form";
 import { PasswordChangeFields } from "@/components/password-change-fields";
 import { PasskeyManager } from "@/components/passkey-manager";
 
@@ -79,7 +80,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   if (!session) redirect("/login");
   const user = await prisma.user.findUnique({
     where: { id: session.id },
-    select: { email: true, displayName: true, role: true, profile: { select: { phone: true, bio: true, skills: true } } },
+    select: { email: true, displayName: true, role: true, idSubmittedAt: true, idVerifiedAt: true, profile: { select: { phone: true, bio: true, skills: true } } },
   });
   if (!user) redirect("/login");
 
@@ -163,6 +164,19 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="min-h-12 rounded-xl bg-red-600 px-5 py-3 font-black text-white">Send the deletion request</button>
         </form>
       </section>}
+      {user.role !== "SUPER_ADMIN" && (
+        <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <span className="ui-icon-tile"><UiIcon name="shield" size={26} /></span>
+          <h2 className="mt-4 text-xl font-black text-[#14213d]">Identity documents</h2>
+          <p className="mt-2 text-sm leading-7 text-slate-500">
+            Your national ID and a selfie. The team reads them by eye against each other, and every time one is opened it is written to the log.
+          </p>
+          <div className="mt-5">
+            <PersonIdentityForm submitted={Boolean(user.idSubmittedAt)} verified={Boolean(user.idVerifiedAt)} />
+          </div>
+        </section>
+      )}
+
       <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <span className="ui-icon-tile"><UiIcon name="log-out" size={26}/></span>
         <h2 className="mt-4 text-xl font-black text-[#14213d]">Sign out</h2>
