@@ -72,6 +72,19 @@ export async function POST(request: Request) {
       bucket = "provider-verification";
       const identityOwner = store ? `store-${store.id}` : `user-${user.id}`;
       objectFolder = `${identityOwner}/identity-${kind === "store-id-front" ? "front" : "back"}/`;
+    } else if (kind === "person-id") {
+      // Anyone who works through the platform: the merchant, a cashier or manager,
+      // a مندوب, a دليفري. The folder is the account's own, so one person cannot
+      // file a document under another's name, and it lives in the private bucket
+      // that is only ever read through a short-lived signed link.
+      const side = String(body?.side || "");
+      if (!["front", "back", "selfie"].includes(side)) {
+        return NextResponse.json({ message: "نوع الصورة غير معروف." }, { status: 400 });
+      }
+      if (!IMAGE_TYPES.has(mimeType)) return NextResponse.json({ message: "الصورة يجب أن تكون JPG أو PNG أو WEBP." }, { status: 400 });
+      maxSize = MAX_IMAGE_BYTES;
+      bucket = "provider-verification";
+      objectFolder = `user-${user.id}/person-${side}/`;
     } else if (kind === "store-logo" || kind === "store-receipt") {
       // A merchant's own files: the logo on the store, and the transfer receipt
       // that the owner reviews. Both belong to the account that owns the store.

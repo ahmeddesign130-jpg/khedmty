@@ -202,6 +202,17 @@ async function ensureCompatibilitySchema() {
          ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
          ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3)`
       );
+      // A person's own identity documents, separate from their store's.
+      await basePrisma.$executeRawUnsafe(
+        `ALTER TABLE IF EXISTS public."User"
+         ADD COLUMN IF NOT EXISTS "idFrontPath" TEXT,
+         ADD COLUMN IF NOT EXISTS "idBackPath" TEXT,
+         ADD COLUMN IF NOT EXISTS "selfiePath" TEXT,
+         ADD COLUMN IF NOT EXISTS "idSubmittedAt" TIMESTAMP(3),
+         ADD COLUMN IF NOT EXISTS "idVerifiedAt" TIMESTAMP(3),
+         ADD COLUMN IF NOT EXISTS "idVerifiedById" TEXT,
+         ADD COLUMN IF NOT EXISTS "idVerifyNote" TEXT`
+      );
       // The money chain per order: who is owed what, and each handover.
       await basePrisma.$executeRawUnsafe(
         `CREATE TABLE IF NOT EXISTS public."OrderSettlement" (

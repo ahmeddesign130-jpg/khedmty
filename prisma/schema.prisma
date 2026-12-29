@@ -80,6 +80,17 @@ model User {
   /// A ban: set only by the platform owner deciding a complaint, reversible with a
   /// recorded reason. The account and its evidence stay; the person cannot sign in
   /// and their store is not public.
+  /// This person's own identity documents: their national ID, both sides, and a
+  /// selfie an admin compares against the ID by eye. Separate from the store's
+  /// documents, because staff are people too and the store's papers are the
+  /// owner's.
+  idFrontPath           String?
+  idBackPath            String?
+  selfiePath            String?
+  idSubmittedAt         DateTime?
+  idVerifiedAt          DateTime?
+  idVerifiedById        String?
+  idVerifyNote          String?              @db.Text
   bannedAt              DateTime?
   banReason             String?              @db.Text
   bannedById            String?
