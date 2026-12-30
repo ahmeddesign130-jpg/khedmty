@@ -55,6 +55,11 @@ if (isPreviewBuild()) {
   // write nothing unless it names the preview database.
   run("node", ["scripts/seed-preview-admin.mjs"], { env });
   run("node", ["scripts/seed-preview-couriers.mjs"], { env });
+  // Read-only: information_schema on production and on the preview, so the build
+  // log says what else the preview database was missing. SELECTs only.
+  run("node", ["scripts/preview-schema-diff.mjs"], {
+    env: { ...env, PREVIEW_DIFF_PRODUCTION_URL: process.env.DATABASE_URL },
+  });
 }
 
 run(buildStep[0], buildStep[1], { env });

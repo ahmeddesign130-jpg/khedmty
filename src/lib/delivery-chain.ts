@@ -135,8 +135,10 @@ export async function handOver(orderId: string, userId: string, kind: CourierKin
 
   if (dispatch.deliveryId !== profile.id) return no("This order is not assigned to you.");
   if (!dispatch.deliveryTakenAt) return no("Take the order before handing it over.");
+  if (dispatch.deliveredAt) return no("This order has already been delivered.");
+  if (dispatch.refusedAt) return no("The customer refused this order, so there is nothing to hand over.");
   await prisma.$transaction([
-    prisma.orderDispatch.update({ where: { orderId }, data: {} }),
+    prisma.orderDispatch.update({ where: { orderId }, data: { deliveredAt: new Date() } }),
     prisma.orderMoneyEvent.create({
       data: { orderId, kind: "DELIVERY_HANDOVER", fromParty: "DELIVERY", toParty: "CUSTOMER", actorId: userId, amount: null, note: "Delivered to the customer." },
     }),

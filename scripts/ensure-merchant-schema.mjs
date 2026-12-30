@@ -41,6 +41,7 @@ const MIGRATIONS = [
   "20261229140000_person_identity",
   "20261230230000_counter_sales",
   "20261230235900_delivery_chain",
+  "20261231001000_dispatch_delivered",
 ];
 
 /**

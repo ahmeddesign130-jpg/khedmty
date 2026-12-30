@@ -1031,6 +1031,7 @@ model OrderDispatch {
   deliveryRejectedAt DateTime?
   deliveryTakenAt   DateTime?
   handedAt          DateTime?
+  deliveredAt       DateTime?
   refusedAt         DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

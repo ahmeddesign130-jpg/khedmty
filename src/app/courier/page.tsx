@@ -49,6 +49,7 @@ export default async function CourierPage() {
       deliveryOfferedAt: true,
       deliveryAcceptedAt: true,
       deliveryTakenAt: true,
+      deliveredAt: true,
       refusedAt: true,
       order: { select: { orderNo: true, total: true, status: true, addressText: true } },
     },
@@ -66,6 +67,7 @@ export default async function CourierPage() {
           {dispatches.map((row) => {
             const accepted = isMandeb ? row.mandebAcceptedAt : row.deliveryAcceptedAt;
             const taken = isMandeb ? row.mandebTakenAt : row.deliveryTakenAt;
+            const done = isMandeb ? row.handedAt : row.deliveredAt ?? row.refusedAt;
             return (
               <section key={row.orderId} className="gx-card" style={{ padding: "var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
                 <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
@@ -98,19 +100,24 @@ export default async function CourierPage() {
                       <button className="gx-btn gx-btn-primary" type="submit">I took the order</button>
                     </form>
                   ) : null}
-                  {taken && !(isMandeb ? row.handedAt : row.refusedAt) ? (
+                  {taken && !done ? (
                     <form action={isMandeb ? handAsMandeb : handAsDelivery}>
                       <input type="hidden" name="orderId" value={row.orderId} />
                       <button className="gx-btn gx-btn-primary" type="submit">{isMandeb ? "I handed it to the دليفري" : "I handed it to the customer"}</button>
                     </form>
                   ) : null}
-                  {!isMandeb && taken && !row.refusedAt ? (
+                  {!isMandeb && taken && !row.refusedAt && !row.deliveredAt ? (
                     <form action={refuseAsDelivery}>
                       <input type="hidden" name="orderId" value={row.orderId} />
                       <button className="gx-btn" type="submit">The customer refused it</button>
                     </form>
                   ) : null}
                 </div>
+                {done ? (
+                  <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+                    {isMandeb ? "handed to the دليفري" : row.deliveredAt ? "delivered to the customer" : "the customer refused it"} · {stamp(done)}
+                  </div>
+                ) : null}
               </section>
             );
           })}
