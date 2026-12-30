@@ -15,8 +15,9 @@ const STATUS_LABEL: Record<string, string> = {
   EXPIRED: "Ended",
 };
 
-export default async function AdminHome() {
+export default async function AdminHome({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const owner = await requireAdmin();
+  const denied = (await searchParams).denied === "1";
 
   const [pendingPayments, storesByStatus, users, newUsers, orders] = await Promise.all([
     prisma.storePayment.count({ where: { status: "PENDING" } }),
@@ -31,6 +32,12 @@ export default async function AdminHome() {
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
       <PageTitle title="Admin console" subtitle="The platform as it stands right now, not an estimate." />
+
+      {denied && (
+        <div role="alert" style={{ marginBottom: "var(--s-3)", padding: "var(--s-3)", borderRadius: 12, border: "1px solid #f5c2c0", background: "#fdf3f2", color: "#8a1c14", fontWeight: 700 }}>
+          You do not have access to that screen. Ask the platform owner for the permission if you need it.
+        </div>
+      )}
 
       <div className="gx-grid gx-grid-stats">
         <StatCard label="Subscriptions awaiting review" value={String(pendingPayments)} icon="wallet" note="Each one is a transfer receipt waiting for your decision" />

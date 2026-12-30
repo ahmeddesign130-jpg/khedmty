@@ -88,7 +88,9 @@ export async function requireAdmin(permission?: AdminPermission) {
 
   if (account.role !== "SUPER_ADMIN") redirect("/account");
   if (permission && !canAccessAdmin({ role: account.role, email: account.email, permissions: account.adminPermissions }, permission, ownerEmails, isOwnerRecord)) {
-    redirect("/admin");
+    // A screen this account may not open says so, on the console, instead of
+    // returning them to the dashboard with no explanation.
+    redirect("/admin?denied=1");
   }
 
   return {
