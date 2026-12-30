@@ -78,6 +78,12 @@ export async function POST(request: Request) {
       select: { id: true, slug: true },
     });
     await tx.storePayment.update({ where: { id: payment.id }, data: { storeId: created.id } });
+    // A customer who opens a store is a merchant from here on. Without this the
+    // account kept saying "Customer" on its own screens while owning a live
+    // store, and the till refused it, because the till checks the account type.
+    if (user.role === "CUSTOMER") {
+      await tx.user.update({ where: { id: user.id }, data: { role: "MERCHANT" } });
+    }
     return created;
   });
 
