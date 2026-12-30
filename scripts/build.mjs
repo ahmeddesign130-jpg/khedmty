@@ -43,6 +43,10 @@ if (isPreviewBuild()) {
   // A plain push builds the schema from the Prisma models, which is what a fresh
   // database needs; there is no data in it to lose.
   run("npx", ["prisma", "db", "push", "--skip-generate"], { env });
+  // The admin the walk needs, so the ban and the identity screens can be reached.
+  // The script checks the connection string itself and exits without writing
+  // unless it names the preview database.
+  run("node", ["scripts/seed-preview-admin.mjs"], { env });
 }
 
 for (const [command, args] of steps) run(command, args, { env });
