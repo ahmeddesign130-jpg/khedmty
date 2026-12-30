@@ -63,7 +63,10 @@ export default async function MerchantProducts() {
             <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={26} height={26} />
             <span>Togarya for merchants</span>
           </Link>
-          <Link className="gx-link" href="/open-store/status" style={{ marginInlineStart: "auto" }}>
+          <Link className="gx-link" href="/merchant/till" style={{ marginInlineStart: "auto" }}>
+            <Icon name="wallet" size={16} /> Till
+          </Link>
+          <Link className="gx-link" href="/open-store/status">
             <Icon name="store" size={16} /> Store status
           </Link>
         </div>
