@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { storageBuckets, storageDiagnostics } from "@/lib/storage";
 import { storageStatus } from "@/lib/media-storage";
+import { isPreviewBuild } from "@/lib/preview-db.mjs";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -13,6 +14,21 @@ const BUILD = {
   commit: (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || "unknown",
   environment: process.env.VERCEL_ENV || process.env.NODE_ENV || "unknown",
 };
+
+/* A preview has to be able to say which database it is writing to, in one line,
+   without a dashboard. This is how the isolation is proven instead of assumed:
+   the answer must name the preview database, never the production one. */
+async function previewDatabase() {
+  if (!isPreviewBuild()) return undefined;
+  try {
+    const rows = await prisma.$queryRaw<Array<{ database: string; schema: string }>>`
+      SELECT current_database() AS database, current_schema() AS schema
+    `;
+    return rows[0] ?? { database: "unknown", schema: "unknown" };
+  } catch {
+    return { database: "unknown", schema: "unknown" };
+  }
+}
 
 export async function GET() {
   try {
@@ -82,13 +98,13 @@ export async function GET() {
     const storageReady = status.ready;
     if (!schemaReady) {
       return NextResponse.json(
-        { status: "degraded", database: "schema_incomplete", missingTables, merchant, storage, build: BUILD },
+        { status: "degraded", database: "schema_incomplete", missingTables, merchant, storage, build: BUILD, preview: await previewDatabase() },
         { status: 503 }
       );
     }
 
     return NextResponse.json(
-      { status: storageReady ? "ok" : "degraded", database: "connected", schema: "ready", merchant, storage, build: BUILD },
+      { status: storageReady ? "ok" : "degraded", database: "connected", schema: "ready", merchant, storage, build: BUILD, preview: await previewDatabase() },
       { status: 200 }
     );
   } catch (error) {
