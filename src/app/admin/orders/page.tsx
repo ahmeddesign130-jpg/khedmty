@@ -175,7 +175,7 @@ export default async function AdminOrders({
                 {order.store.isTest ? <Chip tone="neutral">Test data</Chip> : null}
                 <span>{formatMoney(order.total)}</span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                  {order.store.name} · {order.customer.displayName} · {order._count.lines} lines
+                  {order.store.name} · {order.customer?.displayName ?? "Counter sale"} · {order._count.lines} lines
                 </span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
                   {formatDateTime(order.placedAt)}
