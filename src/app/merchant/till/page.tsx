@@ -5,6 +5,7 @@ import { storeForAccount } from "@/lib/store-scope";
 import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
 import { formatMoney } from "@/lib/pos-time.mjs";
+import { TillBasket } from "./TillBasket";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My till | Togarya", robots: { index: false, follow: false } };
@@ -82,21 +83,8 @@ export default async function MerchantTill() {
         <StatCard label="Their total" value={formatMoney(takings)} note="last ten orders" />
       </div>
       <Card>
-        <CardHead title="Your products" action={<Link className="gx-link" href="/merchant/products">Manage</Link>} />
-        {products.length === 0 ? (
-          <EmptyState icon="box" title="No products yet" body="Add a product and it appears here for the till." action={<Link className="gx-btn gx-btn-primary" href="/merchant/products">Add a product</Link>} />
-        ) : (
-          <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
-            {products.slice(0, 8).map((product) => (
-              <div key={product.id} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap" }}>
-                <strong>{product.name}</strong>
-                <span>{formatMoney(product.price)}</span>
-                <span style={{ color: "var(--ink-muted)" }}>{product.unit}</span>
-                <Chip>{product.isPublished ? "Published" : "Hidden"}</Chip>
-              </div>
-            ))}
-          </div>
-        )}
+        <CardHead title="Sell now" action={<Link className="gx-link" href="/merchant/products">Manage products</Link>} />
+        <TillBasket products={products.filter((product) => product.isPublished).map((product) => ({ id: product.id, name: product.name, price: product.price, unit: product.unit }))} />
       </Card>
       <Card>
         <CardHead title="Recent orders" action={<Link className="gx-link" href="/merchant/orders">All orders</Link>} />

@@ -90,7 +90,7 @@ export default async function MerchantOrders() {
                       {LABEL[order.status] ?? order.status}
                     </span>
                     <span>{formatMoney(order.total)}</span>
-                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{order.customer.displayName}</span>
+                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{order.customer?.displayName ?? "Counter sale"}</span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
                       {formatDateTime(order.placedAt)}
                     </span>

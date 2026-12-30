@@ -856,8 +856,10 @@ model StoreOrder {
   orderNo       String           @unique
   storeId       String
   store         Store            @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  customerId    String
-  customer      User             @relation("StoreOrders", fields: [customerId], references: [id], onDelete: Restrict)
+  /// Null on a counter sale: the person who bought at the till has no account,
+  /// and a sale with no customer is how the record says so.
+  customerId    String?
+  customer      User?            @relation("StoreOrders", fields: [customerId], references: [id], onDelete: Restrict)
   status        StoreOrderStatus @default(PENDING_PAYMENT)
   goodsTotal    Int
   /// Null until the store quotes it for this order. A delivery price is the
