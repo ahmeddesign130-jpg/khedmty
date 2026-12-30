@@ -16,14 +16,14 @@ function run(command, args, { env, input, allowFailure = false } = {}) {
   return result.status === 0;
 }
 
-const steps = [
+const schemaSteps = [
   ["npx", ["prisma", "generate"]],
   ["node", ["scripts/ensure-schema.mjs"]],
   ["node", ["scripts/ensure-pos-schema.mjs"]],
   ["node", ["scripts/ensure-pos-expenses.mjs"]],
   ["node", ["scripts/ensure-merchant-schema.mjs"]],
-  ["npx", ["next", "build"]],
 ];
+const buildStep = ["npx", ["next", "build"]];
 
 let env = process.env;
 if (isPreviewBuild()) {
@@ -43,11 +43,18 @@ if (isPreviewBuild()) {
   // A plain push builds the schema from the Prisma models, which is what a fresh
   // database needs; there is no data in it to lose.
   run("npx", ["prisma", "db", "push", "--skip-generate"], { env });
-  // The admin the walk needs, so the ban and the identity screens can be reached.
-  // The script checks the connection string itself and exits without writing
-  // unless it names the preview database.
+
+}
+
+for (const [command, args] of schemaSteps) run(command, args, { env });
+
+if (isPreviewBuild()) {
+  // The people the walk needs. They run after the migrations, because the
+  // migrations are what put the governorates in the database and a courier
+  // cannot be placed without one. Both scripts check the connection string and
+  // write nothing unless it names the preview database.
   run("node", ["scripts/seed-preview-admin.mjs"], { env });
   run("node", ["scripts/seed-preview-couriers.mjs"], { env });
 }
 
-for (const [command, args] of steps) run(command, args, { env });
+run(buildStep[0], buildStep[1], { env });
