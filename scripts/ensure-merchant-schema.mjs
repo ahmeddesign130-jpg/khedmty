@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
+import { pointsAtPreviewDatabase } from "../src/lib/preview-db.mjs";
 
 /**
  * The merchant marketplace schema, applied to whatever database this build runs
@@ -95,8 +96,13 @@ export function splitStatements(sql) {
 }
 
 async function main() {
-  if (process.env.VERCEL_ENV === "preview") {
-    console.log("Skipping merchant schema setup in Vercel Preview.");
+  // A preview used to share production's tables, so it had to keep its hands off
+  // them. Now a preview runs on its own database, and skipping the migrations
+  // left it without the data they carry — no governorates, so no delivery area
+  // and no courier could be placed. The skip stays only for a preview that is
+  // somehow pointed at a database that is not the preview one.
+  if (process.env.VERCEL_ENV === "preview" && !pointsAtPreviewDatabase(process.env.DATABASE_URL)) {
+    console.log("Skipping merchant schema setup: this preview is not on the preview database.");
     return;
   }
 
