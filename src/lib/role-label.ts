@@ -38,7 +38,7 @@ export function homeForRole(role: string | null | undefined): { href: string; la
     case "MERCHANT":
       return { href: "/merchant/orders", label: "Back to my store" };
     case "PROVIDER":
-      return { href: "/provider", label: "Back to my work" };
+      return { href: "/provider/orders", label: "Back to my orders" };
     default:
       return { href: "/account", label: "Back to my account" };
   }

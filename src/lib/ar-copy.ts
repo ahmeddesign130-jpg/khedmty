@@ -8,6 +8,7 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "Back to my orders": "الرجوع إلى طلباتي",
   "Back to my account": "الرجوع إلى حسابي",
   "Back to my store": "الرجوع إلى متجري",
   "Back to the till": "الرجوع إلى الكاشير",

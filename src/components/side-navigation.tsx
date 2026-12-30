@@ -9,7 +9,16 @@ type Role = "CUSTOMER" | "PROVIDER" | "STORE_MANAGER" | "CASHIER" | "SUPER_ADMIN
 type Locale = "ar" | "en";
 
 const items: Record<Role, { href: string; label: string; icon: "search" | "clipboard-list" | "settings" | "grid" | "briefcase" | "users" | "badge-check" | "wallet" | "user-cog" | "bell" | "sparkles" | "shield" }[]> = {
-  CUSTOMER: [{ href: "/pos", label: "Store dashboard", icon: "grid" }],
+  // A customer has no store dashboard: the till belongs to a store, and sending
+  // a customer to it only bounced them back to their account. These are the
+  // pages a customer actually has.
+  CUSTOMER: [
+    { href: "/account", label: "My account", icon: "user-cog" },
+    { href: "/orders", label: "My orders", icon: "clipboard-list" },
+    { href: "/complaints", label: "Complaints", icon: "bell" },
+    { href: "/notifications", label: "Notifications", icon: "bell" },
+    { href: "/settings", label: "Settings", icon: "settings" },
+  ],
   // Only pages that exist. The merchant's own screens (products, orders,
   // renewal) are built on top of these, and are added here as they land.
   MERCHANT: [
@@ -19,7 +28,12 @@ const items: Record<Role, { href: string; label: string; icon: "search" | "clipb
     { href: "/merchant/delivery", label: "Delivery areas", icon: "grid" },
     { href: "/open-store/payment", label: "Subscription", icon: "wallet" },
   ],
-  PROVIDER: [{ href: "/pos", label: "Store dashboard", icon: "grid" }],
+  PROVIDER: [
+    { href: "/account", label: "My account", icon: "user-cog" },
+    { href: "/provider/orders", label: "My orders", icon: "clipboard-list" },
+    { href: "/provider/services", label: "My services", icon: "briefcase" },
+    { href: "/settings", label: "Settings", icon: "settings" },
+  ],
   STORE_MANAGER: [
     { href: "/pos", label: "Store dashboard", icon: "grid" },
     { href: "/pos/sales", label: "Sales and checkout", icon: "wallet" },
