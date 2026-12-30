@@ -30,6 +30,18 @@ try {
     });
     console.log(`Created ${email} as a preview admin.`);
   }
+
+  // The console's own screens check the owner address against the settings row,
+  // not only the role, so a super admin who is not the owner is sent back to the
+  // dashboard from every screen. In the preview the seeded admin is the owner.
+  const settings = await prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } });
+  if (!settings) {
+    await prisma.platformSettings.create({ data: { id: "main", ownerEmail: email } });
+    console.log("Created the preview platform settings with the preview admin as owner.");
+  } else if (!settings.ownerEmail) {
+    await prisma.platformSettings.update({ where: { id: "main" }, data: { ownerEmail: email } });
+    console.log("Set the preview admin as the platform owner.");
+  }
 } finally {
   await prisma.$disconnect();
 }
