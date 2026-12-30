@@ -139,7 +139,7 @@ export default async function AdminPayments({
                       {amountMatches ? "The amount matches" : `The amount does not match the total of ${formatMoney(payment.order.total)}`}
                     </Chip>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
-                      {payment.order.customer.displayName} · {payment.order.customer.email}
+                      {payment.order.customer ? `${payment.order.customer.displayName} · ${payment.order.customer.email}` : "Counter sale"}
                     </span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</span>
                     {payment.receiptUrl ? (
