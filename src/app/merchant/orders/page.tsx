@@ -9,6 +9,7 @@ import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
 import StoreLink from "@/components/store-link";
 import OrderActions from "./OrderActions";
 import { MerchantNoStore } from "@/components/merchant-no-store";
+import { dispatchOrder } from "./dispatch";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My store orders | Togarya", robots: { index: false, follow: false } };
@@ -31,7 +32,10 @@ export default async function MerchantOrders() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
-  const store = await prisma.store.findUnique({ where: { ownerId: user.id }, select: { id: true, name: true } });
+  const store = await prisma.store.findUnique({
+    where: { ownerId: user.id },
+    select: { id: true, name: true, governorates: { where: { isActive: true }, select: { governorate: { select: { name: true } } } } },
+  });
   if (!store) return <MerchantNoStore name={user.displayName} />;
 
   const orders = await prisma.storeOrder.findMany({
@@ -49,6 +53,7 @@ export default async function MerchantOrders() {
       customerNote: true,
       placedAt: true,
       customer: { select: { displayName: true } },
+      dispatch: { select: { id: true, mandebAcceptedAt: true, handedAt: true } },
       lines: { select: { id: true, nameSnapshot: true, unitSnapshot: true, quantity: true, unitPrice: true, lineTotal: true } },
     },
   });
@@ -113,6 +118,33 @@ export default async function MerchantOrders() {
                   {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>Customer note: {order.customerNote}</div> : null}
                   {order.status === "AWAITING_DELIVERY" ? <DeliveryQuoteForm orderId={order.id} quoted={order.deliveryFee} /> : null}
                   <OrderActions orderId={order.id} status={order.status} />
+                  {(order.status === "PAID" || order.status === "PREPARING") && !order.dispatch ? (
+                    <form action={dispatchOrder} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap", marginTop: "var(--s-2)" }}>
+                      <input type="hidden" name="orderId" value={order.id} />
+                      <label style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>
+                        Governorate
+                        <select name="governorate" className="gx-input" style={{ marginInlineStart: 6 }} required>
+                          {store.governorates.map((area) => (
+                            <option key={area.governorate.name} value={area.governorate.name}>{area.governorate.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <button className="gx-btn gx-btn-primary" type="submit" disabled={store.governorates.length === 0}>
+                        Send it to a مندوب
+                      </button>
+                      {store.governorates.length === 0 ? (
+                        <span style={{ fontSize: "var(--text-sm)", color: "var(--ink-muted)" }}>
+                          Choose your delivery areas first.
+                        </span>
+                      ) : null}
+                    </form>
+                  ) : null}
+                  {order.dispatch ? (
+                    <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-muted)", marginTop: "var(--s-2)" }}>
+                      In the delivery chain{order.dispatch.mandebAcceptedAt ? " · a مندوب took it" : " · waiting for a مندوب to accept"}
+                      {order.dispatch.handedAt ? " · handed to the دليفري" : ""}
+                    </div>
+                  ) : null}
                 </div>
               ))}
             </div>
