@@ -18,14 +18,14 @@ export async function dispatchOrder(formData: FormData) {
   if (!user) redirect("/login?next=/merchant/orders");
   const store = await prisma.store.findUnique({
     where: { ownerId: user.id },
-    select: { id: true, governorates: { where: { isActive: true }, select: { governorate: { select: { name: true } } } } },
+    select: { id: true, governorates: { where: { isActive: true }, select: { governorate: { select: { id: true, nameAr: true } } } } },
   });
   if (!store) return;
 
   const orderId = String(formData.get("orderId") || "");
   const governorate = String(formData.get("governorate") || "");
   if (!orderId || !governorate) return;
-  if (!store.governorates.some((area) => area.governorate.name === governorate)) return;
+  if (!store.governorates.some((area) => area.governorate.id === governorate)) return;
 
   const order = await prisma.storeOrder.findUnique({ where: { id: orderId }, select: { storeId: true } });
   if (!order || order.storeId !== store.id) return;
