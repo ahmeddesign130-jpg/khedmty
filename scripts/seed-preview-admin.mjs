@@ -22,11 +22,11 @@ const prisma = new PrismaClient();
 try {
   const existing = await prisma.user.findUnique({ where: { email }, select: { id: true, role: true } });
   if (existing) {
-    await prisma.user.update({ where: { id: existing.id }, data: { role: "SUPER_ADMIN", status: "ACTIVE", displayName: name } });
+    await prisma.user.update({ where: { id: existing.id }, data: { role: "SUPER_ADMIN", status: "ACTIVE", displayName: name, emailVerifiedAt: new Date() } });
     console.log(`Updated ${email} to a preview admin.`);
   } else {
     await prisma.user.create({
-      data: { email, passwordHash: await bcrypt.hash(password, 10), displayName: name, role: "SUPER_ADMIN", status: "ACTIVE" },
+      data: { email, passwordHash: await bcrypt.hash(password, 10), displayName: name, role: "SUPER_ADMIN", status: "ACTIVE", emailVerifiedAt: new Date() },
     });
     console.log(`Created ${email} as a preview admin.`);
   }
