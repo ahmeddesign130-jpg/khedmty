@@ -1,1 +1,0 @@
-import {redirect} from "next/navigation";export default function LegacyProviderOrdersRedirect(){redirect("/pos/sales/history");}

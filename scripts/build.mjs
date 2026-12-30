@@ -47,6 +47,7 @@ if (isPreviewBuild()) {
   // The script checks the connection string itself and exits without writing
   // unless it names the preview database.
   run("node", ["scripts/seed-preview-admin.mjs"], { env });
+  run("node", ["scripts/seed-preview-couriers.mjs"], { env });
 }
 
 for (const [command, args] of steps) run(command, args, { env });

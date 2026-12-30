@@ -29,6 +29,14 @@ export async function GET(request: Request) {
       lines: { select: { nameSnapshot: true, quantity: true, unitPrice: true, lineTotal: true } },
       settlements: { select: { party: true, amount: true, state: true } },
       moneyEvents: { select: { kind: true, amount: true, method: true } },
+      dispatch: {
+        select: {
+          governorate: true,
+          mandebOfferedAt: true, mandebAcceptedAt: true, mandebRejectedAt: true, mandebTakenAt: true,
+          deliveryOfferedAt: true, deliveryAcceptedAt: true, deliveryRejectedAt: true, deliveryTakenAt: true,
+          handedAt: true, refusedAt: true,
+        },
+      },
     },
   });
   if (!order) return NextResponse.json({ message: "No such order." }, { status: 404 });
