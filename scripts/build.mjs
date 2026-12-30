@@ -38,6 +38,11 @@ if (isPreviewBuild()) {
     { input: `CREATE DATABASE "${name}";`, allowFailure: true },
   );
   env = { ...process.env, DATABASE_URL: url };
+  // The preview database starts empty, and the compatibility scripts step aside
+  // in a preview (they were written when a preview shared production's tables).
+  // A plain push builds the schema from the Prisma models, which is what a fresh
+  // database needs; there is no data in it to lose.
+  run("npx", ["prisma", "db", "push", "--skip-generate"], { env });
 }
 
 for (const [command, args] of steps) run(command, args, { env });
