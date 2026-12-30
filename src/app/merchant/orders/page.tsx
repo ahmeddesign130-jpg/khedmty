@@ -34,7 +34,7 @@ export default async function MerchantOrders() {
 
   const store = await prisma.store.findUnique({
     where: { ownerId: user.id },
-    select: { id: true, name: true, governorates: { where: { isActive: true }, select: { governorate: { select: { name: true } } } } },
+    select: { id: true, name: true, governorates: { where: { isActive: true }, select: { governorate: { select: { id: true, nameAr: true } } } } },
   });
   if (!store) return <MerchantNoStore name={user.displayName} />;
 
@@ -125,7 +125,7 @@ export default async function MerchantOrders() {
                         Governorate
                         <select name="governorate" className="gx-input" style={{ marginInlineStart: 6 }} required>
                           {store.governorates.map((area) => (
-                            <option key={area.governorate.name} value={area.governorate.name}>{area.governorate.name}</option>
+                            <option key={area.governorate.id} value={area.governorate.id}>{area.governorate.nameAr}</option>
                           ))}
                         </select>
                       </label>
