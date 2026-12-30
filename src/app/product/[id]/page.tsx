@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { productUrl } from "@/config/product.mjs";
@@ -61,15 +62,20 @@ const productById = async (id: string) =>
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const product = await productById(id);
-  if (!product) return { title: "المنتج غير موجود | تجاري" };
+  const ar = (await cookies()).get("tg-locale")?.value === "ar";
+  const brand = ar ? "تجاري" : "Togarya";
+  if (!product) return { title: ar ? "المنتج غير موجود | تجاري" : `Product not found | ${brand}` };
 
   const live = product.isPublished && product.store.status === "ACTIVE" && !product.store.isTest;
   const description =
-    product.description || `${product.name} من ${product.store.name} على تجاري · ${product.price} ج.م`;
+    product.description ||
+    (ar
+      ? `${product.name} من ${product.store.name} على تجاري · ${product.price} ج.م`
+      : `${product.name} from ${product.store.name} on Togarya · ${product.price} EGP`);
   const canonical = productUrl(`/product/${product.id}`);
 
   return {
-    title: `${product.name} | ${product.store.name} | تجاري`,
+    title: `${product.name} | ${product.store.name} | ${brand}`,
     description,
     alternates: { canonical },
     robots: live ? undefined : { index: false, follow: false },
@@ -78,7 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
       title: `${product.name} | ${product.store.name}`,
       description,
       url: canonical,
-      siteName: "تجاري",
+      siteName: brand,
       ...(product.imageUrl ? { images: [{ url: product.imageUrl, alt: product.name }] } : {}),
     },
   };

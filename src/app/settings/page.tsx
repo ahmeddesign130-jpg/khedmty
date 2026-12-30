@@ -9,6 +9,14 @@ import { AppearanceLanguageControls } from "@/components/appearance-language-con
 import { PersonIdentityForm } from "@/components/person-identity-form";
 import { PasswordChangeFields } from "@/components/password-change-fields";
 import { PasskeyManager } from "@/components/passkey-manager";
+import { homeForRole, roleLabel } from "@/lib/role-label";
+import { cookies } from "next/headers";
+
+export const metadata = {
+  title: "Settings | Togarya",
+  description: "The account details, the password, the identity documents and the site language.",
+  robots: { index: false, follow: false },
+};
 
 async function changePassword(formData: FormData) {
   "use server";
@@ -84,13 +92,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   });
   if (!user) redirect("/login");
 
-  const roleLabel = user.role === "SUPER_ADMIN" ? "System administrator" : user.role === "STORE_MANAGER" ? "Store manager" : user.role === "CASHIER" ? "Cashier" : user.role === "PROVIDER" ? "Service provider" : "Customer";
+  const home = homeForRole(user.role);
+  const locale = (await cookies()).get("tg-locale")?.value === "ar" ? "ar" : "en";
 
   return <main dir="ltr" className="khedmty-settings-page min-h-screen bg-[#f7f8fa]">
     <header className="bg-white shadow-sm">
       <div className="settings-head mx-auto flex max-w-4xl items-center justify-between px-5 py-5">
         <Link href="/" className="text-2xl font-black text-orange-500">Togarya</Link>
-        <Link href={["SUPER_ADMIN","STORE_MANAGER"].includes(user.role) ? "/pos" : user.role === "CASHIER" ? "/pos/sales" : "/login"} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-bold text-[#14213d]"><UiIcon name="arrow-left" size={18}/> Back to the dashboard</Link>
+        <Link href={home.href} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2 font-bold text-[#14213d]"><UiIcon name="arrow-left" size={18}/> {home.label}</Link>
       </div>
     </header>
     <section className="mx-auto max-w-4xl px-5 py-10">
@@ -116,7 +125,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           <div className="mt-5 space-y-3 text-sm">
             <div className="rounded-xl bg-slate-50 p-3"><span className="block text-xs text-slate-500">Name</span><strong className="mt-1 block">{user.displayName}</strong></div>
             <div className="rounded-xl bg-slate-50 p-3"><span className="block text-xs text-slate-500">Email</span><strong dir="ltr" className="mt-1 block text-left">{user.email}</strong></div>
-            <div className="rounded-xl bg-slate-50 p-3"><span className="block text-xs text-slate-500">Account type</span><strong className="mt-1 block">{roleLabel}</strong></div>
+            <div className="rounded-xl bg-slate-50 p-3"><span className="block text-xs text-slate-500">Account type</span><strong className="mt-1 block">{roleLabel(user.role)}</strong></div>
           </div>
         </section>
       </div>
@@ -151,7 +160,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <span className="ui-icon-tile"><UiIcon name="briefcase" size={26}/></span>
         <h2 className="mt-4 text-xl font-black text-[#14213d]">Change the account type</h2>
         <p className="mt-2 text-base font-semibold leading-8 text-slate-700">You can apply to join as a service provider and offer your services on the platform. The account stays a customer account until the team reviews and approves the request.</p>
-        <Link href="/account#provider-application" className="settings-provider-cta mt-5 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-orange-500 px-6 py-4 text-lg font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 sm:w-auto"><UiIcon name="briefcase" size={22}/> I want to become a service provider <UiIcon name="arrow-left" size={20}/></Link>
+        <Link href="/provider/apply" className="settings-provider-cta mt-5 inline-flex min-h-14 w-full items-center justify-center gap-3 rounded-xl bg-orange-500 px-6 py-4 text-lg font-black text-white shadow-lg shadow-orange-500/20 transition hover:bg-orange-600 sm:w-auto"><UiIcon name="briefcase" size={22}/> I want to become a service provider <UiIcon name="arrow-left" size={20}/></Link>
       </section>}
       {user.role === "CUSTOMER" && <section className="mt-7 rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
         <span className="ui-icon-tile"><UiIcon name="user" size={26}/></span>
@@ -172,7 +181,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             Your national ID and a selfie. The team reads them by eye against each other, and every time one is opened it is written to the log.
           </p>
           <div className="mt-5">
-            <PersonIdentityForm submitted={Boolean(user.idSubmittedAt)} verified={Boolean(user.idVerifiedAt)} />
+            <PersonIdentityForm submitted={Boolean(user.idSubmittedAt)} verified={Boolean(user.idVerifiedAt)} locale={locale} />
           </div>
         </section>
       )}

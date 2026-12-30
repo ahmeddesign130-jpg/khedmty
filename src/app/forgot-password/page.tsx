@@ -4,6 +4,8 @@ import { Alert, Button } from "@/components/ui/primitives";
 
 type Params = { step?: string; email?: string; error?: string; sent?: string };
 
+export const metadata = { title: "Reset your password | Togarya" };
+
 const errors: Record<string, string> = {
   email: "Enter a valid email address.",
   send: "Could not send the message. Check the email settings and try again.",

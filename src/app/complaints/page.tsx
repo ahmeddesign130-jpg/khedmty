@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { formatDateTime } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "My complaints | Togarya", robots: { index: false, follow: false } };
 
 export default async function ComplaintsPage() {
   const user = await getCurrentUser();

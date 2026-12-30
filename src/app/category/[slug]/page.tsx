@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { productUrl } from "@/config/product.mjs";
 import { PublicFooter, PublicHeader } from "@/components/public-chrome";
@@ -33,22 +34,26 @@ const categoryByName = (name: string) =>
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const category = await categoryByName(readableSlug(slug));
-  if (!category) return { title: "القسم غير موجود | تجاري" };
+  const ar = (await cookies()).get("tg-locale")?.value === "ar";
+  const brand = ar ? "تجاري" : "Togarya";
+  if (!category) return { title: ar ? "القسم غير موجود | تجاري" : `Category not found | ${brand}` };
 
   const stocked = await prisma.storefrontProduct
     .count({ where: { categoryId: category.id, isPublished: true, store: PUBLIC_STORE } })
     .catch(() => 0);
 
   const canonical = productUrl(`/category/${encodeURIComponent(category.name)}`);
-  const description = `منتجات قسم ${category.name} من متاجر تجاري المنشورة.`;
+  const description = ar
+    ? `منتجات قسم ${category.name} من متاجر تجاري المنشورة.`
+    : `Products in ${category.name} from the stores published on Togarya.`;
 
   return {
-    title: `${category.name} | تجاري`,
+    title: `${category.name} | ${brand}`,
     description,
     alternates: { canonical },
     // An empty shelf is not a result a search engine should keep.
     robots: stocked ? undefined : { index: false, follow: true },
-    openGraph: { type: "website", title: `${category.name} | تجاري`, description, url: canonical, siteName: "تجاري" },
+    openGraph: { type: "website", title: `${category.name} | ${brand}`, description, url: canonical, siteName: brand },
   };
 }
 

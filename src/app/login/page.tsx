@@ -3,6 +3,8 @@ import { PasswordInput } from "@/components/password-input";
 import { PasskeyLoginButton } from "@/components/passkey-login-button";
 import { Alert, Button } from "@/components/ui/primitives";
 
+export const metadata = { title: "Sign in | Togarya", description: "Sign in to track orders, or open a store and start selling." };
+
 const errors: Record<string, string> = {
   missing: "Enter your email and password.",
   too_many: "Too many attempts in a short time. Wait a moment and try again.",

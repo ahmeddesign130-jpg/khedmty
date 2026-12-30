@@ -513,7 +513,9 @@ main a[class*="rounded-3xl"][class*="bg-white"]:hover {
   -webkit-backdrop-filter: blur(18px) saturate(175%);
 }
 svg.ui-icon {
-  stroke-width: 1.9;
+  /* One weight for every icon in the app. This rule used to say 1.9 while the
+     drawn set says 1.75, so a header row carried two weights side by side. */
+  stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
   shape-rendering: geometricPrecision;

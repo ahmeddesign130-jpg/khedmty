@@ -8,6 +8,13 @@
  * English rather than disappearing, which is why the list keeps growing.
  */
 export const AR_COPY: Record<string, string> = {
+  "Back to my account": "الرجوع إلى حسابي",
+  "Back to my store": "الرجوع إلى متجري",
+  "Back to the till": "الرجوع إلى الكاشير",
+  "Back to my work": "الرجوع إلى شغلي",
+  "Store manager": "مدير المتجر",
+  "Service provider": "مزوّد خدمة",
+  "Platform team": "فريق المنصة",
   "This account is banned from Togarya. Contact the team if you think that is wrong.": "الحساب ده محظور من تجاري. كلّم الفريق لو شايف إن ده غلط.",
   "Ban the store owner": "حظر صاحب المتجر",
   "Ban the owner and remove the store": "احظر صاحب المتجر وشيل المتجر",

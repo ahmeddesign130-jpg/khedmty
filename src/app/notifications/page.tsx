@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Notifications | Togarya", robots: { index: false, follow: false } };
 
 async function markAllRead() {
   "use server";

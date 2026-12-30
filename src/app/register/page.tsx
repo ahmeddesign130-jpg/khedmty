@@ -3,6 +3,8 @@ import { PasswordInput } from "@/components/password-input";
 import { Alert, Button } from "@/components/ui/primitives";
 import { TERMS_VERSION } from "@/lib/terms";
 
+export const metadata = { title: "New account | Togarya", description: "Create a Togarya account to order from stores or open your own." };
+
 const errors: Record<string, string> = {
   name: "Enter your name as you want it to appear.",
   email: "Enter a valid email address.",

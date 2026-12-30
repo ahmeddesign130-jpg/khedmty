@@ -4,18 +4,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, PageTitle } from "@/components/ui/primitives";
+import { roleLabel } from "@/lib/role-label";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My account | Togarya", robots: { index: false, follow: false } };
-
-const ROLE: Record<string, string> = {
-  CUSTOMER: "Customer",
-  PROVIDER: "Service provider",
-  MERCHANT: "Merchant",
-  STORE_MANAGER: "Store manager",
-  CASHIER: "Cashier",
-  SUPER_ADMIN: "Platform team",
-};
 
 /**
  * A customer's own account.
@@ -51,7 +43,7 @@ export default async function AccountPage() {
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
             <div><strong>{account.displayName}</strong></div>
             <div dir="ltr" style={{ color: "var(--ink-muted)" }}>{account.email}</div>
-            <div>Account type: {ROLE[account.role] ?? account.role}</div>
+            <div>Account type: {roleLabel(account.role)}</div>
           </div>
         </Card>
 
