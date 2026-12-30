@@ -30,6 +30,13 @@ export default async function ComplaintsPage() {
     <main dir="ltr" className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main">
+        <div style={{ display: "flex", alignItems: "center", maxWidth: 760, margin: "0 auto var(--s-3)" }}>
+          <Link href="/" className="gx-brand" aria-label="Togarya">
+            <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
+            <span>Togarya</span>
+          </Link>
+          <Link className="gx-link" href="/account" style={{ marginInlineStart: "auto" }}>My account</Link>
+        </div>
         <div className="gx-card" style={{ padding: "var(--s-5)", maxWidth: 760, margin: "0 auto" }}>
           <h1 style={{ fontSize: "var(--text-xl)", fontWeight: 800, marginBottom: "var(--s-2)" }}>My complaints</h1>
           <p style={{ color: "var(--ink-muted)", marginBottom: "var(--s-4)" }}>

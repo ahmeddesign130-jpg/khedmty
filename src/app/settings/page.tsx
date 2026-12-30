@@ -177,9 +177,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <section className="mt-7 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <span className="ui-icon-tile"><UiIcon name="shield" size={26} /></span>
           <h2 className="mt-4 text-xl font-black text-[#14213d]">Identity documents</h2>
-          <p className="mt-2 text-sm leading-7 text-slate-500">
-            Your national ID and a selfie. The team reads them by eye against each other, and every time one is opened it is written to the log.
-          </p>
           <div className="mt-5">
             <PersonIdentityForm submitted={Boolean(user.idSubmittedAt)} verified={Boolean(user.idVerifiedAt)} locale={locale} />
           </div>

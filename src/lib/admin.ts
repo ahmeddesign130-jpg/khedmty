@@ -35,7 +35,7 @@ export async function requireOwner() {
     { label: "owner_account" },
   );
   if (!account || account.status !== "ACTIVE") redirect("/login");
-  if (account.role !== "SUPER_ADMIN") redirect("/");
+  if (account.role !== "SUPER_ADMIN") redirect("/account");
 
   const settings = await withStoreRetry(
     () => prisma.platformSettings.findUnique({ where: { id: "main" }, select: { ownerEmail: true } }),
@@ -86,7 +86,7 @@ export async function requireAdmin(permission?: AdminPermission) {
   const ownerEmails = resolveOwnerEmails(settings?.ownerEmail);
   const owner = isOwnerRecord({ email: account.email }, ownerEmails);
 
-  if (account.role !== "SUPER_ADMIN") redirect("/");
+  if (account.role !== "SUPER_ADMIN") redirect("/account");
   if (permission && !canAccessAdmin({ role: account.role, email: account.email, permissions: account.adminPermissions }, permission, ownerEmails, isOwnerRecord)) {
     redirect("/admin");
   }

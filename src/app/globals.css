@@ -190,6 +190,12 @@ html[data-theme="dark"] .menu-preference-button.is-active { background:#0F3A28; 
 
 
 /* Consistent icon sizing and spacing in Arabic RTL and English LTR layouts. */
+/* The offline page carries both languages and shows the one on the page.
+   Without a language on the html element yet, Arabic is the one shown. */
+.offline-lang { display: none; }
+html[lang="en"] .offline-lang-en { display: block; }
+html:not([lang="en"]) .offline-lang-ar { display: block; }
+
 svg.ui-icon {
   display: block;
   flex: 0 0 auto;

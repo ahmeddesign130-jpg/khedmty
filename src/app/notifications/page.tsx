@@ -21,7 +21,13 @@ export default async function NotificationsPage() {
   const notifications = await prisma.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 50 });
   const unread = notifications.filter((item) => !item.readAt).length;
   return <main dir="ltr" className="min-h-screen bg-slate-50 p-4 md:p-8"><section className="mx-auto max-w-3xl">
-    <Link href="/" className="font-bold text-orange-600">← Home</Link>
+    <div style={{ display: "flex", alignItems: "center", marginBottom: "var(--s-3)" }}>
+      <Link href="/" className="gx-brand" aria-label="Togarya">
+        <img className="gx-brand-mark" src="/brand/mark.svg" alt="" width={28} height={28} />
+        <span>Togarya</span>
+      </Link>
+      <Link className="gx-link" href="/account" style={{ marginInlineStart: "auto" }}>My account</Link>
+    </div>
     <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-black text-slate-900">Notifications</h1><p className="mt-2 text-sm text-slate-500">Follow payment and order updates.</p></div>
     {unread > 0 && <form action={markAllRead}><button className="rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white">Mark all as read</button></form>}</div>
     {notifications.length === 0 ? <p className="mt-7 rounded-2xl bg-white p-8 text-center text-slate-500">No notifications yet.</p> : <div className="mt-6 space-y-3">{notifications.map((item) => <article key={item.id} className={"rounded-2xl border bg-white p-5 shadow-sm " + (item.readAt ? "border-slate-100" : "border-orange-200")}>
