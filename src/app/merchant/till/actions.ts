@@ -3,9 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { storeForAccount } from "@/lib/store-scope";
-
-export type CounterSaleLine = { productId: string; quantity: number };
-export type CounterSaleResult = { ok: boolean; message: string; orderNo?: string };
+import type { CounterSaleLine, CounterSaleResult } from "./types";
 
 /**
  * A sale at the counter.

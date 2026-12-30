@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { recordCounterSale, type CounterSaleLine } from "./actions";
+import { recordCounterSale } from "./actions";
+import type { CounterSaleLine } from "./types";
 
 type Product = { id: string; name: string; price: number; unit: string };
 
