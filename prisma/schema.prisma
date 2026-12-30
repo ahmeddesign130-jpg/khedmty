@@ -132,6 +132,7 @@ model User {
   /// money is approved first, and only then are the store's details collected.
   storePayments    StorePayment[]      @relation("PaymentApplicant")
   storeOrders      StoreOrder[]        @relation("StoreOrders")
+  courierProfile   CourierProfile?
 
   @@index([staffOwnerId])
   @@index([staffStoreId])
@@ -253,6 +254,10 @@ model PlatformSettings {
   /// Null means the owner has not set a delivery fee. Null is not zero: checkout
   /// refuses to complete an order rather than advertise free delivery by accident.
   deliveryFeeFlat     Int?
+  /// What the مندوب and the دليفري earn, as a percentage. Null means the owner
+  /// has not set them, and nothing is computed or paid out until he does.
+  mandebSharePercent  Int?
+  deliverySharePercent Int?
 }
 
 /// What a merchant can subscribe to. A row, not a constant, so a third plan is
@@ -880,6 +885,7 @@ model StoreOrder {
   lines         StoreOrderLine[]
   settlements   OrderSettlement[]
   moneyEvents   OrderMoneyEvent[]
+  dispatch      OrderDispatch?
 
   @@index([storeId, status])
   @@index([customerId, placedAt])
@@ -991,4 +997,41 @@ model StorefrontProductAttribute {
 
   @@unique([productId, attributeId])
   @@index([attributeId, value])
+}
+
+/// A مندوب or a دليفري: which governorate they work, and whether they are free.
+model CourierProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// MANDEB carries orders inside a governorate; DELIVERY takes one to the door.
+  kind        String
+  governorate String
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([kind, governorate, available])
+}
+
+/// One order's journey through the two pairs of hands.
+model OrderDispatch {
+  id                String   @id @default(cuid())
+  orderId           String   @unique
+  order             StoreOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  governorate       String?
+  mandebId          String?
+  mandebOfferedAt   DateTime?
+  mandebAcceptedAt  DateTime?
+  mandebRejectedAt  DateTime?
+  mandebTakenAt     DateTime?
+  deliveryId        String?
+  deliveryOfferedAt DateTime?
+  deliveryAcceptedAt DateTime?
+  deliveryRejectedAt DateTime?
+  deliveryTakenAt   DateTime?
+  handedAt          DateTime?
+  refusedAt         DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 }
