@@ -290,8 +290,8 @@ export default async function AdminStores({
                 <form action={toggleTestStore} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
                   <input type="hidden" name="storeId" value={store.id} />
                   <input type="hidden" name="isTest" value={store.isTest ? "false" : "true"} />
-                  <Button type="submit" variant="secondary" style={{ whiteSpace: "nowrap" }}>
-                    {store.isTest ? "Remove the test mark" : "Mark as a test store"}
+                  <Button type="submit" variant="secondary">
+                    <span style={{ whiteSpace: "nowrap" }}>{store.isTest ? "Remove the test mark" : "Mark as a test store"}</span>
                   </Button>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                     A test store stays as it is, but its orders and sales stay out of the platform numbers.
