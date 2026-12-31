@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/check-ar-copy.mjs && node scripts/build.mjs",
     "start": "next start",
     "lint": "eslint .",
     "db:generate": "prisma generate",
@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "db:ensure-schema": "node scripts/ensure-schema.mjs"
+    "db:ensure-schema": "node scripts/ensure-schema.mjs",
+    "check:ar-copy": "node scripts/check-ar-copy.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

@@ -493,23 +493,6 @@ const PATTERNS: [RegExp, string][] = [
   [/^The default is ([\d,]+) EGP, kept as a reference for stores that ask\.$/, "الافتراضي $1 جنيه، محفوظ كمرجع للمتاجر اللي تسأل."],
   [/^Delivery set to ([\d,]+) EGP\.$/, "سعر التوصيل اتحدد بـ $1 جنيه."],
   [/^Subscription ends (\d{2}\/\d{2}\/\d{4} \d{2}:\d{2})$/, "الاشتراك ينتهي $1"],
-  [/^(\d+) transfer receipts? waiting for review$/, "$1 إيصال تحويل مستني المراجعة"],
-  [/^(\d+) stores? (?:is|are) waiting for approval$/, "$1 متجر مستني الموافقة"],
-  [/^(\d+) identities? (?:is|are) waiting to be checked$/, "$1 هوية مستنية المراجعة"],
-  [/^(\d+) complaints? (?:is|are) open$/, "$1 شكوى مفتوحة"],
-  [/^Oldest waited (.+)\. Approving opens the store and sets the subscription end date\.$/, "أقدمهم مستني $1. الموافقة بتفتح المتجر وبتحدد نهاية الاشتراك."],
-  [/^Oldest waited (.+)\. Check the details, then open the store\.$/, "أقدمهم مستني $1. راجع البيانات وبعدين افتح المتجر."],
-  [/^Oldest waited (.+)\. Open both sides of the ID, then give the badge\.$/, "أقدمهم مستني $1. افتح وشي الهوية وبعدين ادي العلامة."],
-  [/^Oldest waited (.+)\. Read it, then decide and write the note\.$/, "أقدمهم مستني $1. اقراها وبعدين قرر واكتب الملاحظة."],
-  [/^([+-]?\d+) on yesterday$/, "$1 عن أمس"],
-  [/^(\d+) suspended$/, "$1 موقوف"],
-  [/^(\d+) receipts$/, "$1 إيصال"],
-  [/^(\d+) identities waiting$/, "$1 هوية مستنية"],
-  [/^(\d+) new in 7 days$/, "$1 جديد في 7 أيام"],
-  [/^(\d+) active$/, "$1 شغال"],
-  [/^(\d+) real orders and (\d+) from test stores$/, "$1 طلب حقيقي و$2 من متاجر تجريبية"],
-  [/^(\d+) service orders in total$/, "$1 طلب خدمة إجمالًا"],
-  [/^(\d+) from test stores$/, "$1 من متاجر تجريبية"],
   [/^(\d+) (?:orders?|طلبات) .*$/, "$1 طلبات"],
   [/^Service orders \((\d+)\)$/, "طلبات الخدمات ($1)"],
   [/^Step (\d+) of (\d+) · Paying the store subscription$/, "الخطوة $1 من $2 · دفع اشتراك المتجر"],
@@ -561,13 +544,13 @@ function translateDocument(locale: "ar" | "en") {
     state.rendered = nextValue;
   }
 
-  document.querySelectorAll<HTMLElement>("[placeholder],[title],[aria-label]").forEach((element) => {
+  document.querySelectorAll<HTMLElement>("[placeholder],[title],[aria-label],[data-label]").forEach((element) => {
     let saved = originalAttributes.get(element);
     if (!saved) {
       saved = new Map<string, AttributeTranslationState>();
       originalAttributes.set(element, saved);
     }
-    for (const attr of ["placeholder", "title", "aria-label"] as const) {
+    for (const attr of ["placeholder", "title", "aria-label", "data-label"] as const) {
       if (!element.hasAttribute(attr)) continue;
       const current = element.getAttribute(attr) || "";
       let state = saved.get(attr);
