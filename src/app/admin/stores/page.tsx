@@ -11,7 +11,8 @@ import { reactivateStore, suspendStore } from "@/lib/store-lifecycle";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTimeLatin, formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney, formatNumber } from "@/lib/pos-time.mjs";
+import { AdminTable, type AdminColumn, type AdminRow } from "@/components/ui/admin-kit";
 
 export const dynamic = "force-dynamic";
 
@@ -154,7 +155,7 @@ async function verifyStoreIdentity(formData: FormData) {
 export default async function AdminStores({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; error?: string }>;
+  searchParams: Promise<{ ok?: string; error?: string; open?: string }>;
 }) {
   const owner = await requireAdmin("STORES");
   const params = await searchParams;
@@ -188,12 +189,72 @@ export default async function AdminStores({
     }),
   ]);
 
+  const storeColumns: AdminColumn[] = [
+    { key: "name", label: "Store", primary: true },
+    { key: "owner", label: "Owner" },
+    { key: "status", label: "Status" },
+    { key: "identity", label: "Identity" },
+    { key: "ends", label: "Subscription ends" },
+    { key: "open", label: "Manage" },
+  ];
+  const storeRows: AdminRow[] = stores.map((store) => ({
+    id: store.id,
+    href: `/admin/stores?open=${store.id}`,
+    cells: {
+      name: store.isTest ? `${store.name} (test)` : store.name,
+      owner: store.owner?.displayName || store.owner?.email || "—",
+      status: STATUS_LABEL[store.status] ?? store.status,
+      identity: store.idVerifiedAt ? "Verified" : store.idFrontPath ? "Waiting" : "Not uploaded",
+      ends: store.subscriptionExpiresAt ? formatDateTimeLatin(store.subscriptionExpiresAt) : "—",
+      open: "Open",
+    },
+    sort: {
+      name: store.name,
+      owner: store.owner?.email ?? "",
+      status: store.status,
+      identity: store.idVerifiedAt ? "verified" : store.idFrontPath ? "waiting" : "missing",
+      ends: store.subscriptionExpiresAt?.getTime() ?? 0,
+    },
+    search: [store.name, store.owner?.displayName, store.owner?.email, store.slug].filter(Boolean).join(" "),
+  }));
+
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
       <PageTitle title="Stores and subscriptions" subtitle="Every transfer receipt waits for your decision, and approval is what opens the store." />
 
       {params.error ? <Alert tone="error">{params.error}</Alert> : null}
       {params.ok ? <Alert tone="ok">The decision was recorded.</Alert> : null}
+
+      <div className="gx-strip">
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Stores</span>
+          <span className="gx-strip-value">{formatNumber(stores.length)}</span>
+          <span className="gx-strip-delta">{formatNumber(stores.filter((store) => store.status === "ACTIVE").length)} active</span>
+        </div>
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Awaiting review</span>
+          <span className="gx-strip-value">{formatNumber(payments.length)}</span>
+          <span className="gx-strip-delta">Transfer receipts</span>
+        </div>
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Identities waiting</span>
+          <span className="gx-strip-value">{formatNumber(stores.filter((store) => store.idFrontPath && !store.idVerifiedAt).length)}</span>
+          <span className="gx-strip-delta">ID uploaded, not checked</span>
+        </div>
+      </div>
+
+      <h2 className="gx-section-title">All stores</h2>
+      <AdminTable
+        columns={storeColumns}
+        rows={storeRows}
+        pageSize={10}
+        searchPlaceholder="Store or owner"
+        empty="No store has registered yet."
+        filters={[
+          { key: "status", label: "All statuses", options: Object.entries(STATUS_LABEL).map(([value, label]) => ({ value, label })) },
+          { key: "identity", label: "Any identity", options: [{ value: "waiting", label: "Waiting to be checked" }, { value: "verified", label: "Verified" }, { value: "missing", label: "Not uploaded" }] },
+        ]}
+      />
 
       <Card>
         <CardHead title={`Awaiting review (${payments.length})`} />
@@ -250,13 +311,14 @@ export default async function AdminStores({
         )}
       </Card>
 
+      {params.open ? (
       <Card>
-        <CardHead title="Stores" />
+        <CardHead title="Store actions" />
         {stores.length === 0 ? (
           <EmptyState icon="store" title="No stores yet" body="The first store appears here once its account exists." />
         ) : (
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
-            {stores.map((store) => (
+            {stores.filter((store) => store.id === params.open).map((store) => (
               <div key={store.id} style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-2) 0", borderBottom: "1px solid var(--line-soft)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
                   <strong>{store.name}</strong>
@@ -333,6 +395,7 @@ export default async function AdminStores({
           </div>
         )}
       </Card>
+      ) : null}
     </Shell>
   );
 }
