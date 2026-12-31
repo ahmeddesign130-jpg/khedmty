@@ -237,7 +237,7 @@ export default async function AdminSettings({
         <CardHead title="Subscription plans" />
         <ul style={{ padding: "0 var(--s-3) var(--s-3)", display: "grid", gap: "var(--s-2)" }}>
           {plans.map((plan) => (
-            <li key={plan.id}>{plan.name} · {formatMoney(plan.price)} · {plan.months} months</li>
+            <li key={plan.id}>{`${plan.name} · ${formatMoney(plan.price)} · ${plan.months} months`}</li>
           ))}
         </ul>
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>

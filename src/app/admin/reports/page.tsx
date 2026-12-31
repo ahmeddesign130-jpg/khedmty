@@ -154,8 +154,8 @@ export default async function AdminReports() {
         <CardHead title="Month by month" />
         <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
           <div style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
-            <Chip tone="info">Active stores · {activeStores}</Chip>
-            <Chip tone={pendingReceipts > 0 ? "warn" : "ok"}>Receipts awaiting a decision · {pendingReceipts}</Chip>
+            <Chip tone="info">{`Active stores · ${activeStores}`}</Chip>
+            <Chip tone={pendingReceipts > 0 ? "warn" : "ok"}>{`Receipts awaiting a decision · ${pendingReceipts}`}</Chip>
           </div>
           {months.map((month) => (
             <div
@@ -195,7 +195,7 @@ export default async function AdminReports() {
       <Card>
         <CardHead title="Last updated" />
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
-          These numbers are read from the database every time the page opens; last read {formatDateTimeLatin(now)}.
+          {`These numbers are read from the database every time the page opens; last read ${formatDateTimeLatin(now)}.`}
         </p>
       </Card>
     </Shell>
