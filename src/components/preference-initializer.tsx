@@ -490,6 +490,8 @@ const PATTERNS: [RegExp, string][] = [
   [/^(\d+) accounts on the platform/, "$1 حساب على المنصة"],
   [/^(\d+) orders?, of which (\d+) (?:is|are) not paid yet$/, "$1 طلبات، منهم $2 لسه مش مدفوع"],
   [/^Platform commission ([\d,]+) EGP$/, "عمولة المنصة $1 جنيه"],
+  [/^The default is ([\d,]+) EGP, kept as a reference for stores that ask\.$/, "الافتراضي $1 جنيه، محفوظ كمرجع للمتاجر اللي تسأل."],
+  [/^Delivery set to ([\d,]+) EGP\.$/, "سعر التوصيل اتحدد بـ $1 جنيه."],
   [/^(\d+) (?:orders?|طلبات) .*$/, "$1 طلبات"],
   [/^Service orders \((\d+)\)$/, "طلبات الخدمات ($1)"],
   [/^Step (\d+) of (\d+) · Paying the store subscription$/, "الخطوة $1 من $2 · دفع اشتراك المتجر"],
