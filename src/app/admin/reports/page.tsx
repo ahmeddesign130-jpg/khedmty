@@ -3,7 +3,7 @@ import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Card, CardHead, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
-import { formatDateTime, formatMoney, formatNumber } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney, formatNumber } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -195,7 +195,7 @@ export default async function AdminReports() {
       <Card>
         <CardHead title="Last updated" />
         <p style={{ padding: "0 var(--s-3) var(--s-3)", color: "var(--ink-muted)" }}>
-          These numbers are read from the database every time the page opens; last read {formatDateTime(now)}.
+          These numbers are read from the database every time the page opens; last read {formatDateTimeLatin(now)}.
         </p>
       </Card>
     </Shell>

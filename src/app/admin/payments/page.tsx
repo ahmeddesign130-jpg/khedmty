@@ -9,7 +9,7 @@ import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
-import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -141,7 +141,7 @@ export default async function AdminPayments({
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
                       {payment.order.customer ? `${payment.order.customer.displayName} · ${payment.order.customer.email}` : "Counter sale"}
                     </span>
-                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</span>
+                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTimeLatin(payment.createdAt)}</span>
                     {payment.receiptUrl ? (
                       <a className="gx-link" href={`/api/admin/receipts/service/${payment.id}`} target="_blank" rel="noreferrer">Receipt</a>
                     ) : (
@@ -189,7 +189,7 @@ export default async function AdminPayments({
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{payment.reviewNote}</span>
                 ) : null}
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
-                  {payment.reviewedAt ? formatDateTime(payment.reviewedAt) : "—"}
+                  {payment.reviewedAt ? formatDateTimeLatin(payment.reviewedAt) : "—"}
                 </span>
               </div>
             ))}

@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Card, CardHead, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +32,7 @@ export default async function AdminComplaints() {
               <div key={complaint.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
                 <strong>{complaint.subject}</strong>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{complaint.store.name}</span>
-                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(complaint.createdAt)}</span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTimeLatin(complaint.createdAt)}</span>
                 <span style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>
                   {complaint.status === "OPEN" ? "Open" : complaint.status === "UPHELD" ? "Upheld" : "Rejected"}
                 </span>

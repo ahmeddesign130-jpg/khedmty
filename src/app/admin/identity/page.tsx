@@ -10,7 +10,7 @@ import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Identity documents | Togarya", robots: { index: false, follow: false } };
@@ -108,7 +108,7 @@ export default async function AdminIdentity({ searchParams }: { searchParams: Pr
                   <strong>{person.displayName || person.email}</strong>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{person.email}</span>
                   <Chip tone="neutral">{person.role}</Chip>
-                  {person.idVerifiedAt ? <Chip tone="ok">Verified {formatDateTime(person.idVerifiedAt)}</Chip> : <Chip tone="warn">Awaiting review</Chip>}
+                  {person.idVerifiedAt ? <Chip tone="ok">Verified {formatDateTimeLatin(person.idVerifiedAt)}</Chip> : <Chip tone="warn">Awaiting review</Chip>}
                 </div>
                 <div style={{ display: "flex", gap: "var(--s-3)", flexWrap: "wrap", fontSize: "var(--text-sm)" }}>
                   {person.idFrontPath ? <Link className="gx-link" href={`/admin/identity/${person.id}/front`} target="_blank">ID front</Link> : <span>No front</span>}

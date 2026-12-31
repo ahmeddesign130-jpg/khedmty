@@ -1,17 +1,24 @@
 import type { NavItem } from "@/components/ui/shell";
 
-/** The admin area's own navigation. Only pages that exist are listed. */
+/**
+ * The admin area's own navigation. Only pages that exist are listed.
+ *
+ * The labels are written in the language the site is built in, like every other
+ * screen, and the Arabic comes from the copy file. They used to be written in
+ * Arabic here, which is why the menu was Arabic while the page beside it was
+ * English on the same screen.
+ */
 export const adminNav: NavItem[] = [
-  { href: "/admin", label: "لوحة الإدارة", icon: "home", group: "المنصة" },
-  { href: "/admin/stores", label: "المتاجر والاشتراكات", icon: "store", group: "المنصة" },
-  { href: "/admin/users", label: "الحسابات والمتاجر", icon: "users", group: "المنصة" },
-  { href: "/admin/orders", label: "الطلبات", icon: "receipt", group: "المنصة" },
-  { href: "/admin/payments", label: "المدفوعات والإيصالات", icon: "wallet", group: "المنصة" },
-  { href: "/admin/reports", label: "التقارير", icon: "chart", group: "المنصة" },
-  { href: "/admin/refunds", label: "الاسترداد اليدوي", icon: "wallet", group: "المنصة" },
-  { href: "/admin/complaints", label: "الشكاوى", icon: "alert", group: "المنصة" },
-  { href: "/admin/identity", label: "هويات الأشخاص", icon: "shield", group: "المنصة" },
-  { href: "/admin/administrators", label: "الإدارة والصلاحيات", icon: "users", group: "الإدارة" },
-  { href: "/admin/settings", label: "الإعدادات", icon: "settings", group: "الإدارة" },
-  { href: "/admin/security", label: "الأمان", icon: "alert", group: "الإدارة" },
+  { href: "/admin", label: "Admin console", icon: "home", group: "Platform" },
+  { href: "/admin/stores", label: "Stores and subscriptions", icon: "store", group: "Platform" },
+  { href: "/admin/users", label: "Accounts and stores", icon: "users", group: "Platform" },
+  { href: "/admin/orders", label: "Orders", icon: "receipt", group: "Platform" },
+  { href: "/admin/payments", label: "Payments and receipts", icon: "wallet", group: "Platform" },
+  { href: "/admin/reports", label: "Reports", icon: "chart", group: "Platform" },
+  { href: "/admin/refunds", label: "Refunds by hand", icon: "wallet", group: "Platform" },
+  { href: "/admin/complaints", label: "Complaints", icon: "alert", group: "Platform" },
+  { href: "/admin/identity", label: "Identity documents", icon: "shield", group: "Platform" },
+  { href: "/admin/administrators", label: "Admins and permissions", icon: "users", group: "Administration" },
+  { href: "/admin/settings", label: "Settings", icon: "settings", group: "Administration" },
+  { href: "/admin/security", label: "Security centre", icon: "alert", group: "Administration" },
 ];

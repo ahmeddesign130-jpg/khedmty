@@ -11,7 +11,7 @@ import { reactivateStore, suspendStore } from "@/lib/store-lifecycle";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -216,7 +216,7 @@ export default async function AdminStores({
                     ) : null}
                   </div>
                   <div>{payment.planName} · {formatMoney(payment.amount)}</div>
-                  <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTime(payment.createdAt)}</div>
+                  <div style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{formatDateTimeLatin(payment.createdAt)}</div>
                   <span style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap" }}>
                     <a className="gx-link" href={`/api/admin/receipts/store/${payment.id}`} target="_blank" rel="noreferrer">Receipt</a>
                     {payment.store?.idFrontPath ? (
@@ -265,7 +265,7 @@ export default async function AdminStores({
                     {STATUS_LABEL[store.status] ?? store.status}
                   </Chip>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                    {store.subscriptionExpiresAt ? formatDateTime(store.subscriptionExpiresAt) : "—"}
+                    {store.subscriptionExpiresAt ? formatDateTimeLatin(store.subscriptionExpiresAt) : "—"}
                   </span>
                   <span style={{ fontSize: "var(--text-xs)" }}>
                     {store.idFrontPath && store.idBackPath ? "ID uploaded" : "ID missing"}
@@ -282,7 +282,7 @@ export default async function AdminStores({
                   </Button>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
                     {store.idVerifiedAt
-                      ? `Checked ${formatDateTime(store.idVerifiedAt)}. The badge shows on the store page and in search.`
+                      ? `Checked ${formatDateTimeLatin(store.idVerifiedAt)}. The badge shows on the store page and in search.`
                       : "Open both sides of the ID above first. Verifying shows a badge to customers; nothing else changes."}
                   </span>
                 </form>
@@ -290,7 +290,7 @@ export default async function AdminStores({
                 <form action={toggleTestStore} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
                   <input type="hidden" name="storeId" value={store.id} />
                   <input type="hidden" name="isTest" value={store.isTest ? "false" : "true"} />
-                  <Button type="submit" variant="secondary">
+                  <Button type="submit" variant="secondary" style={{ whiteSpace: "nowrap" }}>
                     {store.isTest ? "Remove the test mark" : "Mark as a test store"}
                   </Button>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>

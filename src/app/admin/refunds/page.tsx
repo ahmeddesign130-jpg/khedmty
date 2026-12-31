@@ -9,7 +9,7 @@ import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Refunds by hand | Togarya", robots: { index: false, follow: false } };
@@ -123,11 +123,11 @@ export default async function AdminRefunds({ searchParams }: { searchParams: Pro
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{order.store.name}</span>
                     <Chip tone={order.status === "REFUNDED" ? "ok" : "warn"}>{order.status}</Chip>
                     <span style={{ fontWeight: 800 }}>{formatMoney(order.total)}</span>
-                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{order.paymentMethod} · {formatDateTime(order.placedAt)}</span>
+                    <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>{order.paymentMethod} · {formatDateTimeLatin(order.placedAt)}</span>
                   </div>
                   {refunded ? (
                     <Alert tone="ok">
-                      Refunded by hand: {refunded.amount ? formatMoney(refunded.amount) : ""} on {refunded.reference} · {formatDateTime(refunded.createdAt)}
+                      Refunded by hand: {refunded.amount ? formatMoney(refunded.amount) : ""} on {refunded.reference} · {formatDateTimeLatin(refunded.createdAt)}
                     </Alert>
                   ) : (
                     <form action={recordRefund} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
