@@ -19,9 +19,12 @@ export async function POST(req:NextRequest){
   const consumed=await prisma.emailOtp.updateMany({where:{id:otp.id,codeHash:hash(user.id,code),consumedAt:null,expiresAt:{gt:new Date()},attempts:{lt:5}},data:{consumedAt:new Date()}});
   if(consumed.count!==1)return go(req,`/forgot-password?step=verify&email=${encodeURIComponent(email)}&error=expired`);
   const secret=process.env.AUTH_SECRET; if(!secret||secret.length<32) throw new Error("AUTH_SECRET is not configured securely");
-  const token=await new SignJWT({purpose:"password-reset-email-verified"}).setProtectedHeader({alg:"HS256"}).setSubject(user.id).setIssuedAt().setExpirationTime("10m").sign(new TextEncoder().encode(secret));
-  const response=go(req,"/forgot-password?step=phone");
-  response.cookies.set("khedmty_reset_email",token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:600});
+  // The emailed code is the factor that proves the account, and it is the last
+  // one. This token is what the new-password form accepts, it lives for five
+  // minutes, and it is only ever issued after a code was accepted.
+  const token=await new SignJWT({purpose:"password-reset-authorized"}).setProtectedHeader({alg:"HS256"}).setSubject(user.id).setIssuedAt().setExpirationTime("5m").sign(new TextEncoder().encode(secret));
+  const response=go(req,"/forgot-password?step=new");
+  response.cookies.set("khedmty_reset_authorized",token,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:300});
   return response;
  }catch(error){console.error("Password reset email verification error:",error);return go(req,"/forgot-password?error=server");}
 }
