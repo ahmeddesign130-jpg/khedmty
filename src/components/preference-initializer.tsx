@@ -537,6 +537,8 @@ const PATTERNS: [RegExp, string][] = [
   [/^December (\d{4})$/, "ديسمبر $1"],
   [/^These numbers are read from the database every time the page opens; last read (.+)\.$/, "الأرقام دي بتتقرا من قاعدة البيانات كل مرة الصفحة تتفتح؛ آخر قراءة $1."],
   [/^(شهري|سنوي) · ([\d,]+) جنيه · (\d+) months$/, "$1 · $2 جنيه · $3 شهر"],
+  [/^Monthly · ([\d,]+) EGP · (\d+) months$/, "شهري · $1 جنيه · $2 شهر"],
+  [/^Yearly · ([\d,]+) EGP · (\d+) months$/, "سنوي · $1 جنيه · $2 شهر"],
 ];
 
 function translateText(value: string) {

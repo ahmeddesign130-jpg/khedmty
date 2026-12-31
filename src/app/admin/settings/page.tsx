@@ -289,7 +289,7 @@ export default async function AdminSettings({
             </p>
             {latestExport ? (
               <p style={{ display: "grid", gap: 4 }}>
-                <span>Last file: {formatDateTimeLatin(latestExport.createdAt)} · {formatNumber(latestExport.totalRows)} rows · {formatNumber(Math.max(1, Math.round(latestExport.sizeBytes / 1024)))} KB</span>
+                <span>{`Last file: ${formatDateTimeLatin(latestExport.createdAt)} · ${formatNumber(latestExport.totalRows)} rows · ${formatNumber(Math.max(1, Math.round(latestExport.sizeBytes / 1024)))} KB`}</span>
                 <a href={`/api/admin/exports/${latestExport.id}`} style={{ fontWeight: 700 }}>Download the file</a>
               </p>
             ) : (
