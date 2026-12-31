@@ -3,9 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
-import { PageTitle } from "@/components/ui/primitives";
-import { AdminTable, type AdminColumn, type AdminRow } from "@/components/ui/admin-kit";
-import { formatDateTimeLatin, formatMoney, formatNumber } from "@/lib/pos-time.mjs";
+import { Card, CardHead, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
+import { formatDateTimeLatin, formatMoney } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +37,13 @@ const STORE_STATUS: Record<string, string> = {
   REFUNDED: "Refunded",
 };
 
+function tone(status: string): "ok" | "warn" | "danger" | "info" | "neutral" {
+  if (["COMPLETED", "DELIVERED", "PAID"].includes(status)) return "ok";
+  if (["CANCELLED", "REJECTED", "REFUNDED"].includes(status)) return "danger";
+  if (["PENDING_PAYMENT", "PAYMENT_REVIEW", "WAITING_PROVIDER_ACCEPTANCE", "DELIVERY_REVIEW", "REVISION_REQUESTED"].includes(status)) return "warn";
+  if (["IN_PROGRESS", "PREPARING", "SHIPPED", "OUT_FOR_DELIVERY"].includes(status)) return "info";
+  return "neutral";
+}
 
 export default async function AdminOrders({
   searchParams,
@@ -93,68 +99,6 @@ export default async function AdminOrders({
     prisma.storeOrder.count({ where: { store: { isTest: true } } }),
   ]);
 
-  const storeColumns: AdminColumn[] = [
-    { key: "orderNo", label: "Order", primary: true },
-    { key: "store", label: "Store" },
-    { key: "customer", label: "Customer" },
-    { key: "lines", label: "Lines", numeric: true },
-    { key: "total", label: "Total", numeric: true },
-    { key: "status", label: "Status" },
-    { key: "placedAt", label: "Placed" },
-  ];
-  const storeRows: AdminRow[] = storeOrders.map((order) => ({
-    id: order.id,
-    cells: {
-      orderNo: order.orderNo,
-      store: order.store.name,
-      customer: order.customer?.displayName || order.customer?.email || "Counter sale",
-      lines: formatNumber(order._count.lines),
-      total: formatMoney(order.total),
-      status: STORE_STATUS[order.status] ?? order.status,
-      placedAt: formatDateTimeLatin(order.placedAt),
-    },
-    sort: {
-      orderNo: order.orderNo,
-      store: order.store.name,
-      customer: order.customer?.displayName ?? "",
-      lines: order._count.lines,
-      total: order.total,
-      status: order.status,
-      placedAt: order.placedAt.getTime(),
-      test: order.store.isTest ? "1" : "0",
-    },
-    search: [order.orderNo, order.store.name, order.customer?.displayName, order.customer?.email].filter(Boolean).join(" "),
-  }));
-
-  const serviceColumns: AdminColumn[] = [
-    { key: "orderNo", label: "Order", primary: true },
-    { key: "customer", label: "Customer" },
-    { key: "provider", label: "Provider" },
-    { key: "total", label: "Total", numeric: true },
-    { key: "status", label: "Status" },
-    { key: "createdAt", label: "Placed" },
-  ];
-  const serviceRows: AdminRow[] = serviceOrders.map((order) => ({
-    id: order.id,
-    cells: {
-      orderNo: order.orderNo,
-      customer: order.customer?.displayName || order.customer?.email || "—",
-      provider: order.provider?.displayName || order.provider?.email || "—",
-      total: formatMoney(order.total),
-      status: SERVICE_STATUS[order.status] ?? order.status,
-      createdAt: formatDateTimeLatin(order.createdAt),
-    },
-    sort: {
-      orderNo: order.orderNo,
-      customer: order.customer?.displayName ?? "",
-      provider: order.provider?.displayName ?? "",
-      total: order.total,
-      status: order.status,
-      createdAt: order.createdAt.getTime(),
-    },
-    search: [order.orderNo, order.customer?.displayName, order.customer?.email, order.provider?.displayName].filter(Boolean).join(" "),
-  }));
-
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search by order number">
       <PageTitle
@@ -162,53 +106,85 @@ export default async function AdminOrders({
         subtitle="Service and store orders exactly as they are in the database, with no estimates."
       />
 
-      <div className="gx-strip">
-        <div className="gx-strip-item">
-          <span className="gx-strip-label">Store orders</span>
-          <span className="gx-strip-value">{formatNumber(storeTotal)}</span>
-          <span className="gx-strip-delta">{formatNumber(testStoreTotal)} from test stores</span>
-        </div>
-        <div className="gx-strip-item">
-          <span className="gx-strip-label">Service orders</span>
-          <span className="gx-strip-value">{formatNumber(serviceTotal)}</span>
-          <span className="gx-strip-delta">Between a customer and a provider</span>
-        </div>
-        <div className="gx-strip-item">
-          <span className="gx-strip-label">Awaiting payment review</span>
-          <span className="gx-strip-value">
-            {formatNumber(
-              (serviceCounts.find((row) => row.status === "PAYMENT_REVIEW")?._count._all ?? 0) +
-                (storeCounts.find((row) => row.status === "PENDING_PAYMENT")?._count._all ?? 0),
-            )}
-          </span>
-          <span className="gx-strip-delta">Receipts needing a decision</span>
-        </div>
+      <div className="gx-grid gx-grid-stats">
+        <StatCard label="Service orders" value={String(serviceTotal)} icon="receipt" />
+        <StatCard
+          label="Store orders"
+          value={String(storeTotal)}
+          icon="store"
+          note={testStoreTotal > 0 ? `and ${testStoreTotal} test orders shown but not counted` : undefined}
+        />
+        <StatCard
+          label="Awaiting payment review"
+          value={String(
+            (serviceCounts.find((row) => row.status === "PAYMENT_REVIEW")?._count._all ?? 0) +
+              (storeCounts.find((row) => row.status === "PENDING_PAYMENT")?._count._all ?? 0),
+          )}
+          icon="wallet"
+          note="Receipts needing a decision"
+        />
       </div>
 
-      <h2 className="gx-section-title">Store orders</h2>
-      <AdminTable
-        columns={storeColumns}
-        rows={storeRows}
-        pageSize={10}
-        searchPlaceholder="Order number, store or customer"
-        empty="No store order yet. The first one from an active store appears here."
-        filters={[
-          { key: "status", label: "All statuses", options: Object.entries(STORE_STATUS).map(([value, label]) => ({ value, label })) },
-          { key: "test", label: "Real and test", options: [{ value: "1", label: "Test data only" }, { value: "0", label: "Real orders only" }] },
-        ]}
-        footNote={`${formatNumber(storeTotal)} real orders and ${formatNumber(testStoreTotal)} from test stores`}
-      />
+      <Card>
+        <CardHead title="Search" />
+        <form action="/admin/orders" method="GET" style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", padding: "var(--s-3)" }}>
+          <input
+            name="q"
+            defaultValue={query}
+            placeholder="Order number"
+            aria-label="Order number"
+            style={{ flex: "1 1 220px", padding: "10px 12px", borderRadius: 10, border: "1px solid var(--border)" }}
+          />
+          <button type="submit" className="gx-btn gx-btn-primary">View</button>
+        </form>
+      </Card>
 
-      <h2 className="gx-section-title">Service orders</h2>
-      <AdminTable
-        columns={serviceColumns}
-        rows={serviceRows}
-        pageSize={10}
-        searchPlaceholder="Order number, customer or provider"
-        empty="No service order yet. The first one between a customer and a provider appears here."
-        filters={[{ key: "status", label: "All statuses", options: Object.entries(SERVICE_STATUS).map(([value, label]) => ({ value, label })) }]}
-        footNote={`${formatNumber(serviceTotal)} service orders in total`}
-      />
+      <Card>
+        <CardHead title={`Service orders (${serviceOrders.length})`} />
+        {serviceOrders.length === 0 ? (
+          <EmptyState icon="receipt" title="No service orders" body="The first order between a customer and a provider appears here." />
+        ) : (
+          <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+            {serviceOrders.map((order) => (
+              <div key={order.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
+                <strong>{order.orderNo}</strong>
+                <Chip tone={tone(order.status)}>{SERVICE_STATUS[order.status] ?? order.status}</Chip>
+                <span>{formatMoney(order.total)}</span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                  {order.customer.displayName} → {order.provider.displayName}
+                </span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
+                  {formatDateTimeLatin(order.createdAt)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      <Card>
+        <CardHead title={`Store orders (${storeOrders.length})`} />
+        {storeOrders.length === 0 ? (
+          <EmptyState icon="cart" title="No store orders" body="The first order from an active store appears here with its lines and status." />
+        ) : (
+          <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+            {storeOrders.map((order) => (
+              <div key={order.id} className="gx-card" style={{ padding: "var(--s-3)", display: "flex", gap: "var(--s-3)", flexWrap: "wrap", alignItems: "center" }}>
+                <strong>{order.orderNo}</strong>
+                <Chip tone={tone(order.status)}>{STORE_STATUS[order.status] ?? order.status}</Chip>
+                {order.store.isTest ? <Chip tone="neutral">Test data</Chip> : null}
+                <span>{formatMoney(order.total)}</span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                  {order.store.name} · {order.customer?.displayName ?? "Counter sale"} · {order._count.lines} lines
+                </span>
+                <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
+                  {formatDateTimeLatin(order.placedAt)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
     </Shell>
   );
 }
