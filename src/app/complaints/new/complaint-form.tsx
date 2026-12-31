@@ -30,6 +30,7 @@ export function ComplaintForm({ stores }: { stores: StoreOption[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           storeId,
+          lang: "en",
           subject: form.get("subject"),
           body: form.get("body"),
         }),

@@ -53,7 +53,7 @@ export default async function MerchantOrders() {
       customerNote: true,
       placedAt: true,
       customer: { select: { displayName: true } },
-      dispatch: { select: { id: true, mandebAcceptedAt: true, handedAt: true } },
+      dispatch: { select: { id: true, mandebId: true, mandebAcceptedAt: true, handedAt: true, deliveredAt: true } },
       lines: { select: { id: true, nameSnapshot: true, unitSnapshot: true, quantity: true, unitPrice: true, lineTotal: true } },
     },
   });
@@ -118,7 +118,7 @@ export default async function MerchantOrders() {
                   {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>Customer note: {order.customerNote}</div> : null}
                   {order.status === "AWAITING_DELIVERY" ? <DeliveryQuoteForm orderId={order.id} quoted={order.deliveryFee} /> : null}
                   <OrderActions orderId={order.id} status={order.status} />
-                  {(order.status === "PAID" || order.status === "PREPARING") && !order.dispatch ? (
+                  {(order.status === "PAID" || order.status === "PREPARING") && (!order.dispatch || (!order.dispatch.mandebId && !order.dispatch.mandebAcceptedAt)) ? (
                     <form action={dispatchOrder} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap", marginTop: "var(--s-2)" }}>
                       <input type="hidden" name="orderId" value={order.id} />
                       <label style={{ fontSize: "var(--text-sm)", fontWeight: 700 }}>
@@ -143,6 +143,7 @@ export default async function MerchantOrders() {
                     <div style={{ fontSize: "var(--text-sm)", color: "var(--ink-muted)", marginTop: "var(--s-2)" }}>
                       In the delivery chain{order.dispatch.mandebAcceptedAt ? " · a مندوب took it" : " · waiting for a مندوب to accept"}
                       {order.dispatch.handedAt ? " · handed to the دليفري" : ""}
+                      {order.dispatch.deliveredAt ? " · delivered to the customer" : ""}
                     </div>
                   ) : null}
                 </div>

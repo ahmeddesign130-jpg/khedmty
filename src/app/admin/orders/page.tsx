@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Card, CardHead, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
-import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -154,7 +154,7 @@ export default async function AdminOrders({
                   {order.customer.displayName} → {order.provider.displayName}
                 </span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
-                  {formatDateTime(order.createdAt)}
+                  {formatDateTimeLatin(order.createdAt)}
                 </span>
               </div>
             ))}
@@ -178,7 +178,7 @@ export default async function AdminOrders({
                   {order.store.name} · {order.customer?.displayName ?? "Counter sale"} · {order._count.lines} lines
                 </span>
                 <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
-                  {formatDateTime(order.placedAt)}
+                  {formatDateTimeLatin(order.placedAt)}
                 </span>
               </div>
             ))}

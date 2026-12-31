@@ -14,8 +14,7 @@ const errors: Record<string, string> = {
   expired: "The code has expired. Start a new code request.",
   locked: "Attempts stopped after 5 wrong tries.",
   wrong: "The code is incorrect. Try again.",
-  phone: "Enter the Egyptian mobile number on your account.",
-  mismatch: "The phone number does not match the one on the account.",
+  limit: "Too many codes were requested for this account. Try again in an hour.",
   restart: "The verification expired. Start again.",
   password: "The password does not meet the rules, or the confirmation does not match.",
   server: "Something went wrong. Try again.",
@@ -24,14 +23,18 @@ const errors: Record<string, string> = {
 const STEPS = [
   { key: "email", label: "Email" },
   { key: "verify", label: "Code" },
-  { key: "phone", label: "Phone" },
   { key: "new", label: "Password" },
 ];
 
 /**
- * Recovering an account, in four steps, on the same card and the same controls
- * as signing in: this screen used to be built from a second, older set of styles,
- * so it looked like a different product.
+ * Recovering an account, in three steps, on the same card and the same controls
+ * as signing in.
+ *
+ * The emailed code is the one thing that proves the account, and it is enough on
+ * its own. The phone step that used to sit after it asked the person to type the
+ * number already on the account and compared the two: nothing was sent, so it
+ * proved nothing that the email had not already proved, and an account with no
+ * number saved could never get past it. It is gone.
  */
 export default async function ForgotPasswordPage({ searchParams }: { searchParams: Promise<Params> }) {
   const p = await searchParams;
@@ -73,17 +76,6 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
               <input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required placeholder="000000" dir="ltr" className="gx-input" />
             </div>
             <Button type="submit" className="gx-btn-block">Confirm email</Button>
-          </form>
-        ) : null}
-
-        {step === "phone" ? (
-          <form action="/api/auth/forgot-password/verify-phone" method="POST" className="gx-form">
-            <div className="gx-field">
-              <label htmlFor="phone">The phone number on your account</label>
-              <input id="phone" name="phone" type="tel" inputMode="numeric" pattern="01[0125][0-9]{8}" maxLength={11} required placeholder="01xxxxxxxxx" dir="ltr" className="gx-input" />
-              <span className="gx-field-hint">We match the number against the account only, without sending an SMS.</span>
-            </div>
-            <Button type="submit" className="gx-btn-block">Confirm phone number</Button>
           </form>
         ) : null}
 

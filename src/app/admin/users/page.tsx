@@ -12,7 +12,7 @@ import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -205,7 +205,7 @@ export default async function AdminUsers({
                       </span>
                     ) : null}
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
-                      {formatDateTime(user.createdAt)}
+                      {formatDateTimeLatin(user.createdAt)}
                     </span>
                   </div>
 

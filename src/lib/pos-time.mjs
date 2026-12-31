@@ -93,6 +93,28 @@ export function formatDateTime(date) {
   return DATE_TIME.format(date instanceof Date ? date : new Date(date));
 }
 
+
+const DATE_TIME_LATIN = new Intl.DateTimeFormat("en-GB", {
+  timeZone: STORE_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/**
+ * Shop-local date and time, in a left-to-right page.
+ *
+ * The Arabic format above is right for an Arabic page and unreadable inside a
+ * left-to-right one: it came out as "25ص 10:13 ،2027/12/". Any screen that runs
+ * left to right, whichever language it is written in, uses this one instead.
+ */
+export function formatDateTimeLatin(date) {
+  return DATE_TIME_LATIN.format(date instanceof Date ? date : new Date(date)).replace(",", "");
+}
+
 /** Shop-local date, Western digits. */
 export function formatDate(date) {
   return DATE_ONLY.format(date instanceof Date ? date : new Date(date));

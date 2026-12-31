@@ -19,11 +19,20 @@ export async function POST(req: NextRequest) {
     if (previous && Date.now() - previous.lastSentAt.getTime() < 60_000) {
       return go(req, `/forgot-password?step=verify&email=${encodeURIComponent(email)}&error=wait`);
     }
+    // Five codes an hour for one account. The minute wait stops a person
+    // clicking twice; this stops a script mailing someone all evening.
+    const asked = await prisma.auditLog.count({
+      where: { action: "password_reset.requested", targetId: user.id, createdAt: { gte: new Date(Date.now() - 60 * 60_000) } },
+    });
+    if (asked >= 5) return go(req, `/forgot-password?step=verify&email=${encodeURIComponent(email)}&error=limit`);
     const code = String(randomInt(100000, 1000000));
     await prisma.emailOtp.upsert({
       where: { userId: user.id },
       create: { userId: user.id, codeHash: hash(user.id, code), expiresAt: new Date(Date.now() + 5 * 60_000), lastSentAt: new Date() },
       update: { codeHash: hash(user.id, code), expiresAt: new Date(Date.now() + 5 * 60_000), attempts: 0, consumedAt: null, lastSentAt: new Date() },
+    });
+    await prisma.auditLog.create({
+      data: { actorId: user.id, action: "password_reset.requested", targetType: "USER", targetId: user.id, details: null },
     });
     await sendKhedmtyCode(email, code, "password_reset");
     return go(req, `/forgot-password?step=verify&email=${encodeURIComponent(email)}&sent=1`);

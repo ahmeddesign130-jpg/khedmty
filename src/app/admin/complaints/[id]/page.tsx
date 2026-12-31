@@ -10,7 +10,7 @@ import { recordAudit } from "@/lib/audit";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin } from "@/lib/pos-time.mjs";
 import { sameOrigin } from "@/lib/request-guard.mjs";
 
 export const dynamic = "force-dynamic";
@@ -166,7 +166,7 @@ export default async function ComplaintDetail({
 
   return (
     <Shell nav={adminNav} user={{ name: owner.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search complaints">
-      <PageTitle title={complaint.subject} subtitle={`${complaint.store.name} · ${formatDateTime(complaint.createdAt)}`} />
+      <PageTitle title={complaint.subject} subtitle={`${complaint.store.name} · ${formatDateTimeLatin(complaint.createdAt)}`} />
       {error ? <Alert tone="error">{error}</Alert> : null}
       {ok ? <Alert tone="ok">{ok}</Alert> : null}
 
@@ -197,7 +197,7 @@ export default async function ComplaintDetail({
           {complaint.store.owner.bannedAt ? (
             <>
               <Alert tone="warn">
-                Banned {formatDateTime(complaint.store.owner.bannedAt)}. Reason on record: {complaint.store.owner.banReason || "—"}. The account and its papers are kept, the store is off the site.
+                Banned {formatDateTimeLatin(complaint.store.owner.bannedAt)}. Reason on record: {complaint.store.owner.banReason || "—"}. The account and its papers are kept, the store is off the site.
               </Alert>
               <form action={banStoreOwner} style={{ display: "flex", gap: "var(--s-2)", flexWrap: "wrap", alignItems: "center" }}>
                 <input type="hidden" name="complaintId" value={complaint.id} />
@@ -224,7 +224,7 @@ export default async function ComplaintDetail({
         <div style={{ padding: "0 var(--s-3) var(--s-3)" }}>
           {complaint.status !== "OPEN" ? (
             <Alert tone="ok">
-              Decided: {complaint.status === "UPHELD" ? "Upheld" : "Rejected"} · {complaint.decidedAt ? formatDateTime(complaint.decidedAt) : ""}
+              Decided: {complaint.status === "UPHELD" ? "Upheld" : "Rejected"} · {complaint.decidedAt ? formatDateTimeLatin(complaint.decidedAt) : ""}
               {complaint.releasedFront || complaint.releasedBack ? " · the ID photos were shown to the complainant" : " · no photos were shown"}
             </Alert>
           ) : (

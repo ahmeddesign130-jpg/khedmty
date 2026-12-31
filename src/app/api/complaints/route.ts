@@ -22,18 +22,23 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
+  // The screen that sends this is English, the rest of the site is bilingual, and
+  // the person reading the refusal is on the screen that asked. So the caller says
+  // which language it is in and gets its own back.
+  const english = String(body?.lang || "") === "en";
+  const no = (ar: string, en: string, status: number) => NextResponse.json({ message: english ? en : ar }, { status });
   const storeId = String(body?.storeId || "");
   const subject = String(body?.subject || "").trim();
   const text = String(body?.body || "").trim();
   const evidencePath = String(body?.evidencePath || "");
 
-  if (!storeId) return NextResponse.json({ message: "المتجر غير محدد." }, { status: 400 });
-  if (subject.length < 4) return NextResponse.json({ message: "اكتب عنوانًا للشكوى." }, { status: 400 });
-  if (text.length < 20) return NextResponse.json({ message: "اكتب تفاصيل الشكوى." }, { status: 400 });
+  if (!storeId) return no("المتجر غير محدد.", "Choose the store the complaint is about.", 400);
+  if (subject.length < 4) return no("اكتب عنوانًا للشكوى.", "Write a subject for the complaint.", 400);
+  if (text.length < 20) return no("اكتب تفاصيل الشكوى.", "Write the details of the complaint.", 400);
 
   const store = await prisma.store.findUnique({ where: { id: storeId }, select: { id: true, ownerId: true, status: true } });
-  if (!store) return NextResponse.json({ message: "المتجر غير موجود." }, { status: 404 });
-  if (store.ownerId === user.id) return NextResponse.json({ message: "لا يمكنك تقديم شكوى ضد متجرك." }, { status: 400 });
+  if (!store) return no("المتجر غير موجود.", "That store does not exist.", 404);
+  if (store.ownerId === user.id) return no("لا يمكنك تقديم شكوى ضد متجرك.", "You cannot file a complaint against your own store.", 400);
 
   const complaint = await prisma.complaint.create({
     data: {

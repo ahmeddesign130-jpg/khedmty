@@ -1,4 +1,5 @@
 import { PrismaClient } from "@prisma/client";
+import { isPreviewBuild, previewDatabaseName } from "@/lib/preview-db.mjs";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -9,6 +10,10 @@ function prismaDatabaseUrl() {
   if (!raw) return undefined;
   try {
     const url = new URL(raw);
+    // A preview deployment inherits the production connection string. This is
+    // the one place the running app steps away from it, by the same rule the
+    // build used, so a preview never reads or writes production's tables.
+    if (isPreviewBuild()) url.pathname = `/${previewDatabaseName()}`;
     if (url.port === "6543" || url.hostname.includes(".pooler.supabase.com")) {
       url.searchParams.set("pgbouncer", "true");
       url.searchParams.set("statement_cache_size", "0");

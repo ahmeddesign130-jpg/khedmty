@@ -12,7 +12,7 @@ import { sameOrigin, mutationBudgetKey } from "@/lib/request-guard.mjs";
 import { Shell } from "@/components/ui/shell";
 import { adminNav } from "@/lib/admin-nav";
 import { Alert, Button, Card, CardHead, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin } from "@/lib/pos-time.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -156,7 +156,7 @@ export default async function AdminAdministrators({
                     {isOwner ? <Chip tone="info">Platform owner</Chip> : <Chip tone="neutral">Admin</Chip>}
                     <Chip tone={admin.status === "ACTIVE" ? "ok" : "danger"}>{admin.status === "ACTIVE" ? "Active" : "Suspended"}</Chip>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
-                      {formatDateTime(admin.createdAt)}
+                      {formatDateTimeLatin(admin.createdAt)}
                     </span>
                   </div>
 

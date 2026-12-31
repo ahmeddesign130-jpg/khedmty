@@ -64,22 +64,84 @@ export default async function OrderPage({
       placedAt: true,
       store: { select: { name: true, slug: true } },
       lines: { select: { id: true, nameSnapshot: true, unitSnapshot: true, unitPrice: true, quantity: true, lineTotal: true } },
+      dispatch: {
+        select: {
+          governorate: true,
+          mandebOfferedAt: true,
+          mandebAcceptedAt: true,
+          mandebRejectedAt: true,
+          mandebTakenAt: true,
+          deliveryOfferedAt: true,
+          deliveryAcceptedAt: true,
+          deliveryTakenAt: true,
+          handedAt: true,
+          deliveredAt: true,
+          refusedAt: true,
+        },
+      },
     },
   });
   if (!order) notFound();
 
   // How far along the four visible steps this order is. Nothing here guesses:
   // every step is a status somebody set.
+  // The dispatch record moves the bar too. The order's own status stops at PAID
+  // once the store has the money, so without this a delivered order still read
+  // "Ordered" on the one screen the customer looks at.
+  const dispatch = order.dispatch;
   const doneSteps =
-    order.status === "DELIVERED"
+    order.status === "DELIVERED" || dispatch?.deliveredAt
       ? 4
-      : order.status === "OUT_FOR_DELIVERY"
+      : order.status === "OUT_FOR_DELIVERY" || dispatch?.deliveryTakenAt
         ? 3
-        : order.status === "SHIPPED"
+        : order.status === "SHIPPED" || dispatch?.handedAt || dispatch?.mandebTakenAt
           ? 2
           : order.status === "PAID" || order.status === "PREPARING"
             ? 1
             : 0;
+
+  // Every moment below is a record somebody's press wrote. Nothing here is
+  // estimated, and nothing claims to know where the courier is right now: the
+  // site has no live position to show, so it says what it does know, the area
+  // the order was sent to, and when it last moved.
+  const moments: { label: string; at: Date | null }[] = dispatch
+    ? [
+        { label: "Offered to a مندوب", at: dispatch.mandebOfferedAt },
+        { label: "A مندوب accepted it", at: dispatch.mandebAcceptedAt },
+        { label: "A مندوب rejected it and it went back to the pool", at: dispatch.mandebRejectedAt },
+        { label: "The مندوب picked it up", at: dispatch.mandebTakenAt },
+        { label: "Handed to the دليفري", at: dispatch.handedAt },
+        { label: "The دليفري picked it up", at: dispatch.deliveryTakenAt },
+        { label: "Delivered", at: dispatch.deliveredAt },
+        { label: "The customer refused it at the door", at: dispatch.refusedAt },
+      ].filter((moment) => moment.at)
+    : [];
+  const lastMoment = moments.reduce<Date | null>((latest, moment) => (!latest || (moment.at && moment.at > latest) ? moment.at : latest), null);
+
+  // A 24-hour clock with Western digits, because this page is left-to-right and
+  // the Arabic date format came out unreadable inside it ("31ص 8:57 ،2026/12/").
+  const shopTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  function at(date: Date) {
+    return shopTime.format(date).replace(",", "");
+  }
+
+  function ago(from: Date) {
+    const minutes = Math.max(0, Math.round((Date.now() - from.getTime()) / 60000));
+    if (minutes < 1) return "less than a minute";
+    if (minutes < 60) return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+    const hours = Math.round(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"}`;
+    const days = Math.round(hours / 24);
+    return `${days} day${days === 1 ? "" : "s"}`;
+  }
 
   return (
     <div className="gx-shell gx-market" dir="ltr">
@@ -184,6 +246,36 @@ export default async function OrderPage({
             </div>
           </Card>
         )}
+
+        {dispatch ? (
+          <Card as="section">
+            <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
+              <strong>Where is my order</strong>
+              <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
+                {dispatch.deliveredAt
+                  ? `Delivered on ${at(dispatch.deliveredAt)}.`
+                  : lastMoment
+                    ? `Last update ${ago(lastMoment)} ago.`
+                    : "The store has not sent it out yet."}
+              </p>
+              {moments.length ? (
+                <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
+                  {moments.map((moment) => (
+                    <li key={moment.label} style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-2)", fontSize: "var(--text-sm)" }}>
+                      <span>{moment.label}</span>
+                      <span style={{ color: "var(--ink-muted)", whiteSpace: "nowrap" }}>{at(moment.at!)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
+                {dispatch.governorate
+                  ? `The order is being carried in ${dispatch.governorate}. The courier's position is not tracked live, so this is the area, not a moving dot.`
+                  : "The courier's position is not tracked live."}
+              </p>
+            </div>
+          </Card>
+        ) : null}
 
         <Card as="section">
           <div style={{ display: "grid", gap: "var(--s-2)", padding: "var(--s-3)" }}>
