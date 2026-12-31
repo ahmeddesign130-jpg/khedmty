@@ -265,7 +265,7 @@ export default async function AdminStores({
                     {STATUS_LABEL[store.status] ?? store.status}
                   </Chip>
                   <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)" }}>
-                    {store.subscriptionExpiresAt ? formatDateTimeLatin(store.subscriptionExpiresAt) : "—"}
+                    {store.subscriptionExpiresAt ? `Subscription ends ${formatDateTimeLatin(store.subscriptionExpiresAt)}` : "No subscription yet"}
                   </span>
                   <span style={{ fontSize: "var(--text-xs)" }}>
                     {store.idFrontPath && store.idBackPath ? "ID uploaded" : "ID missing"}
@@ -290,7 +290,7 @@ export default async function AdminStores({
                 <form action={toggleTestStore} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center" }}>
                   <input type="hidden" name="storeId" value={store.id} />
                   <input type="hidden" name="isTest" value={store.isTest ? "false" : "true"} />
-                  <span style={{ display: "inline-flex", flex: "1 1 220px" }}>
+                  <span style={{ display: "flex", flex: "1 1 100%", width: "100%" }}>
                     <Button type="submit" variant="secondary" className="gx-btn-block">
                       {store.isTest ? "Remove the test mark" : "Mark as a test store"}
                     </Button>

@@ -448,7 +448,8 @@ body:has(.gx-auth) .khedmty-menu-trigger { display: none !important; }
 .gx-admin-console .gx-nav-item { color: #cbd5e1; border-radius: 10px; }
 .gx-admin-console .gx-nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
 .gx-admin-console .gx-nav-item[aria-current="page"] { background: #f59e0b; color: #131921; font-weight: 800; }
-.gx-admin-console .gx-content { background: #f6f7f9; }
+.gx-admin-console .gx-content { background: #f6f7f9; flex: 1 0 auto; }
+.gx-btn-block { width: 100%; justify-content: center; white-space: nowrap; }
 .gx-admin-console .gx-header-inner { background: #0b1220; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .gx-admin-console .gx-header-inner, .gx-admin-console .gx-header-inner * { color: #e2e8f0; }
 .gx-admin-console .gx-header-inner .gx-btn { color: #131921; }

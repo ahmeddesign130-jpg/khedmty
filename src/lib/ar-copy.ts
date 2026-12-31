@@ -1121,6 +1121,8 @@ export const AR_COPY: Record<string, string> = {
   "Add an admin by email and choose the sections they open. ": "ضيف إداري بالبريد واختار الأقسام اللي يفتحها. ",
 
   "← Back to the admin console": "← الرجوع إلى لوحة الإدارة",
+  "Subscription ends": "الاشتراك ينتهي",
+  "No subscription yet": "مفيش اشتراك لسه",
   "— this account cannot be deleted, suspended or have its role changed from any screen.": "— الحساب ده مش ممكن يتمسح أو يتوقف أو تتغير صلاحيته من أي شاشة.",
   "Each store now quotes the delivery for its own order from the address, so nothing here blocks an order.": "كل متجر بقى يحدد سعر التوصيل لطلبه من العنوان، فمفيش حاجة هنا بتوقف طلب.",
   "No default is set, which is fine: the store answers every order itself.": "مفيش افتراضي محدد، وده عادي: المتجر بيرد على كل طلب بنفسه.",
