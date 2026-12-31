@@ -13,7 +13,7 @@ export default async function AdminSecurityPage() {
 
   return (
     <Shell nav={adminNav} user={{ name: user.displayName || "Owner", role: "Platform owner" }} searchPlaceholder="Search the console">
-      <div className="mx-auto max-w-5xl">
+      <div className="mx-auto max-w-5xl pt-4">
         <header className="rounded-3xl bg-[#14213d] p-6 text-white sm:p-8">
           <p className="text-sm font-bold text-orange-300">Owner only</p>
           <h1 className="mt-2 text-2xl font-black sm:text-3xl">Security centre</h1>
