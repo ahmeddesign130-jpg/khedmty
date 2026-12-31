@@ -34,7 +34,7 @@ export async function GET(request: Request) {
           governorate: true,
           mandebOfferedAt: true, mandebAcceptedAt: true, mandebRejectedAt: true, mandebTakenAt: true,
           deliveryOfferedAt: true, deliveryAcceptedAt: true, deliveryRejectedAt: true, deliveryTakenAt: true,
-          handedAt: true, refusedAt: true,
+          handedAt: true, deliveredAt: true, refusedAt: true,
         },
       },
     },
