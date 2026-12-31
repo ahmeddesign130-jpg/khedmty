@@ -118,6 +118,21 @@ export default async function OrderPage({
     : [];
   const lastMoment = moments.reduce<Date | null>((latest, moment) => (!latest || (moment.at && moment.at > latest) ? moment.at : latest), null);
 
+  // A 24-hour clock with Western digits, because this page is left-to-right and
+  // the Arabic date format came out unreadable inside it ("31ص 8:57 ،2026/12/").
+  const shopTime = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  function at(date: Date) {
+    return shopTime.format(date).replace(",", "");
+  }
+
   function ago(from: Date) {
     const minutes = Math.max(0, Math.round((Date.now() - from.getTime()) / 60000));
     if (minutes < 1) return "less than a minute";
@@ -238,7 +253,7 @@ export default async function OrderPage({
               <strong>Where is my order</strong>
               <p style={{ margin: 0, color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
                 {dispatch.deliveredAt
-                  ? `Delivered on ${formatDateTime(dispatch.deliveredAt)}.`
+                  ? `Delivered on ${at(dispatch.deliveredAt)}.`
                   : lastMoment
                     ? `Last update ${ago(lastMoment)} ago.`
                     : "The store has not sent it out yet."}
@@ -248,7 +263,7 @@ export default async function OrderPage({
                   {moments.map((moment) => (
                     <li key={moment.label} style={{ display: "flex", justifyContent: "space-between", gap: "var(--s-2)", fontSize: "var(--text-sm)" }}>
                       <span>{moment.label}</span>
-                      <span style={{ color: "var(--ink-muted)", whiteSpace: "nowrap" }}>{formatDateTime(moment.at!)}</span>
+                      <span style={{ color: "var(--ink-muted)", whiteSpace: "nowrap" }}>{at(moment.at!)}</span>
                     </li>
                   ))}
                 </ul>
