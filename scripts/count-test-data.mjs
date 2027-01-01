@@ -18,14 +18,12 @@ if (!url) {
 const db = new PrismaClient({ datasources: { db: { url } } });
 
 const STORE_TABLES = [
-  "Product",
   "StoreOrder",
   "StorePayment",
   "StorePaymentMethod",
   "StoreGovernorate",
   "Complaint",
   "StorefrontProduct",
-  "StoreSettings",
 ];
 
 async function count(sql) {
@@ -48,17 +46,30 @@ try {
       const n = await count(`SELECT count(*)::int AS n FROM "${table}" WHERE "storeId" = '${store.id}'`);
       console.log(`  ${table}: ${n === null ? "no such column" : n}`);
     }
-    const owner = await db.$queryRawUnsafe(
-      `SELECT id, email, name FROM "User" WHERE id = (SELECT "ownerId" FROM "Store" WHERE id = '${store.id}')`,
-    );
-    console.log(`  owner: ${owner?.[0]?.email ?? "none"}`);
-    console.log(`  owner orders placed by that user: ${await count(`SELECT count(*)::int AS n FROM "StoreOrder" WHERE "customerId" = '${owner?.[0]?.id ?? ""}'`)}`);
+    let ownerEmail = "none";
+    let ownerId = "";
+    try {
+      const owner = await db.$queryRawUnsafe(
+        `SELECT id, email FROM "User" WHERE id = (SELECT "ownerId" FROM "Store" WHERE id = '${store.id}')`,
+      );
+      ownerEmail = owner?.[0]?.email ?? "none";
+      ownerId = owner?.[0]?.id ?? "";
+    } catch {
+      ownerEmail = "read failed";
+    }
+    console.log(`  owner: ${ownerEmail}`);
+    console.log(`  orders where that user is the customer: ${await count(`SELECT count(*)::int AS n FROM "StoreOrder" WHERE "customerId" = '${ownerId}'`)}`);
   }
 
-  const orders = await db.$queryRawUnsafe(
+  let orders = [];
+  try {
+    orders = await db.$queryRawUnsafe(
     `SELECT id, "orderNo", status::text AS status, total, "paymentMethod", "storeId", "customerId", "placedAt"::text AS placed
      FROM "StoreOrder" WHERE "orderNo" = 'TG-000001'`,
-  );
+    );
+  } catch (error) {
+    console.log(`ORDER TG-000001: read failed (${error?.code ?? "?"})`);
+  }
   if (!orders.length) {
     console.log("ORDER TG-000001: not found");
   }
@@ -69,10 +80,16 @@ try {
     console.log(`  moneyEvents: ${await count(`SELECT count(*)::int AS n FROM "OrderMoneyEvent" WHERE "orderId" = '${order.id}'`)}`);
     console.log(`  dispatch: ${await count(`SELECT count(*)::int AS n FROM "OrderDispatch" WHERE "orderId" = '${order.id}'`)}`);
     console.log(`  deliveryFiles: ${await count(`SELECT count(*)::int AS n FROM "OrderDeliveryFile" WHERE "orderId" = '${order.id}'`)}`);
-    const customer = await db.$queryRawUnsafe(
-      `SELECT email FROM "User" WHERE id = '${order.customerId ?? ""}'`,
-    );
-    console.log(`  customer: ${customer?.[0]?.email ?? "none (counter sale)"}`);
+    let customerEmail = "none (counter sale)";
+    try {
+      const customer = await db.$queryRawUnsafe(
+        `SELECT email FROM "User" WHERE id = '${order.customerId ?? ""}'`,
+      );
+      customerEmail = customer?.[0]?.email ?? "none (counter sale)";
+    } catch {
+      customerEmail = "read failed";
+    }
+    console.log(`  customer: ${customerEmail}`);
   }
 
   for (const table of ["Store", "StoreOrder", "Product", "User"]) {
