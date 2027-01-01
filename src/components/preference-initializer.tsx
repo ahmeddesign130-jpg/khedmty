@@ -541,6 +541,10 @@ const PATTERNS: [RegExp, string][] = [
   [/^Yearly · ([\d,]+) EGP · (\d+) months$/, "سنوي · $1 جنيه · $2 شهر"],
   [/^(\d+) in the last 40$/, "$1 في آخر 40"],
   [/^Orders \((\d+)\)$/, "الطلبات ($1)"],
+  [/^([\d.]+)% vs yesterday$/, "$1% عن أمس"],
+  [/^Average ([\d,]+) EGP$/, "متوسط $1 جنيه"],
+  [/^(\d+) suppliers registered$/, "$1 مورد مسجل"],
+  [/^(.+) · every order here belongs to your store$/, "$1 · كل طلب هنا بتاع متجرك"],
 ];
 
 function translateText(value: string) {
