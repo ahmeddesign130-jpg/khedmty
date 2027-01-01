@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 const NEXT: Record<string, { status: string; label: string }[]> = {
   PENDING_PAYMENT: [
     { status: "PAID", label: "Confirm the payment" },
+    { status: "PREPARING", label: "Confirm the order" },
     { status: "CANCELLED", label: "Cancel" },
   ],
   PAID: [
@@ -31,11 +32,17 @@ const NEXT: Record<string, { status: string; label: string }[]> = {
 };
 
 /** Only the moves that are valid from where this order stands. */
-export default function OrderActions({ orderId, status }: { orderId: string; status: string }) {
+export default function OrderActions({ orderId, status, paymentMethod }: { orderId: string; status: string; paymentMethod: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const options = NEXT[status] || [];
+  const cash = paymentMethod === "CASH";
+  // A cash order is confirmed as an order and paid at the door; only an online
+  // order is confirmed as paid. The two moves are never offered together.
+  const options = (NEXT[status] || []).filter((option) => {
+    if (status !== "PENDING_PAYMENT") return true;
+    return cash ? option.status !== "PAID" : option.status !== "PREPARING";
+  });
 
   async function move(next: string, label: string) {
     if (next === "CANCELLED" && !window.confirm(`Cancel the order? This cannot be undone.`)) return;
