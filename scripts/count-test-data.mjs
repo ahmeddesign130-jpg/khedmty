@@ -92,6 +92,24 @@ try {
     console.log(`  customer: ${customerEmail}`);
   }
 
+  // One named test identity, asked about separately: what it owns in production.
+  const named = await db.$queryRawUnsafe(
+    `SELECT id, email, "displayName" AS name, role::text AS role, "createdAt"::text AS created FROM "User" WHERE email = 'togarya-test@example.com'`,
+  );
+  if (!named.length) {
+    console.log("ACCOUNT togarya-test@example.com: not found");
+  }
+  for (const account of named) {
+    console.log(`ACCOUNT ${account.email} · ${account.name} · ${account.role} · created ${account.created}`);
+    console.log(`  stores owned: ${await count(`SELECT count(*)::int AS n FROM "Store" WHERE "ownerId" = '${account.id}'`)}`);
+    console.log(`  orders as customer: ${await count(`SELECT count(*)::int AS n FROM "StoreOrder" WHERE "customerId" = '${account.id}'`)}`);
+    console.log(`  settlements on those orders: ${await count(`SELECT count(*)::int AS n FROM "OrderSettlement" WHERE "orderId" IN (SELECT id FROM "StoreOrder" WHERE "customerId" = '${account.id}')`)}`);
+    console.log(`  money events on those orders: ${await count(`SELECT count(*)::int AS n FROM "OrderMoneyEvent" WHERE "orderId" IN (SELECT id FROM "StoreOrder" WHERE "customerId" = '${account.id}')`)}`);
+    console.log(`  sales made at the till: ${await count(`SELECT count(*)::int AS n FROM "Sale" WHERE "createdById" = '${account.id}'`)}`);
+    console.log(`  complaints filed: ${await count(`SELECT count(*)::int AS n FROM "Complaint" WHERE "customerId" = '${account.id}'`)}`);
+    console.log(`  dispatch rows as a courier: ${await count(`SELECT count(*)::int AS n FROM "OrderDispatch" WHERE "mandebId" = '${account.id}' OR "deliveryId" = '${account.id}'`)}`);
+  }
+
   for (const table of ["Store", "StoreOrder", "Product", "User"]) {
     console.log(`TOTAL ${table}: ${await count(`SELECT count(*)::int AS n FROM "${table}"`)}`);
   }
