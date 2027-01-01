@@ -1,4 +1,4 @@
-import { formatMoney as money, formatDateTime, startOfDay, startOfMonth } from "@/lib/pos-time.mjs";
+import { formatMoney as money, formatDateTimeLatin, startOfDay, startOfMonth } from "@/lib/pos-time.mjs";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
