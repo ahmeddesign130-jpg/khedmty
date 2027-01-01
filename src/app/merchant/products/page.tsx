@@ -55,7 +55,7 @@ export default async function MerchantProducts() {
   ]);
 
   return (
-    <main dir="ltr" className="gx-shell gx-market">
+    <main className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>

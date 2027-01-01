@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Shell, type NavItem } from "@/components/ui/shell";
-import { Alert, Button, Card, CardHead, CardLink, Chip, EmptyState, PageTitle, StatCard } from "@/components/ui/primitives";
+import { Alert, Button, Card, CardHead, CardLink, Chip, EmptyState, PageTitle } from "@/components/ui/primitives";
 
 export const dynamic = "force-dynamic";
 
@@ -82,21 +82,29 @@ export default async function PosDashboard() {
         </Alert>
       ) : null}
 
-      <div className="gx-stats">
-        <StatCard
-          label="Sales today"
-          value={money(todayTotal)}
-          delta={{
-            value: `${Math.abs(change).toFixed(1)}%`,
-            direction: change > 0 ? "up" : change < 0 ? "down" : "flat",
-            label: "vs yesterday",
-          }}
-          points={series}
-          icon="wallet"
-        />
-        <StatCard label="Invoices today" value={formatNumber(salesCount)} unit="Invoice" note={`Average ${money(salesCount ? todayTotal / salesCount : 0)}`} icon="receipt" />
-        <StatCard label="Stock running low" value={formatNumber(lowStock)} unit="Product" note="At or below the alert level" icon="alert" />
-        <StatCard label="Active products" value={formatNumber(productsCount)} unit="Product" note={`${formatNumber(activeSuppliers)} suppliers registered`} icon="box" />
+      <div className="gx-strip">
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Sales today</span>
+          <span className="gx-strip-value">{money(todayTotal)}</span>
+          <span className="gx-strip-delta" data-up={change > 0 ? "true" : undefined} data-down={change < 0 ? "true" : undefined}>
+            {`${Math.abs(change).toFixed(1)}% vs yesterday`}
+          </span>
+        </div>
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Invoices today</span>
+          <span className="gx-strip-value">{formatNumber(salesCount)}</span>
+          <span className="gx-strip-delta">{`Average ${money(salesCount ? todayTotal / salesCount : 0)}`}</span>
+        </div>
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Stock running low</span>
+          <span className="gx-strip-value">{formatNumber(lowStock)}</span>
+          <span className="gx-strip-delta">At or below the alert level</span>
+        </div>
+        <div className="gx-strip-item">
+          <span className="gx-strip-label">Active products</span>
+          <span className="gx-strip-value">{formatNumber(productsCount)}</span>
+          <span className="gx-strip-delta">{`${formatNumber(activeSuppliers)} suppliers registered`}</span>
+        </div>
       </div>
 
       <Card>
@@ -118,7 +126,7 @@ export default async function PosDashboard() {
                   <tr key={sale.id}>
                     <td>{sale.invoiceNo}</td>
                     <td>{sale.customerName || "Cash customer"}</td>
-                    <td style={{ color: "var(--ink-muted)" }}>{formatDateTime(sale.createdAt)}</td>
+                    <td style={{ color: "var(--ink-muted)" }}>{formatDateTimeLatin(sale.createdAt)}</td>
                     <td>
                       <Chip tone={sale.status === "COMPLETED" ? "ok" : "warn"}>{sale.status === "COMPLETED" ? "Paid" : "On credit"}</Chip>
                     </td>

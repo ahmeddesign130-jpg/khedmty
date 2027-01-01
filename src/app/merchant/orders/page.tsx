@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Icon } from "@/components/ui/icon";
 import { Card, CardHead, EmptyState, PageTitle } from "@/components/ui/primitives";
-import { formatDateTime, formatMoney } from "@/lib/pos-time.mjs";
+import { formatDateTimeLatin, formatMoney, formatNumber, startOfDay } from "@/lib/pos-time.mjs";
 import StoreLink from "@/components/store-link";
 import OrderActions from "./OrderActions";
 import { MerchantNoStore } from "@/components/merchant-no-store";
@@ -58,8 +58,14 @@ export default async function MerchantOrders() {
     },
   });
 
+  const today = startOfDay();
+  const todays = orders.filter((order) => order.placedAt >= today).length;
+  const awaitingPayment = orders.filter((order) => order.status === "PENDING_PAYMENT").length;
+  const inDelivery = orders.filter((order) => ["PAID", "PREPARING", "SHIPPED", "OUT_FOR_DELIVERY"].includes(order.status)).length;
+  const delivered = orders.filter((order) => order.status === "DELIVERED").length;
+
   return (
-    <main dir="ltr" className="gx-shell gx-market">
+    <main className="gx-shell gx-market">
       <div className="gx-mesh" aria-hidden="true" />
       <div className="gx-public-main" style={{ maxWidth: 900, margin: "0 auto", padding: "var(--s-4)" }}>
         <div className="gx-page-bar" style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", marginBottom: "var(--s-3)" }}>
@@ -76,6 +82,29 @@ export default async function MerchantOrders() {
         </div>
 
         <PageTitle title="My store orders" subtitle={`${store.name} · every order here belongs to your store`} />
+
+        <div className="gx-strip">
+          <div className="gx-strip-item">
+            <span className="gx-strip-label">Orders today</span>
+            <span className="gx-strip-value">{formatNumber(todays)}</span>
+            <span className="gx-strip-delta">{`${formatNumber(orders.length)} in the last 40`}</span>
+          </div>
+          <div className="gx-strip-item">
+            <span className="gx-strip-label">Awaiting payment</span>
+            <span className="gx-strip-value">{formatNumber(awaitingPayment)}</span>
+            <span className="gx-strip-delta">Nothing moves until this clears</span>
+          </div>
+          <div className="gx-strip-item">
+            <span className="gx-strip-label">In delivery</span>
+            <span className="gx-strip-value">{formatNumber(inDelivery)}</span>
+            <span className="gx-strip-delta">Paid, preparing or on the way</span>
+          </div>
+          <div className="gx-strip-item">
+            <span className="gx-strip-label">Delivered</span>
+            <span className="gx-strip-value">{formatNumber(delivered)}</span>
+            <span className="gx-strip-delta">Handed to the customer</span>
+          </div>
+        </div>
 
         <Card>
           <CardHead title={`Orders (${orders.length})`} />
@@ -97,7 +126,7 @@ export default async function MerchantOrders() {
                     <span>{formatMoney(order.total)}</span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>{order.customer?.displayName ?? "Counter sale"}</span>
                     <span style={{ color: "var(--ink-muted)", fontSize: "var(--text-xs)", marginInlineStart: "auto" }}>
-                      {formatDateTime(order.placedAt)}
+                      {formatDateTimeLatin(order.placedAt)}
                     </span>
                   </div>
                   <ul style={{ margin: 0, paddingInlineStart: "1.2em", color: "var(--ink-muted)", fontSize: "var(--text-sm)" }}>
