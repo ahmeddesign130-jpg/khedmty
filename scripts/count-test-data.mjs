@@ -94,7 +94,7 @@ try {
 
   // One named test identity, asked about separately: what it owns in production.
   const named = await db.$queryRawUnsafe(
-    `SELECT id, email, name, role::text AS role, "createdAt"::text AS created FROM "User" WHERE email = 'togarya-test@example.com'`,
+    `SELECT id, email, "displayName" AS name, role::text AS role, "createdAt"::text AS created FROM "User" WHERE email = 'togarya-test@example.com'`,
   );
   if (!named.length) {
     console.log("ACCOUNT togarya-test@example.com: not found");
