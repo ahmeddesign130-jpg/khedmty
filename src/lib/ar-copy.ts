@@ -1204,6 +1204,10 @@ export const AR_COPY: Record<string, string> = {
   "Delivery refused": "العميل رفض الاستلام",
   "Returned to the store": "رجع للمتجر",
   "No shift is open right now. Open the shift from the cashier screen to record cash sales in the till.": "مفيش وردية مفتوحة دلوقتي. افتح الوردية من شاشة الكاشير عشان تتسجل مبيعات الكاش.",
+  "＋ Open the cashier": "＋ افتح الكاشير",
+  "Money": "الفلوس",
+  "Search the admin console": "ابحث في الإدارة",
+  "My store:": "متجري:",
 };
 
 /** Every English key, longest first, so a longer phrase wins over a shorter one inside it. */
