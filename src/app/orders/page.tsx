@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "My orders | Togarya", robots: { index: false, follow: false } };
 
 const STORE_STATUS: Record<string, string> = {
-  PENDING_PAYMENT: "Awaiting payment",
+  PENDING_PAYMENT: "Awaiting confirmation",
   PAID: "Paid",
-  PREPARING: "Being prepared",
+  PREPARING: "Confirmed",
   SHIPPED: "Shipped",
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",

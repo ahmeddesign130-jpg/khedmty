@@ -46,6 +46,7 @@ export default async function MerchantOrders() {
       id: true,
       orderNo: true,
       status: true,
+      paymentMethod: true,
       total: true,
       deliveryFee: true,
       addressText: true,
@@ -146,7 +147,7 @@ export default async function MerchantOrders() {
                   ) : null}
                   {order.customerNote ? <div style={{ fontSize: "var(--text-sm)" }}>Customer note: {order.customerNote}</div> : null}
                   {order.status === "AWAITING_DELIVERY" ? <DeliveryQuoteForm orderId={order.id} quoted={order.deliveryFee} /> : null}
-                  <OrderActions orderId={order.id} status={order.status} />
+                  <OrderActions orderId={order.id} status={order.status} paymentMethod={order.paymentMethod} />
                   {(order.status === "PAID" || order.status === "PREPARING") && (!order.dispatch || (!order.dispatch.mandebId && !order.dispatch.mandebAcceptedAt)) ? (
                     <form action={dispatchOrder} style={{ display: "flex", gap: "var(--s-2)", alignItems: "center", flexWrap: "wrap", marginTop: "var(--s-2)" }}>
                       <input type="hidden" name="orderId" value={order.id} />

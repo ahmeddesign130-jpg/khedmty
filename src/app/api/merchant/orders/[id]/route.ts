@@ -16,7 +16,9 @@ export const dynamic = "force-dynamic";
  * "delivered" or be cancelled after it was delivered.
  */
 const ALLOWED: Record<string, string[]> = {
-  PENDING_PAYMENT: ["PAID", "CANCELLED"],
+  // A cash order is confirmed by the merchant and its money stays due until the
+  // courier hands it over; only an online order is confirmed as paid here.
+  PENDING_PAYMENT: ["PAID", "PREPARING", "CANCELLED"],
   PAID: ["PREPARING", "CANCELLED", "REFUNDED"],
   PREPARING: ["SHIPPED", "CANCELLED"],
   SHIPPED: ["OUT_FOR_DELIVERY", "DELIVERED"],
@@ -28,6 +30,15 @@ const ALLOWED: Record<string, string[]> = {
 };
 
 const bodySchema = z.object({ status: z.enum(["PAID", "PREPARING", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED", "REFUNDED", "DELIVERY_REFUSED", "RETURNED"]) });
+
+/** The merchant's share of this order, the one settlement every order carries. */
+async function settleMerchant(orderId: string, amount: number, state: string, collected: boolean) {
+  await prisma.orderSettlement.upsert({
+    where: { orderId_party: { orderId, party: "MERCHANT" } },
+    create: { orderId, party: "MERCHANT", amount, state, collectedAt: collected ? new Date() : null },
+    update: { amount, state, collectedAt: collected ? new Date() : null },
+  });
+}
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const user = await getCurrentUser();
@@ -42,7 +53,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   const { id } = await params;
   const order = await prisma.storeOrder.findFirst({
     where: { id, storeId: store.id },
-    select: { id: true, status: true, orderNo: true },
+    select: { id: true, status: true, orderNo: true, total: true, paymentMethod: true },
   });
   if (!order) return NextResponse.json({ message: "الطلب غير موجود في متجرك." }, { status: 404 });
 
@@ -50,6 +61,19 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   if (!parsed.success) return NextResponse.json({ message: "حالة غير معروفة." }, { status: 400 });
 
   const next = parsed.data.status;
+  const isCash = order.paymentMethod === "CASH";
+  if (next === "PAID" && isCash) {
+    return NextResponse.json(
+      { message: "الطلب كاش: يتأكد الطلب مش الدفع، والفلوس تتقبض عند التسليم." },
+      { status: 409 },
+    );
+  }
+  if (next === "PREPARING" && order.status === "PENDING_PAYMENT" && !isCash) {
+    return NextResponse.json(
+      { message: "الطلب أونلاين: لازم يتأكد الدفع الأول." },
+      { status: 409 },
+    );
+  }
   if (!(ALLOWED[order.status] || []).includes(next)) {
     return NextResponse.json(
       { message: `لا يمكن تحويل الطلب من ${order.status} إلى ${next}.` },
@@ -58,6 +82,33 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   await prisma.storeOrder.update({ where: { id: order.id }, data: { status: next } });
+
+  // The records follow the money, not the label on the screen: an online order is
+  // collected when its payment is confirmed, a cash order only when it is handed
+  // over, and a cash order that is confirmed but not yet delivered keeps an open
+  // settlement until the courier takes the money at the door.
+  if (next === "PAID") {
+    await settleMerchant(order.id, order.total, "COLLECTED", true);
+    await prisma.orderMoneyEvent.create({
+      data: { orderId: order.id, kind: "ONLINE_PAYMENT_CONFIRMED", amount: order.total, fromParty: "CUSTOMER", toParty: "MERCHANT", method: order.paymentMethod, actorId: user.id },
+    });
+  }
+  if (next === "PREPARING" && order.status === "PENDING_PAYMENT" && isCash) {
+    await settleMerchant(order.id, order.total, "PENDING", false);
+    await prisma.orderMoneyEvent.create({
+      data: { orderId: order.id, kind: "CASH_DUE_ON_DELIVERY", amount: order.total, fromParty: "CUSTOMER", toParty: "MERCHANT", method: "CASH", actorId: user.id },
+    });
+  }
+  if (next === "DELIVERED" && isCash) {
+    await settleMerchant(order.id, order.total, "COLLECTED", true);
+    await prisma.orderMoneyEvent.create({
+      data: { orderId: order.id, kind: "CASH_COLLECTED", amount: order.total, fromParty: "CUSTOMER", toParty: "MERCHANT", method: "CASH", actorId: user.id },
+    });
+  }
+  if (next === "CANCELLED" || next === "REFUNDED") {
+    await prisma.orderSettlement.updateMany({ where: { orderId: order.id, party: "MERCHANT", state: "PENDING" }, data: { state: "WAIVED" } });
+  }
+
   await recordAudit({
     actorId: user.id,
     action: "STORE_ORDER_STATUS_CHANGED",

@@ -25,7 +25,7 @@ const STATUS_LABEL: Record<string, string> = {
   AWAITING_DELIVERY: "Waiting for the delivery quote",
   PENDING_PAYMENT: "Awaiting confirmation",
   PAID: "Paid",
-  PREPARING: "Being prepared",
+  PREPARING: "Confirmed - being prepared",
   SHIPPED: "On the way",
   OUT_FOR_DELIVERY: "Out for delivery",
   DELIVERY_REFUSED: "Delivery refused",
