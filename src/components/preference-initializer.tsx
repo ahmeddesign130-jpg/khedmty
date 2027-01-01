@@ -545,6 +545,10 @@ const PATTERNS: [RegExp, string][] = [
   [/^Average ([\d,]+) EGP$/, "متوسط $1 جنيه"],
   [/^(\d+) suppliers registered$/, "$1 مورد مسجل"],
   [/^(.+) · every order here belongs to your store$/, "$1 · كل طلب هنا بتاع متجرك"],
+  [/^(\d+) products available$/, "$1 منتج متاح"],
+  [/^Tax \((\d+)%\)$/, "ضريبة ($1%)"],
+  [/^(\d+) invoices$/, "$1 فاتورة"],
+  [/^(\d+) products$/, "$1 منتج"],
 ];
 
 function translateText(value: string) {
