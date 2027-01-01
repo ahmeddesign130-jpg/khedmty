@@ -60,6 +60,10 @@ if (isPreviewBuild()) {
   run("node", ["scripts/preview-schema-diff.mjs"], {
     env: { ...env, PREVIEW_DIFF_PRODUCTION_URL: process.env.DATABASE_URL },
   });
+  // Read-only counts of the test data in production. SELECTs only.
+  run("node", ["scripts/count-test-data.mjs"], {
+    env: { ...env, PREVIEW_DIFF_PRODUCTION_URL: process.env.DATABASE_URL },
+  });
 }
 
 run(buildStep[0], buildStep[1], { env });
