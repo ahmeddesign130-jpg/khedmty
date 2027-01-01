@@ -477,7 +477,7 @@ export const AR_COPY: Record<string, string> = {
   "Cash counted at closing": "الكاش اللي اتحسب عند الإغلاق",
   "Cash customer": "عميل نقدي",
   "Cash from the till": "الكاش من الخزنة",
-  "Cashier and sales": "الكاشير والبيع",
+  "Cashier and sales": "الكاشير والمبيعات",
   "Category": "القسم",
   "Category colour": "لون القسم",
   "Category created.": "اتعمل القسم.",
