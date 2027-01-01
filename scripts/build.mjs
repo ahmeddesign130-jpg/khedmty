@@ -60,6 +60,9 @@ if (isPreviewBuild()) {
   run("node", ["scripts/preview-schema-diff.mjs"], {
     env: { ...env, PREVIEW_DIFF_PRODUCTION_URL: process.env.DATABASE_URL },
   });
+  // Read-only: what the preview database's money records say, so a pressed
+  // order can be read back from the records. SELECTs only.
+  run("node", ["scripts/read-order-money.mjs"], { env });
   // Read-only counts of the test data in production. SELECTs only.
   run("node", ["scripts/count-test-data.mjs"], {
     env: { ...env, PREVIEW_DIFF_PRODUCTION_URL: process.env.DATABASE_URL },
