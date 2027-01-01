@@ -1208,6 +1208,16 @@ export const AR_COPY: Record<string, string> = {
   "Money": "الفلوس",
   "Search the admin console": "ابحث في الإدارة",
   "My store:": "متجري:",
+  "what your store is doing today": "متجرك بيعمل إيه النهارده",
+  "Waiting for your delivery price": "مستني سعر التوصيل بتاعك",
+  "Price them": "حدد سعرهم",
+  "Open them": "افتحهم",
+  "Take them back": "استلمهم تاني",
+  "Parcels are back with you": "طرود رجعتلك",
+  "Nothing is waiting for you. Every order is priced, paid or on its way.": "مفيش حاجة مستنياك. كل طلب متسعّر أو مدفوع أو في الطريق.",
+  "Open the orders": "افتح الطلبات",
+  "Order number or customer": "رقم الطلب أو العميل",
+  "No order yet. The first one a customer places appears here.": "مفيش طلبات لسه. أول طلب العميل يعمله يظهر هنا.",
 };
 
 /** Every English key, longest first, so a longer phrase wins over a shorter one inside it. */
