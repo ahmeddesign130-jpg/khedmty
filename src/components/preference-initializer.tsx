@@ -549,6 +549,12 @@ const PATTERNS: [RegExp, string][] = [
   [/^Tax \((\d+)%\)$/, "ضريبة ($1%)"],
   [/^(\d+) invoices$/, "$1 فاتورة"],
   [/^(\d+) products$/, "$1 منتج"],
+  [/^(\d+) orders? (?:is|are) waiting for your delivery price$/, "$1 طلب مستني سعر التوصيل بتاعك"],
+  [/^(\d+) orders? (?:is|are) waiting for payment$/, "$1 طلب مستني الدفع"],
+  [/^(\d+) parcels? (?:is|are) back with you$/, "$1 طرد رجعلك"],
+  [/^Oldest waited (.+)\. Nothing moves on it until you answer with a price\.$/, "أقدمهم مستني $1. مفيش حاجة بتتحرك عليه قبل ما ترد بسعر."],
+  [/^Oldest waited (.+)\. Check the transfer, then confirm the order\.$/, "أقدمهم مستني $1. راجع التحويل وبعدين أكد الطلب."],
+  [/^(.+) · what your store is doing today$/, "$1 · متجرك بيعمل إيه النهارده"],
 ];
 
 function translateText(value: string) {
